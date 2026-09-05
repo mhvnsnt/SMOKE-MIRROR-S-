@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { Box, Cylinder } from '@react-three/drei';
+import React, { useMemo, useRef, useEffect } from 'react';
+import { Box, Cylinder, MeshReflectorMaterial } from '@react-three/drei';
 import * as THREE from 'three';
 import paletteData from '../../data/palette.json';
 
@@ -11,18 +11,53 @@ const WARM_AMBER       = paletteData.opening_palette.tokens["Warm.Amber"].hex;  
 // palette governs LIGHT — ambient, fixtures, the switch, the threshold — which
 // is what tints these surfaces at runtime.
 
+// A spotlight that actually points where you tell it. `target-position` does
+// nothing in r3f — the default target sits at the world origin and is never
+// added to the scene, so every "aimed" light silently aims at 0,0,0. This
+// mounts a real target object and binds it.
+function AimedSpot({ position, aim, ...props }) {
+  const light = useRef();
+  const target = useRef();
+  useEffect(() => {
+    if (light.current && target.current) {
+      light.current.target = target.current;
+      target.current.updateMatrixWorld();
+    }
+  });
+  return (
+    <>
+      <spotLight ref={light} position={position} {...props} />
+      <object3D ref={target} position={aim} />
+    </>
+  );
+}
+
 // Brutalist Environment matching 30x30 collision bounds and 6x6 central obstruction
 export function Environment({ isActivated, flickerState }) {
   const materials = useMemo(() => ({
     concrete: new THREE.MeshStandardMaterial({ color: '#1a1a1a', roughness: 0.9, metalness: 0.1 }),
     darkConcrete: new THREE.MeshStandardMaterial({ color: '#111', roughness: 0.95, metalness: 0.2 }),
     metal: new THREE.MeshStandardMaterial({ color: '#222', roughness: 0.4, metalness: 0.8 }),
+    // Chrome: metalness 1, roughness ~0 — the "blade" surface. Near-black
+    // unlit; catches a beam hard and throws it. Matte scatters, chrome
+    // deflects — the two optical profiles the whole look rests on.
+    chrome: new THREE.MeshStandardMaterial({ color: '#2a2d36', roughness: 0.06, metalness: 1.0 }),
   }), []);
 
   return (
     <group>
-      {/* Floor - 30x30 */}
-      <Box args={[30, 0.1, 30]} position={[0, -0.05, 0]} material={materials.concrete} />
+      {/* Floor. Reflective rather than flat matte: in the reference the floor
+          is the second light source — it carries the amber streak back across
+          the room and is most of why the space reads as deep. */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
+        <planeGeometry args={[30, 30]} />
+        <MeshReflectorMaterial
+          blur={[300, 90]} resolution={1024} mixBlur={1}
+          mixStrength={22} roughness={0.75} depthScale={1.1}
+          minDepthThreshold={0.4} maxDepthThreshold={1.3}
+          color="#0e0f13" metalness={0.55} mirror={0.35}
+        />
+      </mesh>
       
       {/* Ceiling - 30x30 */}
       <Box args={[30, 0.1, 30]} position={[0, 10, 0]} material={materials.darkConcrete} />
@@ -60,12 +95,52 @@ export function Environment({ isActivated, flickerState }) {
         <Cylinder args={[0.8, 0.8, 40]} position={[6, 0, -30]} material={materials.metal} />
       </group>
 
-      {/* Central Pillar / Obstruction (matches 6x6 bounds at z=-8) */}
-      {/* Bounds are nextPos.x > -3 && nextPos.x < 3 && nextPos.z < -5 && nextPos.z > -11 */}
-      <Box args={[6, 10, 6]} position={[0, 5, -8]} material={materials.concrete} />
-      {/* Industrial details on the pillar */}
-      <Box args={[6.2, 0.5, 6.2]} position={[0, 1, -8]} material={materials.metal} />
-      <Box args={[6.2, 0.5, 6.2]} position={[0, 9, -8]} material={materials.metal} />
+      {/* THE CHROME CLUSTER — the reference image's centrepiece. Intersecting
+          angular slabs, not a box. Planes facing the amber beam glow; planes
+          facing away hold the cold blue. That opposition across one object is
+          the entire chiaroscuro. Footprint stays inside the collision bound. */}
+      <group position={[0, 0, -8]}>
+        {/* Core mass, kept so the silhouette still reads as solid */}
+        <Box args={[1.6, 7.5, 1.6]} position={[0.2, 3.75, 0]} material={materials.chrome} />
+
+        {/* Leaning slabs — the crossed 'A' forms in the reference */}
+        <Box args={[0.55, 9.5, 2.4]} position={[-2.0, 4.4, 0.3]} rotation={[0, 0.35, 0.30]} material={materials.chrome} />
+        <Box args={[0.55, 9.5, 2.4]} position={[ 2.1, 4.4, -0.2]} rotation={[0, -0.28, -0.34]} material={materials.chrome} />
+        <Box args={[0.45, 8.0, 1.8]} position={[-0.9, 3.9, -1.6]} rotation={[0.12, 0.9, 0.16]} material={materials.chrome} />
+        <Box args={[0.45, 7.0, 1.6]} position={[ 1.2, 3.4, 1.5]} rotation={[-0.1, -0.7, -0.2]} material={materials.chrome} />
+
+        {/* Horizontal blades cutting the verticals */}
+        <Box args={[5.6, 0.4, 0.9]} position={[0, 5.6, 0.2]} rotation={[0, 0.18, -0.10]} material={materials.chrome} />
+        <Box args={[4.4, 0.35, 0.8]} position={[0.1, 3.1, -0.6]} rotation={[0, -0.3, 0.13]} material={materials.chrome} />
+
+        {/* Suspended shards — the floating fragments overhead */}
+        <Box args={[1.5, 0.12, 0.9]} position={[-1.5, 7.9, 0.9]} rotation={[0.5, 0.4, -0.35]} material={materials.chrome} />
+        <Box args={[1.1, 0.12, 0.7]} position={[ 1.9, 8.6, -0.7]} rotation={[-0.4, -0.2, 0.5]} material={materials.chrome} />
+        <Box args={[0.9, 0.12, 0.6]} position={[ 0.4, 9.3, 1.3]} rotation={[0.25, 0.8, 0.2]} material={materials.chrome} />
+      </group>
+
+      {/* Skylight above the cluster — the cold shaft in the reference */}
+      <Box args={[7, 0.12, 5]} position={[0, 9.94, -8]}>
+        <meshStandardMaterial color={ROYAL_BLUE} emissive={ROYAL_BLUE} emissiveIntensity={0.9} toneMapped={false} />
+      </Box>
+      <AimedSpot
+        color={ROYAL_BLUE} intensity={95} distance={34} angle={0.62}
+        penumbra={0.9} decay={1.3} position={[0, 9.6, -8]} aim={[0, 0, -8]}
+      />
+
+      {/* THE AMBER BLADE — a hard horizontal shaft raking across the cluster.
+          Warm focus against cold atmosphere; it exists before the switch
+          because the room has to be readable enough to cross. */}
+      <AimedSpot
+        color={WARM_AMBER} intensity={170} distance={46} angle={0.22}
+        penumbra={0.45} decay={1.0} position={[-13.5, 3.6, -6.0]} aim={[4, 2.6, -9]}
+      />
+      {/* A second, tighter rake from the opposite side so both flanks of the
+          cluster catch warmth — the reference is lit from two directions. */}
+      <AimedSpot
+        color={WARM_AMBER} intensity={85} distance={40} angle={0.18}
+        penumbra={0.5} decay={1.1} position={[12.5, 2.6, -3.5]} aim={[-2, 3.2, -9]}
+      />
 
       {/* Dynamic Lighting */}
       {(isActivated || flickerState >= 2) && (

@@ -414,7 +414,7 @@ export default function Act0({ onPause, isPaused }) {
       <Canvas
         camera={{ position: [0, 1.5, 2], fov: 70 }}
         dpr={[1, 2]}
-        gl={{ antialias: true, toneMapping: THREE.LinearToneMapping, toneMappingExposure: 1.15 }}
+        gl={{ antialias: true, toneMapping: THREE.LinearToneMapping, toneMappingExposure: 1.9 }}
       >
         {/* The void itself is the canonical blue, not #000. Pure black is
             absence; #081052 is atmosphere — the distinction the whole opening
@@ -428,7 +428,7 @@ export default function Act0({ onPause, isPaused }) {
         {/* Raised from 0.01 — enough to separate floor, wall and ceiling so the
             player can orient. Deliberately NOT a global brightness fix: the
             room stays near-dark and unlit geometry stays unreadable. */}
-        <ambientLight intensity={isActivated ? 0.16 : 0.07} color={AMBIENT_DEEP_BLUE} />
+        <ambientLight intensity={isActivated ? 0.22 : 0.12} color={AMBIENT_DEEP_BLUE} />
         {/* Faint vertical gradient: gives the floor/ceiling distinction that
             makes a dark space navigable instead of disorienting. */}
         <hemisphereLight args={[AMBIENT_DEEP_BLUE, VOID_FLOOR, isActivated ? 0.22 : 0.11]} />
