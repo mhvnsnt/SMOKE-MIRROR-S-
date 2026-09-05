@@ -42,6 +42,7 @@ the illusion.**
 | [`docs/constitution/05-WORLD-SUBSTRATE.md`](docs/constitution/05-WORLD-SUBSTRATE.md) | the architecture that makes the lie technically real |
 | [`docs/production/DECISIONS.md`](docs/production/DECISIONS.md) | **locked owner decisions — an agent may not change these** |
 | [`docs/production/LYRA-RECONSTRUCTION-AUDIT.md`](docs/production/LYRA-RECONSTRUCTION-AUDIT.md) | the Lyra chassis: what we inherit and how |
+| [`docs/production/DEVELOPMENT-MILESTONES.md`](docs/production/DEVELOPMENT-MILESTONES.md) | M0–M6 and the identity burn-down |
 | [`docs/production/ROADMAP.md`](docs/production/ROADMAP.md) | build order |
 | [`docs/production/SUPERSEDED-DECISIONS.md`](docs/production/SUPERSEDED-DECISIONS.md) | **decisions already reversed — do not resurrect them** |
 
@@ -92,6 +93,9 @@ layers itself on top. Nothing is amputated because V1 does not expose it.
 Lyra's Experience + Game Feature system already implements this game's central
 idea: a plugin shipping `EnabledByDefault: false` is compiled and complete while
 contributing no actors, no input and no UI. **Retained is not activated.**
+
+During development the developer sees Lyra — deliberately, as confirmation the
+base is real. By alpha, no Lyra identity reaches a player.
 
 ## Independence
 

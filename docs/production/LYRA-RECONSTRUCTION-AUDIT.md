@@ -384,11 +384,19 @@ states; it is not a legal opinion.
 
 **Owner-confirmed: this describes the DEVELOPMENT state, not shipped gameplay.**
 
+The developer is the sole player during development. Seeing Lyra running is a
+deliberate **confirmation milestone** — proof that the base is real, complete
+and works on a phone — not a shipped experience. See
+[`DEVELOPMENT-MILESTONES.md`](DEVELOPMENT-MILESTONES.md), M0.
+
     Development state   the full Lyra chassis is up and playable — step 1 of the
                         dependency order. Complete underneath from day one.
 
     Shipped V1          Act 0 alone. Darkness, movement, the green switch.
                         Nothing else reaches the player.
+
+    By alpha            zero Lyra identity remains. The base is invisible by
+                        definition. See the identity burn-down checklist.
 
 No conflict with Law 2 or Law 3. Act 0 (`constitution/04`) is unchanged and
 stays the shipped opening.

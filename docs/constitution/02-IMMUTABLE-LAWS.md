@@ -233,6 +233,11 @@ what the player is shown.
 The complete Lyra chassis coming up playable is a **development state**, not a
 shipped one. Owner-confirmed. Act 0 remains the shipped opening.
 
+The developer, as sole player during development, sees Lyra deliberately — it is
+the confirmation that the base is real and complete. By alpha, no Lyra identity
+reaches a player. Lyra Starter Game exists to be built on top of; using it that
+way is its intended use, not a shortcut.
+
 ---
 
 ## Amendment procedure

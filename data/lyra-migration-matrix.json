@@ -262,6 +262,14 @@
     "needs": "owner confirmation \u2014 the shipped reading is a different Act 0 and a different constitution/04",
     "status": "RESOLVED \u2014 owner-confirmed",
     "ruling": "The development reading is correct. The full Lyra chassis being playable is a development state (dependency-order step 1). Shipped V1 is Act 0 alone. constitution/04 unchanged.",
-    "do_not_reopen": "Reading the phase-3 language as a shipped requirement would produce a different Act 0 and contradict Laws 2 and 3. Considered and settled."
+    "do_not_reopen": "Reading the phase-3 language as a shipped requirement would produce a different Act 0 and contradict Laws 2 and 3. Considered and settled.",
+    "developer_is_sole_player_during_development": true,
+    "milestone_M0": "Developer plays unmodified Lyra on an Android phone as a felt confirmation that the base is complete and working. No Smoke & Mirrors code exists at M0. See docs/production/DEVELOPMENT-MILESTONES.md"
+  },
+  "identity_burn_down": {
+    "gate": "M6 \u2014 alpha",
+    "rule": "No Lyra identity reaches a player build. Retained-but-inactive Lyra CODE does not violate this; the burn-down is about what a player can see, hear or read.",
+    "attribution": "Epic copyright headers stay on files that remain substantially Epic's. Attribution, not identity, and required.",
+    "checklist": "docs/production/DEVELOPMENT-MILESTONES.md"
   }
 }
