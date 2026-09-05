@@ -1,5 +1,9 @@
 # bootstrap-unreal-runner.ps1
 #
+# SUPERSEDED by setup-runner.ps1 in this directory, which detects installed
+# engine versions, checks prerequisites, prompts for the token instead of
+# requiring it inline, and verifies the result. Kept for reference.
+#
 # DESCRIPTION:
 # This script configures a dedicated GitHub Actions runner on a Windows machine
 # specifically for building Unreal Engine projects.
