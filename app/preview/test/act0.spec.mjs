@@ -6,7 +6,10 @@
 // Requires playwright. This tests the PREVIEW, never the Unreal build.
 
 import { chromium } from 'playwright';
-const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+// Use Playwright's own resolved browser. An explicit executablePath only
+// applies where PLAYWRIGHT_BROWSERS_PATH points somewhere non-standard.
+const EXE = process.env.PW_CHROMIUM || undefined;
+const b = await chromium.launch(EXE ? { executablePath: EXE } : {});
 const p = await b.newPage({ viewport: { width: 900, height: 600 } });
 const errs = []; p.on('pageerror', e => errs.push(e.message));
 p.on('console', m => { if (m.type()==='error') errs.push(m.text()); });

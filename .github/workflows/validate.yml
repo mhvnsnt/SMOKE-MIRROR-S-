@@ -67,8 +67,11 @@ jobs:
 
       - name: No build artifacts committed
         run: |
-          if git ls-files | grep -E '(^|/)(Binaries|Intermediate|Saved|DerivedDataCache)/|_BuiltData\.uasset$' | head -5; then
-            echo "  FAIL  regenerable build output is tracked"; exit 1
+          hits=$(git ls-files | grep -E '(^|/)(Binaries|Intermediate|Saved|DerivedDataCache)/|_BuiltData\.uasset$' || true)
+          if [ -n "$hits" ]; then
+            echo "  FAIL  regenerable build output is tracked:"
+            echo "$hits" | head -10
+            exit 1
           fi
           echo "  OK    no Binaries/Intermediate/Saved/DerivedDataCache tracked"
 
