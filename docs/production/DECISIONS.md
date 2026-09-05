@@ -425,3 +425,28 @@ They may not be hand-edited. To change a colour, change the anchor, the
 relation, or the parameter — never the output. This is what keeps the 96
 derived colours a *sample of a family* rather than quietly becoming the master
 palette that D3 forbids.
+
+## D18 — OPEN: THE ENGINE FORK IS 5.8.2 AND THE PROJECT IS PINNED TO 5.3
+
+**Not decided. Owner's call.**
+
+`mhvnsnt/UnrealEngine` has a single branch, `release`, at engine version
+**5.8.2**. There are no tags and no 5.3 branch. D2 pins the project at 5.3 and
+`Lyra.uproject` declares `EngineAssociation: "5.3"`, which CI asserts on every
+push. The available engine source therefore cannot build the project as pinned.
+
+Two resolutions, both owner-only:
+
+1. **Push a 5.3 branch to the fork** — needs the Epic-linked account. This
+   session's token is a repo-scoped installation token with no OAuth scopes; it
+   gets 403 on `EpicGames/UnrealEngine` and on `ghcr.io/epicgames`. D2 stands.
+2. **Amend D2 to 5.8** — a constitutional-grade change. Lyra's 5.3 assumptions,
+   the mobile renderer notes in `constitution/11`, and every compatibility claim
+   in `OPEN-SOURCE-SURVEY.md` were written against 5.3 and would need redoing.
+
+`unreal-builder.yml` detects the mismatch and refuses rather than building
+against the wrong engine. Silently building against 5.8 would look like success,
+which is the worst available outcome.
+
+Recorded here rather than resolved, because reinterpreting a pinned owner
+decision to unblock myself is exactly what Law 14 forbids.

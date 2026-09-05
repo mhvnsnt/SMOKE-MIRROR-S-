@@ -11,6 +11,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "UObject/Object.h"
 #include "SMSubstrateRegistry.h"
 #include "SMWorld.generated.h"
 
@@ -187,7 +188,16 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Smoke & Mirrors|World")
 	bool Validate(TArray<FString>& OutErrors) const;
 
-	/** Reaching an outer world gives the complex roles; it never takes any away. */
+	/**
+	 * Reaching an outer world gives the complex roles; it never takes any away.
+	 *
+	 * Returns by VALUE: UHT rejects a UFUNCTION that returns a reference, and a
+	 * reference into Regions would dangle the moment the array reallocates.
+	 * FindRegion() is the mutable accessor and is deliberately not reflected.
+	 */
 	UFUNCTION(BlueprintCallable, Category = "Smoke & Mirrors|World")
-	FSMRegion& GenerateRegion(FName Id, FName Scale, int32 Seed);
+	FSMRegion GenerateRegion(FName Id, FName Scale, int32 Seed);
+
+	/** Not a UFUNCTION. Callers must not hold this across a mutation of Regions. */
+	FSMRegion* FindRegion(FName Id);
 };

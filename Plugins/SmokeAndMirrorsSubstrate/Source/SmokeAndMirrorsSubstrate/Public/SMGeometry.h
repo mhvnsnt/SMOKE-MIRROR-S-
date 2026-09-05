@@ -8,6 +8,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Math/RandomStream.h"
+#include "Kismet/BlueprintFunctionLibrary.h"
 #include "SMSubstrateRegistry.h"
 #include "SMGeometry.generated.h"
 

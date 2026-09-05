@@ -23,6 +23,14 @@ on:
         description: 'Upload the packaged build as a GitHub artifact (slow for multi-GB builds; the runner is your own machine, so usually leave false)'
         required: false
         default: 'false'
+      mode:
+        description: 'compile_plugin = build the Smoke & Mirrors substrate module only (minutes). full_package = BuildCookRun to an installable build (hours).'
+        required: true
+        default: 'compile_plugin'
+      allow_engine_source_build:
+        description: 'If no installed engine is found, clone mhvnsnt/UnrealEngine and build it. This takes hours and ~150 GB. Leave false unless you mean it.'
+        required: false
+        default: 'false'
 
 permissions:
   contents: read
@@ -62,14 +70,84 @@ jobs:
           Write-Host "Project: $($proj.FullName)"
           "project_path=$($proj.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
-          if (-not $env:UNREAL_ENGINE_ROOT) {
-            Write-Error "UNREAL_ENGINE_ROOT is not set on this runner."
-            exit 1
+          # The engine is DISCOVERED, never demanded. A workflow that stops
+          # because an environment variable is unset has turned an available
+          # component into a blocker.
+          $wanted = (Get-Content $proj.FullName -Raw | ConvertFrom-Json).EngineAssociation
+          Write-Host "Project pins EngineAssociation = $wanted"
+          "engine_wanted=$wanted" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+          $candidates = New-Object System.Collections.ArrayList
+
+          if ($env:UNREAL_ENGINE_ROOT) { [void]$candidates.Add($env:UNREAL_ENGINE_ROOT) }
+
+          # Launcher installs, newest first.
+          foreach ($base in @("$env:ProgramFiles\Epic Games", "C:\Program Files\Epic Games", "D:\Epic Games", "/Users/Shared/Epic Games")) {
+            if (Test-Path $base) {
+              Get-ChildItem $base -Directory -Filter 'UE_*' -ErrorAction SilentlyContinue |
+                Sort-Object Name -Descending | ForEach-Object { [void]$candidates.Add($_.FullName) }
+            }
           }
-          $uat = Join-Path $env:UNREAL_ENGINE_ROOT "Engine\Build\BatchFiles\RunUAT.bat"
-          if (-not (Test-Path $uat)) {
-            Write-Error "RunUAT.bat not found at $uat"
-            exit 1
+
+          # Registry-registered builds, including source builds the launcher knows about.
+          foreach ($key in @('HKLM:\SOFTWARE\EpicGames\Unreal Engine', 'HKCU:\SOFTWARE\Epic Games\Unreal Engine\Builds')) {
+            if (Test-Path $key) {
+              (Get-Item $key).GetValueNames() | ForEach-Object {
+                $v = (Get-ItemProperty $key).$_
+                if ($v -and (Test-Path $v)) { [void]$candidates.Add($v) }
+              }
+              Get-ChildItem $key -ErrorAction SilentlyContinue | ForEach-Object {
+                $v = (Get-ItemProperty $_.PSPath -Name 'InstalledDirectory' -ErrorAction SilentlyContinue).InstalledDirectory
+                if ($v -and (Test-Path $v)) { [void]$candidates.Add($v) }
+              }
+            }
+          }
+
+          # Source trees the developer cloned themselves, including a sibling
+          # checkout of mhvnsnt/UnrealEngine next to this workspace.
+          foreach ($p in @(
+              (Join-Path (Split-Path $env:GITHUB_WORKSPACE -Parent) 'UnrealEngine'),
+              "$env:USERPROFILE\UnrealEngine", "$HOME/UnrealEngine",
+              'C:\UnrealEngine', 'D:\UnrealEngine')) {
+            if ($p -and (Test-Path $p)) { [void]$candidates.Add($p) }
+          }
+
+          function Get-EngineVersion([string]$root) {
+            $bv = Join-Path $root 'Engine/Build/Build.version'
+            if (-not (Test-Path $bv)) { return $null }
+            $j = Get-Content $bv -Raw | ConvertFrom-Json
+            return "$($j.MajorVersion).$($j.MinorVersion)"
+          }
+
+          $found = $null; $foundVer = $null; $mismatch = @()
+          foreach ($c in ($candidates | Select-Object -Unique)) {
+            $uatWin = Join-Path $c 'Engine/Build/BatchFiles/RunUAT.bat'
+            $uatSh  = Join-Path $c 'Engine/Build/BatchFiles/RunUAT.sh'
+            if (-not ((Test-Path $uatWin) -or (Test-Path $uatSh))) { continue }
+            $ver = Get-EngineVersion $c
+            Write-Host "  candidate: $c  (version $ver)"
+            if ($ver -eq $wanted) { $found = $c; $foundVer = $ver; break }
+            $mismatch += "$c ($ver)"
+          }
+
+          if (-not $found) {
+            Write-Host ""
+            Write-Host "No engine matching $wanted was found."
+            if ($mismatch.Count) {
+              Write-Host "Engines present but NOT matching the pin:"
+              $mismatch | ForEach-Object { Write-Host "  $_" }
+              Write-Host ""
+              Write-Host "Either install UE $wanted, or change EngineAssociation in the .uproject"
+              Write-Host "(that is decision D2 and belongs to the project owner, not to this workflow)."
+            } else {
+              Write-Host "No Unreal Engine installation was found on this runner at all."
+              Write-Host "Set allow_engine_source_build=true to clone and build mhvnsnt/UnrealEngine,"
+              Write-Host "or install UE $wanted from the Epic Games Launcher."
+            }
+            "engine_found=" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          } else {
+            Write-Host "Using engine: $found (version $foundVer)"
+            "engine_found=$found" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           }
 
           # LFS smoke test: a .uasset that is still a pointer file means the
@@ -88,11 +166,116 @@ jobs:
             Write-Warning "No .uasset found — has the Lyra transplant happened yet?"
           }
 
+      # If no engine was found and the operator explicitly allowed it, build one
+      # from the owner's own fork. This is the "retrieve the capability" path:
+      # the engine source exists, so acquire it rather than reporting a blocker.
+      - name: Acquire an engine from mhvnsnt/UnrealEngine
+        if: steps.preflight.outputs.engine_found == '' && github.event.inputs.allow_engine_source_build == 'true'
+        id: engine_build
+        shell: powershell
+        run: |
+          $root = Join-Path (Split-Path $env:GITHUB_WORKSPACE -Parent) 'UnrealEngine'
+          $wanted = "${{ steps.preflight.outputs.engine_wanted }}"
+
+          if (-not (Test-Path (Join-Path $root '.git'))) {
+            Write-Host "Cloning mhvnsnt/UnrealEngine (shallow) ..."
+            # The owner's own fork is the source of truth. Never substitute an
+            # unrelated repository that happens to be called Lyra or Unreal.
+            git clone --depth 1 --branch $wanted `
+              "https://x-access-token:$env:GH_TOKEN@github.com/mhvnsnt/UnrealEngine.git" $root
+            if ($LASTEXITCODE -ne 0) {
+              Write-Host "No branch '$wanted' in mhvnsnt/UnrealEngine. Falling back to its default branch."
+              git clone --depth 1 "https://x-access-token:$env:GH_TOKEN@github.com/mhvnsnt/UnrealEngine.git" $root
+              if ($LASTEXITCODE -ne 0) { Write-Error "Could not clone the engine fork."; exit 1 }
+            }
+          } else {
+            Write-Host "Reusing the existing engine tree at $root"
+          }
+
+          $bv = Join-Path $root 'Engine/Build/Build.version'
+          if (Test-Path $bv) {
+            $j = Get-Content $bv -Raw | ConvertFrom-Json
+            $have = "$($j.MajorVersion).$($j.MinorVersion)"
+            Write-Host "Engine tree version: $have (project pins $wanted)"
+            if ($have -ne $wanted) {
+              Write-Error @"
+          ENGINE VERSION MISMATCH.
+          The engine source available is $have; the project pins $wanted (decision D2).
+          Building the project against $have would silently change the pinned engine,
+          which is an owner decision and not something this workflow may make.
+          Resolve by adding a $wanted branch to mhvnsnt/UnrealEngine, or by amending D2.
+          "@
+              exit 1
+            }
+          }
+
+          Write-Host "Running Setup and GenerateProjectFiles (this takes hours) ..."
+          & (Join-Path $root 'Setup.bat')
+          if ($LASTEXITCODE -ne 0) { Write-Error "Setup failed."; exit $LASTEXITCODE }
+          & (Join-Path $root 'GenerateProjectFiles.bat')
+          if ($LASTEXITCODE -ne 0) { Write-Error "GenerateProjectFiles failed."; exit $LASTEXITCODE }
+          & msbuild (Join-Path $root 'UE5.sln') /p:Configuration="Development Editor" /p:Platform=Win64 /m
+          if ($LASTEXITCODE -ne 0) { Write-Error "Engine build failed."; exit $LASTEXITCODE }
+
+          "engine_found=$root" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: No engine available
+        if: steps.preflight.outputs.engine_found == '' && steps.engine_build.outputs.engine_found == ''
+        shell: powershell
+        run: |
+          Write-Error @"
+          No Unreal Engine matching the project's pin is available on this runner.
+          The preflight step lists every location that was searched and every engine
+          it did find. Either install the pinned version, point UNREAL_ENGINE_ROOT at
+          it, or re-run with allow_engine_source_build=true.
+          "@
+          exit 1
+
+      # THE CHEAP FIRST PROOF. Compiling the substrate module takes minutes and
+      # answers the only question that matters right now: does the C++ build
+      # against real UE and real Lyra? A full package takes hours and answers it
+      # no better.
+      - name: Compile the Smoke & Mirrors substrate module
+        if: github.event.inputs.mode == 'compile_plugin'
+        shell: powershell
+        run: |
+          $engine = if ("${{ steps.preflight.outputs.engine_found }}") { "${{ steps.preflight.outputs.engine_found }}" } else { "${{ steps.engine_build.outputs.engine_found }}" }
+          $Project = "${{ steps.preflight.outputs.project_path }}"
+          $ubt = Join-Path $engine 'Engine/Build/BatchFiles/Build.bat'
+
+          # Enable the plugin for this build only. It ships EnabledByDefault:false
+          # so that it can never affect a build nobody asked to include it in.
+          $up = Get-Content $Project -Raw | ConvertFrom-Json
+          $plugins = @()
+          if ($up.PSObject.Properties.Name -contains 'Plugins') { $plugins = @($up.Plugins) }
+          if (-not ($plugins | Where-Object { $_.Name -eq 'SmokeAndMirrorsSubstrate' })) {
+            $plugins += [pscustomobject]@{ Name = 'SmokeAndMirrorsSubstrate'; Enabled = $true }
+          }
+          $up | Add-Member -NotePropertyName Plugins -NotePropertyValue $plugins -Force
+          Copy-Item $Project "$Project.bak" -Force
+          $up | ConvertTo-Json -Depth 10 | Set-Content $Project -Encoding UTF8
+          Write-Host "Temporarily enabled SmokeAndMirrorsSubstrate in the .uproject"
+
+          try {
+            & $ubt LyraEditor Win64 Development -Project="$Project" -WaitMutex -FromMsBuild
+            $code = $LASTEXITCODE
+          } finally {
+            Move-Item "$Project.bak" $Project -Force
+            Write-Host "Restored the .uproject"
+          }
+
+          if ($code -ne 0) { Write-Error "Compilation failed with exit code $code"; exit $code }
+          Write-Host "The substrate module compiles against UE and Lyra."
+
       - name: Build, cook, stage, package
+        if: github.event.inputs.mode == 'full_package'
         id: uat_build
         shell: powershell
         run: |
-          $UAT = Join-Path $env:UNREAL_ENGINE_ROOT "Engine\Build\BatchFiles\RunUAT.bat"
+          $engine = if ("${{ steps.preflight.outputs.engine_found }}") { "${{ steps.preflight.outputs.engine_found }}" } else { "${{ steps.engine_build.outputs.engine_found }}" }
+          $UAT = Join-Path $engine "Engine\Build\BatchFiles\RunUAT.bat"
           $Project = "${{ steps.preflight.outputs.project_path }}"
           $Archive = Join-Path $env:GITHUB_WORKSPACE "ArchivedBuilds"
           $Platform = "${{ github.event.inputs.build_target }}"

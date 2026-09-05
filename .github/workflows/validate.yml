@@ -150,6 +150,15 @@ jobs:
       - name: Substrate tests
         run: node --test tests/substrate.test.mjs
 
+      # The UE module cannot be compiled here — see UE-IMPLEMENTATION-MAP.md —
+      # but these two checks cover the part of it that does not need an engine,
+      # and they run on every push rather than waiting for a build machine.
+      - name: Unreal header lint (the errors UHT would reject)
+        run: node tools/ue-header-lint.mjs
+
+      - name: C++ / JavaScript colour parity (Law 8)
+        run: node tools/cpp-parity/run.mjs
+
   preview:
     name: Act 0 harness
     runs-on: ubuntu-latest

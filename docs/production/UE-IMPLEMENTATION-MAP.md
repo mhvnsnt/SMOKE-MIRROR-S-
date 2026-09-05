@@ -1,11 +1,86 @@
 # UE / LYRA IMPLEMENTATION MAP
 
-**Status: NOT COMPILED.** There is no UE 5.3 build machine in this session, so
+## BLOCKING DECISION — the engine fork is 5.8.2, the project is pinned to 5.3
+
+Checked directly against the API: **`mhvnsnt/UnrealEngine` has one branch,
+`release`, and its `Engine/Build/Build.version` reads 5.8.2.** No tags, no 5.3
+branch. `Lyra.uproject` declares `EngineAssociation: "5.3"` (D2), and CI asserts
+that value on every push.
+
+So the engine source that exists cannot build the project as pinned. There are
+exactly two resolutions and **both are the owner's**:
+
+1. **Add a 5.3 branch to the fork.** `git remote add upstream
+   https://github.com/EpicGames/UnrealEngine.git && git fetch upstream 5.3 &&
+   git push origin upstream/5.3:5.3`. Needs the owner's Epic-linked account —
+   this session's token is repo-scoped with no org access and gets 403 on
+   `EpicGames/UnrealEngine`. Keeps D2 intact.
+2. **Amend D2 to pin 5.8.** A constitutional-grade change: Lyra's own 5.3
+   assumptions, the mobile renderer notes in `11`, and every claim in
+   `OPEN-SOURCE-SURVEY.md` were written against 5.3 and would need re-checking.
+
+`unreal-builder.yml` now detects this mismatch explicitly and refuses to build
+against the wrong version rather than silently changing the pinned engine. That
+refusal is deliberate: quietly building against 5.8 would be the worst outcome,
+because it would look like success.
+
+## Execution paths, enumerated
+
+Not a shrug. Every path available to this workspace was tested:
+
+| Path | Result |
+| --- | --- |
+| UE installed in this container | none — no UBT, no UAT, no dotnet SDK |
+| Disk for a source build here | 22 GB free; a UE Linux build needs ~150 GB |
+| Epic's prebuilt `ghcr.io/epicgames/unreal-engine` | **403** — the session token has *no* OAuth scopes (repo-scoped installation token), so it cannot pull packages |
+| A larger cloud environment | only two environments, both the same class |
+| Self-hosted `[self-hosted, unreal]` runner | none online; run 33976281846 has been queued and unclaimed for 8+ hours |
+| GitHub-hosted runner | 14 GB disk (~45 GB after cleanup), 6-hour cap — a source engine build fits in neither |
+| `mhvnsnt/UnrealEngine` | reachable (HTTP 200), 17.4 GiB, **but version 5.8.2** |
+
+The compile is blocked on a machine with the pinned engine, and on the branch
+question above. It is not blocked on anything this session could have retrieved.
+
+## What was done instead of waiting
+
+Two checks that cover the part of the module a compiler would reject, and that
+run on every push:
+
+**`tools/ue-header-lint.mjs`** — the UHT requirements: `.generated.h` present
+and last, `GENERATED_BODY()` on every reflected type, no `UFUNCTION` returning a
+reference, no reliance on transitive includes, the API macro on exported types,
+and the project's own rule that no `UENUM` may describe a universe concept.
+
+It found **six real errors** on first run, each of which would have failed the
+first compile: `FSMPropertyBag` was a `USTRUCT` in a header with no
+`.generated.h` at all; `SMGeometry.h` used `UBlueprintFunctionLibrary` and
+`FRandomStream` with neither reachable; `SMOptics.h` declared a
+`UStaticMeshComponent` member without the include; `SMWorld.h` declared a
+`UObject` subclass without `UObject/Object.h`; and `USMWorldState::GenerateRegion`
+was a `UFUNCTION` returning `FSMRegion&`, which UHT rejects outright. All fixed.
+
+**`tools/cpp-parity/run.mjs`** — compiles the colour maths with
+`clang++ -std=c++17 -Wall -Wextra -Werror` and compares 26 cases against
+`src/substrate/color.js` at a tolerance of 1e-6 on the linear value.
+
+This required extracting the maths into `SMColorMath.h`, which has **no UE
+dependency at all** — the right shape anyway, because Law 8 says maths that
+decides a gameplay outcome should not sit behind engine types that vary.
+
+It caught a defect that would have shipped: `LinearToOklab` used
+`FMath::Pow(x, 1.0f/3.0f)`. The LMS terms are negative for saturated colours,
+and `pow()` with a fractional exponent and a negative base is NaN — so the
+perceptual space would have silently collapsed on exactly the colours this game
+is built out of. `std::cbrt` handles negatives; the JavaScript always used
+`Math.cbrt`. `SMColor.cpp` now delegates to the verified header, and all four
+anchors reproduce exactly in compiled C++.
+
+**Status: NOT COMPILED against UE.** There is no UE 5.3 build machine in this session, so
 nothing under `Plugins/SmokeAndMirrorsSubstrate/` has been through a compiler.
 It is shipped as a **disabled plugin** (`EnabledByDefault: false`,
 `ExplicitlyLoaded: true`) so it cannot affect the Lyra build until someone
-enables it deliberately. Treat every file there as a reviewed contract, not as
-working code.
+enables it deliberately. Treat every file there as a reviewed contract whose
+UHT conformance and colour maths are verified, not as code that has met UBT.
 
 ## The rule this follows
 
@@ -116,13 +191,17 @@ runtime procedural mesh actor behind a loader — is sound and is implemented
 above, with the receptor firing a delegate rather than announcing anything
 (Law 6).
 
-## What has to happen on a machine with UE 5.3
+## What has to happen on a machine with the pinned engine
 
-In order:
+Resolve the 5.8.2/5.3 question above first. Then, in order:
 
-1. `Lyra.uproject` → enable `SmokeAndMirrorsSubstrate` → generate project files
-   → compile. Expect the usual first-pass fixes; nothing here has seen a
-   compiler.
+1. Dispatch `unreal-builder.yml` with `mode: compile_plugin`. It now **discovers**
+   an engine — `UNREAL_ENGINE_ROOT`, launcher installs, the registry, sibling
+   source trees — instead of failing because an environment variable is unset,
+   temporarily enables the plugin in the `.uproject`, builds `LyraEditor`, and
+   restores the `.uproject` afterwards. Minutes, not hours, and it answers the
+   only question that matters: does this build against real UE and real Lyra.
+   Expect first-pass fixes; the lint covers UHT, not UBT or the Lyra API surface.
 2. Port `tests/substrate.test.mjs` to an automation spec and require the C++ and
    JS to agree on the anchors, the Oklab round trip, the blackbody curve, and
    the plane-opposition measurement. **If they disagree, the JS is right.**

@@ -10,7 +10,9 @@
     "test": "node --test tests/substrate.test.mjs",
     "test:harness": "node app/preview/test/act0.spec.mjs",
     "derive:palette": "node tools/derive-palette.mjs > data/palette-derived.json",
-    "derive:families": "node tools/generate-color-families.mjs > data/palette-families.json"
+    "derive:families": "node tools/generate-color-families.mjs > data/palette-families.json",
+    "lint:ue": "node tools/ue-header-lint.mjs",
+    "test:parity": "node tools/cpp-parity/run.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^9.96.1",

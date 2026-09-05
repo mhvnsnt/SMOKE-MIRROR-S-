@@ -14,6 +14,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "SMSubstrateRegistry.generated.h"
 
 /**
  * A generic name -> resolver registry.
