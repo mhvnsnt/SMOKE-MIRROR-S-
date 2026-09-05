@@ -1,12 +1,15 @@
 // Static server for the Smoke & Mirrors PREVIEW HARNESS.
 // This serves the browser test surface only. The canonical game is the Unreal
 // project at the repository root (Lyra.uproject) and is not served here.
-const http = require('http');
-const fs = require('fs');
-const path = require('path');
+
+import http from 'http';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 const PORT = process.env.PORT || 3000;
-const ROOT = __dirname;
+const __filename = fileURLToPath(import.meta.url);
+const ROOT = path.dirname(__filename);
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -17,11 +20,11 @@ const TYPES = {
 };
 
 // Only these paths are reachable. The Unreal project is deliberately not served.
-const ALLOW = [/^\/index\.html$/, /^\/app\/preview\//, /^\/data\/[\w.-]+\.json$/];
+const ALLOW = [/^\/harness\.html$/, /^\/app\/preview\//, /^\/data\/[\w.-]+\.json$/];
 
 http.createServer((req, res) => {
   let p = decodeURIComponent((req.url || '/').split('?')[0]);
-  if (p === '/') p = '/index.html';
+  if (p === '/') p = '/harness.html';
 
   if (!ALLOW.some(rx => rx.test(p))) {
     res.writeHead(404, { 'Content-Type': 'text/plain' });
