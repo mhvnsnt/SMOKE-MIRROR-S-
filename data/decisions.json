@@ -127,6 +127,24 @@
         "only then consider deletion"
       ],
       "no_promise_before": "a real Act 0 cook is measured"
+    },
+    {
+      "id": "D10",
+      "status": "LOCKED",
+      "title": "Distribution model",
+      "principle": "Separate what development can reach from what ships inside the APK.",
+      "layers": [
+        "Git + LFS (configured)",
+        "cloud object storage for optional dev content",
+        "IoStore/pak/DLC-style content for the shipped game",
+        "compression (bounded \u2014 shrinks what you store and ship, not what Unreal loads)"
+      ],
+      "hard_line": "No runtime streaming of arbitrary Unreal assets from the internet. Costs latency, offline play, reliability, packaging, platform certification and gameplay.",
+      "local_always": [
+        "engine and game architecture",
+        "initial playable content"
+      ],
+      "procedural_caveat": "Generation compresses legitimately but is never adopted BECAUSE it compresses. If the argument for generating something is package size rather than variety, emergence or surprise, it is the wrong argument."
     }
   ],
   "governing_rule": "Every system added from this point forward must be capable of existing independently while remaining capable of affecting the entire world."

@@ -161,6 +161,70 @@ and Inventory in two years costs vastly more than carrying 3 MB of dormant C++.
 - Do not chase repository size. Chase cooked package size.
 - Do not delete "random files until the folder looks smaller."
 
+---
+
+## Distribution model (D10)
+
+Separate **what development can reach** from **what ships inside the APK**.
+
+    SMOKE & MIRRORS
+             │
+      ┌──────┴──────┐
+      │             │
+    MOBILE       DEV/MASTER
+    50–300 MB     2.2 GB+
+      │             │
+    Act 0        full Lyra + full S&M + test content
+    S&M systems  + PC/console assets + future systems
+    mobile assets
+    required code
+
+Because the architecture measured at ~5 MB, this is not a trade-off. Development
+keeps the complete substrate; the phone gets the slice the active Experience
+references.
+
+### Layering, in order of preference
+
+1. **Git + LFS** — the foundation. Already configured.
+2. **Cloud object storage for optional dev content** — an agent working on
+   optical materials should not have to pull every Lyra showcase environment.
+   A content manifest fetches what a task needs.
+3. **IoStore / pak / DLC-style content for the shipped game** — base APK carries
+   S&M core plus Act 0; later worlds arrive as downloadable content.
+4. **Compression** — real, but bounded. It shrinks what you *store and ship*; it
+   does not shrink what Unreal *loads*.
+
+### The hard line
+
+**Do not stream arbitrary Unreal assets from the internet at runtime.**
+
+That buys a smaller number and pays for it in latency, offline play,
+reliability, packaging, platform certification, and gameplay. Engine and game
+architecture stay local. Initial playable content stays local. Additional
+content is downloaded or generated — deliberately, in bounded units.
+
+### Procedural generation as compression
+
+Smoke & Mirrors is unusually suited to the `.kkrieger` idea. Rather than storing
+
+    10,000 rooms · 10,000 materials · 100,000 meshes · 1,000,000 texture variants
+
+we store
+
+    seed + rules + geometry generators + material generators
+      + optical properties + world-state data
+
+and generate the rest. This is the same seed-plus-delta shape as persistence
+(`constitution/14`), which is not a coincidence — the world is already described
+that way.
+
+**But never proceduralise something merely to make a number smaller.** If an
+asset needs to be authored explicitly for quality, it is authored explicitly and
+stored. Procedural generation is a design choice that happens to compress; it is
+not a compression strategy that happens to affect design.
+
+---
+
 ## Sequence
 
     M0 passes

@@ -110,6 +110,20 @@ Note that `MirrorCandidate` is a *generation* tag, not a gameplay unlock. It
 tells the generator this object can serve as a redirector. It never tells the
 player anything.
 
+## Generation is not a compression strategy
+
+Procedural generation legitimately compresses: `seed + rules + generators`
+instead of a hundred thousand stored variants — the same shape as the
+persistence model (`14`), which is not a coincidence.
+
+**But never proceduralise something merely to make a number smaller.** If an
+asset needs to be authored explicitly for quality, it is authored explicitly and
+stored. Generation is a design choice that happens to compress, never a
+compression strategy that happens to affect design.
+
+The tell: if the argument for generating something is package size rather than
+variety, emergence, or surprise, it is the wrong argument.
+
 ## Reference material becomes data
 
 Concept images and mood references are not training data and are not consulted

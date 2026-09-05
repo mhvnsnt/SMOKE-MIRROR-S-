@@ -16,6 +16,7 @@ explicitly, in a commit that records what broke.
 | D7 | Lyra Baseline Verification Rule | LOCKED |
 | D8 | `Lyra.uproject` at the repository root | LOCKED |
 | D9 | Mobile size targets; reduce by cook exclusion, never by deleting systems | LOCKED |
+| D10 | Distribution: small base package, optional downloadable/generated content, never arbitrary asset streaming | LOCKED |
 
 ---
 
@@ -214,6 +215,25 @@ consider deletion. No size promise before a real Act 0 cook exists.
 
 Detail: `MOBILE-SIZE-STRATEGY.md`, `LYRA-CONTENT-WEIGHT-AUDIT.md`,
 `data/content-tiers.json`.
+
+## D10 — Distribution model
+
+Development reach and shipped payload are separate concerns. Development keeps
+the complete substrate; the phone gets what the active Experience references.
+
+Layers, in order of preference: Git + LFS → cloud object storage for optional
+dev content → IoStore/pak/DLC-style content for the shipped game → compression.
+
+**Hard line: no runtime streaming of arbitrary Unreal assets from the internet.**
+It trades a smaller number for latency, offline play, reliability, packaging,
+platform certification and gameplay. Engine and game architecture stay local;
+initial playable content stays local; additional content is downloaded or
+generated in deliberate, bounded units.
+
+Procedural generation compresses legitimately — but is never adopted *because*
+it compresses. See `constitution/10`.
+
+Detail: `MOBILE-SIZE-STRATEGY.md`.
 
 ---
 
