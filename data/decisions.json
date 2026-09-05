@@ -204,6 +204,53 @@
         "build/*": "validated candidates",
         "warning": "Do not over-engineer this yet. Get to the first APK."
       }
+    },
+    {
+      "id": "D12",
+      "status": "LOCKED",
+      "title": "Capability boundary: Unreal vs Preview",
+      "unreal_authoritative": [
+        "physics",
+        "collision implementation",
+        "rendering",
+        "animation",
+        "GAS",
+        "all Lyra systems",
+        "mobile performance",
+        "audio",
+        "final gameplay runtime",
+        "anything a player experiences"
+      ],
+      "preview_authoritative": [
+        "interaction flow",
+        "state machines",
+        "act progression",
+        "palette/data interpretation",
+        "visibility concepts",
+        "pacing",
+        "test scenarios"
+      ],
+      "preview_authoritative_means": "fastest place to discover a design is wrong \u2014 never defines the answer",
+      "conflict_rule": "On any disagreement, Unreal is correct and the preview is wrong. No exceptions.",
+      "shared_spec": {
+        "files": [
+          "/data/palette.json",
+          "/data/act0-beats.json"
+        ],
+        "rule": "A design value both runtimes need lives in /data. Never duplicated into JavaScript, never hardcoded in C++. If the preview inlines values instead of fetching, the architecture has failed."
+      },
+      "hard_rules": [
+        "never claim to be Unreal",
+        "never brighten the design to make the preview easier to see",
+        "never disable darkness, collision or visibility rules",
+        "fix errors at source, no global suppression",
+        "document every abstraction",
+        "debug handle may expose/manipulate state but never alter /data or change a gameplay rule"
+      ],
+      "faithfully_represented": [
+        "Law 4 \u2014 collision independent of visibility"
+      ],
+      "doc": "docs/production/CAPABILITY-BOUNDARY.md"
     }
   ],
   "governing_rule": "Every system added from this point forward must be capable of existing independently while remaining capable of affecting the entire world."

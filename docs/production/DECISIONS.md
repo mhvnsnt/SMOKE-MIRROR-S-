@@ -18,6 +18,7 @@ explicitly, in a commit that records what broke.
 | D9 | Mobile size targets; reduce by cook exclusion, never by deleting systems | LOCKED |
 | D10 | Distribution: small base package, optional downloadable/generated content, never arbitrary asset streaming | LOCKED |
 | D11 | Verification hierarchy; `main` is canonical; every environment identifies the build by commit SHA | LOCKED |
+| D12 | Capability boundary between the Unreal runtime and the preview harness | LOCKED |
 
 ---
 
@@ -281,6 +282,33 @@ the same game.
 
 **Do not over-engineer this yet.** Get to the first APK. Structure comes after
 there is something to structure.
+
+## D12 — Capability boundary: Unreal vs Preview
+
+The AI Studio preview harness is a **test surface**, never the game.
+
+**Authoritative in Unreal, and the preview may never override:** physics,
+collision implementation, rendering, animation, GAS, all Lyra systems, mobile
+performance, audio, the final runtime — anything a player experiences. On any
+disagreement, Unreal is correct.
+
+**Preview-authoritative, for iteration speed only:** interaction flow, state
+machines, act progression, palette and data interpretation, visibility
+concepts, pacing, test scenarios. This means *fastest place to discover a
+design is wrong*, never *defines the answer*.
+
+**The shared spec is `/data/*.json`.** Both runtimes read the same files. A
+design value both need lives there — never duplicated into JavaScript, never
+hardcoded in C++. If the preview stops fetching a file and inlines its values,
+the architecture has failed.
+
+**Never brighten the design to make the preview easier to see.** Canonical
+`#081052` darkness stays; legibility is solved in the preview's presentation
+layer. The debug handle may expose and manipulate runtime state but may never
+alter `/data/*.json` or silently change a gameplay rule.
+
+Detail: `CAPABILITY-BOUNDARY.md`. Abstraction table:
+`app/preview/README.md`.
 
 ---
 
