@@ -75,6 +75,36 @@ it continue, or study and reproduce it.
 
 That is organic discovery, and it is worth more than any authored set piece.
 
+## Do not decide prematurely what the event *is*
+
+Whether the ultimate transformation is literally a big bang, a black hole, star
+formation, a particle event, a universe birth, or something with no real-world
+analogue at all is **deliberately undecided**.
+
+The requirement is only that the simulation eventually becomes capable of
+large-scale world transformation. The narrative gives meaning to whatever
+emerges from that capability — not the other way around.
+
+Hard-coding today's mechanics around a specific cosmological story would
+foreclose the thing that makes it work.
+
+### The order of the discovery
+
+> **The player discovers the phenomenon before they understand what it is.**
+
+Never:
+
+    Congratulations! You unlocked Universe Creation.
+
+Instead: something changes. Then something else. Then geometry begins behaving
+differently. Then the sky — or whatever constitutes the sky in this world — does
+something impossible. The player experiments. The world responds.
+
+Eventually they realise they are no longer modifying objects. They are modifying
+**the rules by which objects become possible**.
+
+And even that need not be the final revelation.
+
 ## Event families
 
 Inspired by cosmology; **not** a claim to simulate astrophysics. The fiction is

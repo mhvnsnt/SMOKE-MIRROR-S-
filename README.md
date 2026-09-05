@@ -37,9 +37,10 @@ the illusion.**
 | Start here | |
 | --- | --- |
 | [`docs/constitution/00-INDEX.md`](docs/constitution/00-INDEX.md) | the master constitution |
-| [`docs/constitution/02-IMMUTABLE-LAWS.md`](docs/constitution/02-IMMUTABLE-LAWS.md) | thirteen rules that cannot be broken |
+| [`docs/constitution/02-IMMUTABLE-LAWS.md`](docs/constitution/02-IMMUTABLE-LAWS.md) | fifteen rules that cannot be broken |
 | [`docs/constitution/04-ACT-0.md`](docs/constitution/04-ACT-0.md) | the first three minutes, beat by beat |
 | [`docs/constitution/05-WORLD-SUBSTRATE.md`](docs/constitution/05-WORLD-SUBSTRATE.md) | the architecture that makes the lie technically real |
+| [`docs/production/DECISIONS.md`](docs/production/DECISIONS.md) | **locked owner decisions — an agent may not change these** |
 | [`docs/production/ROADMAP.md`](docs/production/ROADMAP.md) | build order |
 | [`docs/production/SUPERSEDED-DECISIONS.md`](docs/production/SUPERSEDED-DECISIONS.md) | **decisions already reversed — do not resurrect them** |
 
@@ -63,6 +64,13 @@ Every proposed mechanic must pass before it is built:
 3. Can those interactions produce unexpected consequences? — should be **yes**
 4. Does it need a tutorial to explain every interaction? — must be **no**
 
+## The governing rule
+
+> Every system added from this point forward must be capable of existing
+> independently while remaining capable of affecting the entire world.
+
+Build the smallest visible game. Build the largest invisible foundation.
+
 ## Non-negotiables, in brief
 
 - Collision never derives from visibility. Invisible does not mean nonexistent.
@@ -71,6 +79,9 @@ Every proposed mechanic must pass before it is built:
 - The world does not reset. There is no New Game+, only World Continuation State.
 - The world never announces its own connections.
 - Never show the player the possibility ceiling.
+- There is no fixed master palette. Established colors are anchors and are never
+  replaced — only added to.
+- Engine is pinned at **UE 5.3**. Not an agent's call to change.
 
 ## Independence
 

@@ -5,7 +5,7 @@ until its row says VERIFIED, with a date and the engine version tested.
 
 ## Evaluation criteria (all required)
 
-- UE version compatibility, tested against our production engine version
+- UE version compatibility, tested against the **pinned** production engine version, **UE 5.3** (D2)
 - maintenance signal
 - architecture compatibility with the composable substrate
 - licence compatibility with a shipped commercial product
@@ -22,11 +22,13 @@ until its row says VERIFIED, with a date and the engine version tested.
 | Purpose | Runtime loading of `.glb`/glTF assets into spawned actors |
 | Claimed capabilities | runtime glTF loading, async loading, runtime collision, materials, Android/iOS support |
 | Status | **CANDIDATE — NOT VERIFIED** |
-| Must verify | supported engine versions vs. our production version; licence; Android performance on low tier; behaviour under our procedural spawn volume |
-| Wrapper | required — nothing outside the asset pipeline may reference it directly |
+| Must verify | supported engine versions vs. **UE 5.3**; licence; Android performance on low tier; behaviour under our procedural spawn volume |
+| Wrapper | **required — `IProceduralAssetProvider` (D4)**. Nothing outside the asset system may reference the plugin's types. We are not married to it |
 
-This is the strongest known candidate for the procedural asset pipeline
-described in `constitution/10`. Verify before committing architecture to it.
+This is the strongest known candidate implementation for the procedural asset
+pipeline in `constitution/10`. **The architecture is not committed to it** — it
+sits behind `IProceduralAssetProvider` alongside a future loader and a native UE
+path, so a failed verification costs an implementation, not a redesign.
 
 ### Everything else — gaps to survey
 

@@ -1,0 +1,38 @@
+{
+  "authority": "Project owner. An agent may not change, work around, or 'improve' a locked decision.",
+  "record": "docs/production/DECISIONS.md",
+  "decisions": [
+    {
+      "id": "D1", "status": "LOCKED", "title": "Clean project; port selected Lyra infrastructure",
+      "port": ["Enhanced Input", "CommonUI", "GameSettings / configuration patterns", "platform abstraction", "save / persistence infrastructure where appropriate", "proven UE mobile configuration", "build / CI infrastructure"],
+      "do_not_inherit": ["weapon-centric gameplay", "shooter inventory architecture", "unnecessary GAS dependencies", "shooter equipment assumptions", "combat-first player architecture"],
+      "rationale": "Independent project; still steal the boring, solved engineering."
+    },
+    {
+      "id": "D2", "status": "LOCKED", "title": "Pin UE 5.3",
+      "rationale": "Matches the Lyra source; avoids an engine migration concurrent with everything else.",
+      "constraint": "A locked production dependency. Deliberate upgrade later, after automated tests and compatibility checks."
+    },
+    {
+      "id": "D3", "status": "LOCKED", "title": "No fixed master palette",
+      "opening_palette_status": "PROVISIONAL",
+      "established_anchors": ["#4000FF (Act I)", "#FF8A00"],
+      "rule": "Colors are data, not scattered literals. #4000FF was never superseded — only its placement in Act 0 was corrected."
+    },
+    {
+      "id": "D4", "status": "LOCKED", "title": "Plugin-agnostic asset loading",
+      "interface": "IProceduralAssetProvider",
+      "implementations": ["glTFRuntime (CANDIDATE — NOT VERIFIED)", "future loader", "native UE"],
+      "rule": "Not architecturally married to one plugin."
+    },
+    {
+      "id": "D5", "status": "LOCKED", "title": "Substrate is 9 object components + 10 world domains",
+      "dormant": ["Time", "Entity"]
+    },
+    {
+      "id": "D6", "status": "LOCKED", "title": "Continuation is a discovery layer, not an architectural branch",
+      "rule": "No reset, no branch, no assumption of a final numbered layer."
+    }
+  ],
+  "governing_rule": "Every system added from this point forward must be capable of existing independently while remaining capable of affecting the entire world."
+}

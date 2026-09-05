@@ -44,14 +44,14 @@ Only then integrate.
 
 | Capability | Route | Notes |
 | --- | --- | --- |
-| Core UE5 runtime | Engine | Version fixed at project start; Lyra source here is 5.3 |
-| First-person controller | Engine + own | Lyra's character/input is a reference, not a drop-in |
+| Core UE5 runtime | Engine | **PINNED: UE 5.3 (D2)** — locked production dependency |
+| First-person controller | Engine + own | Lyra's character/input is a reference, not a drop-in (D1) |
 | Multi-camera | Own | Interface built V1, one implementation exposed |
 | Mobile input | Engine (Enhanced Input) + own layer | Abstraction above bindings is ours |
 | Controller support | Engine | Glyph selection layer is ours |
 | Optical gameplay sim | **Own C++** | Must be deterministic; no third party qualifies |
 | Dynamic lighting | Engine | Tier-scaled; never load-bearing |
-| Runtime geometry loading | Third party — candidate | glTFRuntime, pending verification |
+| Runtime geometry loading | Own interface + third-party impl | `IProceduralAssetProvider` (D4); glTFRuntime is one candidate implementation, NOT VERIFIED |
 | Physics interaction | Engine (Chaos) | Wrapped by `UPhysicalBodyComponent` |
 | Destruction | Engine (Chaos) + own | Structural resolution is ours |
 | Construction | Own | Same resolution as destruction, opposite direction |

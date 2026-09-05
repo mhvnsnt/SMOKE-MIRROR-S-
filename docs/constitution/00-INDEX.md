@@ -11,12 +11,12 @@ implementation is wrong.
 | Section | Status |
 | --- | --- |
 | 01 Identity | Frozen |
-| 02 Immutable Laws | Frozen |
+| 02 Immutable Laws | Frozen — fifteen laws |
 | 03 The Systems Lie | Frozen |
 | 04 Act 0 | Frozen in structure, open in tuning |
-| 05 World Substrate | Frozen |
+| 05 World Substrate | Frozen — 9 components, 10 domains |
 | 06 Optics | Frozen in architecture, open in parameters |
-| 07 Color | Open — awaiting art direction pass |
+| 07 Color | Frozen in rule (no master palette); opening palette PROVISIONAL |
 | 08 Input / Camera / Movement | Frozen in architecture, open in bindings |
 | 09 Matter & Physics | Frozen in architecture |
 | 10 Procedural Generation | Frozen in principle, open in rules |
@@ -51,7 +51,8 @@ implementation is wrong.
 12. `20-CAPABILITY-LADDER.md` — tools, destruction, the late arrival of conflict
 13. `21-REVELATION-CURVE.md` — the 30–40 hour crack and the unknown-unknown layer
 
-Machine-readable extracts live in `/data`. Production sequencing lives in
+Locked owner decisions live in `/docs/production/DECISIONS.md` and outrank any
+inference an agent might make. Machine-readable extracts live in `/data`. Production sequencing lives in
 `/docs/production`. Visual references and the rules extracted from them live in
 `/docs/reference`.
 

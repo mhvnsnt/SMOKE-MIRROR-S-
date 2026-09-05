@@ -63,11 +63,30 @@ never "fixes" one by deleting the constraint.
       ↓
     Spawned Physical Actor
 
-**glTFRuntime** is the leading candidate for runtime `.glb` loading. Its project
+### The loading layer is plugin-agnostic
+
+We are not architecturally married to any one plugin:
+
+    IProceduralAssetProvider
+            ↓
+        Asset System
+            ↓
+     ┌──────────────────┐
+     │ glTFRuntime      │
+     │ future loader    │
+     │ native UE        │
+     └──────────────────┘
+
+Gameplay and generation talk to the interface. Swapping the implementation must
+never reach past the asset system.
+
+**glTFRuntime** is the leading candidate implementation for runtime `.glb`
+loading. Its project
 documents runtime glTF loading, asynchronous loading, runtime collision,
 material support, and Android/iOS support. Verify the plugin's supported engine
-versions against the production engine version (Lyra here is 5.3) before
-integrating, and confirm licence compatibility. See
+versions against the pinned production engine version — **UE 5.3** (D2) —
+before integrating, and confirm licence compatibility. Status remains
+**CANDIDATE — NOT VERIFIED**. See
 `/docs/production/OPEN-SOURCE-CANDIDATES.md`.
 
 ## Asset metadata

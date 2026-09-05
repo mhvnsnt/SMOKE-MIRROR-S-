@@ -41,6 +41,41 @@ an achievement list, a controls diagram — and ask:
 
 If yes, it does not ship in that form.
 
+---
+
+## The smallest visible game, the largest invisible foundation
+
+**What the player gets in V1:**
+
+    darkness → movement → fumbling → something physical is there
+      → green glow → switch → controller interaction → light → revelation
+
+That is it.
+
+**What exists underneath it, unknown to the player:**
+
+- [ ] the persistent world
+- [ ] physical objects
+- [ ] material properties
+- [ ] optical properties
+- [ ] spatial relationships
+- [ ] procedural generation
+- [ ] save-state architecture
+- [ ] world-state persistence
+- [ ] event infrastructure
+- [ ] input abstraction
+- [ ] camera abstraction
+- [ ] character capability architecture
+- [ ] interaction architecture
+- [ ] audio propagation architecture
+- [ ] environment response architecture
+- [ ] future construction / destruction hooks
+- [ ] future color systems
+- [ ] future optical simulation
+
+The player knows about none of it. **That is the trick**, and it is why the
+substrate is Phase 1 work rather than Phase 2 work.
+
 ## V1 definition of done
 
 - [ ] Act 0 plays start to finish on a low-tier Android device
@@ -49,7 +84,10 @@ If yes, it does not ship in that form.
 - [ ] The green switch moment has a designed, unrepeatable sound signature
 - [ ] The amber reveal produces the intended emotional beat on hardware, outdoors
 - [ ] No UI element references anything undiscovered
-- [ ] All seven substrate components exist and are exercised, even where unexposed
+- [ ] All nine substrate components exist and are exercised, even where unexposed
+- [ ] The ten world domains are modelled; TIME and ENTITY dormant but admitted
+- [ ] No gameplay code names a hex literal; all colour resolves through the palette namespace
+- [ ] Asset loading goes through `IProceduralAssetProvider`, not a plugin type
 - [ ] Deterministic optics produces identical outcomes across all tiers
 - [ ] Persistence survives a session, an app kill, and a version bump
 - [ ] A player can finish and be satisfied without suspecting a larger game

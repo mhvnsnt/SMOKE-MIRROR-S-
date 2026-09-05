@@ -48,9 +48,15 @@ to Smoke & Mirrors at the start, or start a clean project and port the
 infrastructure listed above. Do not defer this — renaming a UE module after a
 year of content is a multi-week hazard.
 
-Recommendation: **clean project, port infrastructure.** Lyra carries a large
-amount of shooter-shaped architecture that V1 will never use, and the cost of
-carrying it exceeds the cost of porting what we want.
+**DECIDED — D1: clean project, port selected infrastructure.** Lyra stays a
+source/reference/infrastructure repository; Smoke & Mirrors is its own UE
+project. See `DECISIONS.md`.
+
+**DECIDED — D2: engine pinned at UE 5.3.** It matches the Lyra source, avoids an
+engine migration running concurrently with everything else, and is a locked
+production dependency — not something an agent changes casually. A deliberate
+upgrade comes later, once the foundational systems have automated tests and
+compatibility checks.
 
 ## The pre-existing scaffolding in this repo
 

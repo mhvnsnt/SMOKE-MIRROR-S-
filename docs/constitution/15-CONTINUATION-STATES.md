@@ -11,6 +11,27 @@ feature that honors it.
 
 The correct term is **World Continuation State**.
 
+## It is a discovery layer, not an architecture
+
+**The architecture does not reset, and it does not branch into separate "NG+"
+games.** There is one world, and it keeps going.
+
+What we colloquially call New Game+ is primarily a *player-discovery layer*:
+the player reaches what appears to be the end of the known game, and the world
+reveals another layer. They keep their world, their history, their consequences,
+their discoveries. They can walk back to a place that existed forty hours
+earlier and find it exactly as they left it — or changed by something that
+happened while they were elsewhere.
+
+    New Game++ is not a reset. It is:
+    "You finally discovered that the previous game was incomplete."
+
+Then again. And again. And again.
+
+**There is no architectural assumption that a final numbered layer exists.**
+Nothing in code may be written as though continuation state N is the last one,
+and nothing may enumerate them.
+
 ## The structure
 
     ACT 0

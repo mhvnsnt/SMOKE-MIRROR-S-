@@ -3,6 +3,29 @@
 Color is a first-class creative interface, hex codes are the authoring language,
 and the palette is a **progression system** rather than decoration.
 
+## THE GAME HAS NO FIXED MASTER PALETTE
+
+Color is an infinite procedural / material / optical domain. Specific palettes
+are **discovered as environmental languages**, not shipped as a chart.
+
+The colors below are the **OPENING PALETTE — ACT 0 / ACT I**. They are a
+deliberately tiny visual vocabulary, and they are part of the lie:
+
+> "Blue darkness, green interaction, orange light. I understand this game's
+> visual language."
+
+They absolutely do not.
+
+### Established colors are anchors (Law 14)
+
+New colors are **additions, never replacements**. A color already established
+for a part of the game keeps its role permanently. `#4000FF` is the Act I
+atmospheric identity; establishing a darker `#081052` for Act 0 corrected only
+*where* `#4000FF` appears, not whether it exists.
+
+**Anchors do not become obsolete because the palette grew.** They become part of
+the history and vocabulary of the world.
+
 ## The optical light state
 
 A color is not a name. It is one state in a much larger space:
@@ -52,9 +75,9 @@ Gameplay behavior emerges from material response, filtering, absorption,
 reflectivity, transmission and surface shape — never from a color having been
 declared special.
 
-## The four identity colors
+## The opening palette — Act 0 and Act I
 
-Working values. Test in-engine before locking (see below).
+**PROVISIONAL.** Test in-engine before locking (see below).
 
 | Role | Working hex | Semantic |
 | --- | --- | --- |
@@ -108,6 +131,83 @@ Target: almost chemically alive. Not Xbox green (too UI-associated), not lime
 
 The `#081052` → `#72FF18` contrast is deliberately aggressive without resorting
 to the expected blue/orange pairing for the *first* signal. Orange is saved.
+
+## How the palette expands
+
+Not through `NEW COLOR UNLOCKED!` — through discovery. Over time the player
+encounters cyan environments, violet phenomena, magenta materials, red thermal
+behavior, yellow filtering, white-spectrum sources, near-ultraviolet phenomena,
+strange near-blacks, iridescence, gradients, spectral transitions,
+impossible-looking combinations, colors that only emerge under particular
+materials, colors produced by mixture rather than emission, and colors that
+behave differently depending on the surface they strike.
+
+Eventually the player discovers that "color" is not one mechanic:
+
+    COLOR
+    │
+    ├── emitted color
+    ├── reflected color
+    ├── absorbed color
+    ├── transmitted color
+    ├── filtered color
+    ├── mixed color
+    ├── perceived color
+    ├── material-dependent color
+    ├── environmental color
+    ├── spectral behavior
+    └── unknown behavior
+
+## Color causes progression, it does not merely represent it
+
+    discover → experiment → understand → combine
+      → accidentally discover something new → exploit it
+      → alter world → discover consequence
+
+A new color reveals a new material. That material reveals a new geometry
+behavior. That geometry exposes a new space. That space contains another color.
+That color interacts with another material. That interaction produces something
+the player has never seen.
+
+**Never:** `level 1 → unlock blue → level 2 → unlock red.`
+
+## Color is continuous data, never an enum
+
+Forbidden:
+
+    EColorType::Blue
+    EColorType::Red
+    EColorType::Green
+
+That single decision would destroy the concept.
+
+Required:
+
+    FLinearColor
+      + spectral / optical parameters
+      + intensity
+      + wavelength response
+      + material interaction
+      + environmental conditions
+
+Two nearly identical colors can behave differently against different materials.
+Two visibly different colors can produce the same result under one material.
+That is the procedural design space, and an enum has none of it.
+
+## Colors are tokens, not literals
+
+Scattered hardcoded hex values make the enormous color space unreachable
+without touching the renderer. Colors resolve through a namespace:
+
+    Palette
+     ├── Ambient.DeepBlue
+     ├── Discovery.NeonGreen
+     ├── Warm.Amber
+     ├── Optical.Target.*
+     └── Procedural.*
+
+Authored values live in `/data/palette.json`. Procedural values are generated
+into the same namespace at runtime. Nothing in gameplay code names a hex.
 
 ## Test in engine, not in a color picker
 

@@ -1,6 +1,6 @@
 {
   "project": "Smoke & Mirrors",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "status": "frozen",
   "authority": "docs/constitution/",
   "one_sentence": "The player is allowed to misunderstand the universe. The universe must never simplify itself merely because the player has misunderstood it.",
@@ -81,6 +81,16 @@
       "id": 13,
       "name": "Never Punish Experimentation",
       "rule": "The game's instinct is 'what can we make happen?', never 'that's outside the intended solution'. A consequence is the world being consistent; a punishment is the world telling the player they played wrong."
+    },
+    {
+      "id": 14,
+      "name": "The Anchor Rule",
+      "rule": "An owner-specified decision is an anchor. Never reinterpret, replace, relocate or 'improve' it unasked. When a new decision seems to conflict with an anchor, assume both are true and find the scope that makes both correct; never resolve it silently by discarding the older anchor. Anchors are not obsolete because we discovered more."
+    },
+    {
+      "id": 15,
+      "name": "Independent And World-Affecting",
+      "rule": "Every system added from this point forward must be capable of existing independently while remaining capable of affecting the entire world. Fails the first half: it is a chore. Fails the second: it is a minigame, and the lie becomes a real separation."
     }
   ],
   "four_questions": [
@@ -118,15 +128,6 @@
     "REGION",
     "WORLD"
   ],
-  "components": [
-    "PhysicalBody",
-    "MaterialProperties",
-    "OpticalProperties",
-    "Geometry",
-    "StructuralProperties",
-    "PersistenceState",
-    "InteractionCapabilities"
-  ],
   "forbidden_strings": [
     "NEW SYNERGY DISCOVERED",
     "SYSTEM UNLOCKED",
@@ -136,7 +137,9 @@
     "DESTROY UNIVERSE",
     "INVENTORY UNLOCKED",
     "Controller detected",
-    "You unlocked Third Person"
+    "You unlocked Third Person",
+    "NEW COLOR UNLOCKED",
+    "Congratulations! You unlocked Universe Creation"
   ],
   "forbidden_ui_in_v1": [
     "minimap",
@@ -154,7 +157,8 @@
   "terminology": {
     "new_game_plus": "FORBIDDEN \u2014 use 'World Continuation State'",
     "reset": "FORBIDDEN \u2014 the world does not reset",
-    "minigame": "FORBIDDEN as an internal descriptor \u2014 there are no separate games"
+    "minigame": "FORBIDDEN as an internal descriptor \u2014 there are no separate games",
+    "master_palette": "There is no fixed master palette. Opening palette only."
   },
   "expansion_dimensions": [
     "LIGHT",
@@ -186,5 +190,77 @@
     "EXPLORE AGAIN"
   ],
   "the_world_is_the_weapon_system": "LIGHT SOURCES + COLOR + MATERIALS + GEOMETRY + PHYSICS = PLAYER EXPRESSION. The player asks 'what happens if I put this here?', never 'which weapon should I use?'",
-  "superseded_decisions": "docs/production/SUPERSEDED-DECISIONS.md \u2014 read before acting on any older note or conversation history."
+  "superseded_decisions": "docs/production/SUPERSEDED-DECISIONS.md \u2014 read before acting on any older note or conversation history.",
+  "object_components": [
+    "Geometry",
+    "Material",
+    "OpticalProperties",
+    "PhysicalProperties",
+    "StructuralProperties",
+    "InteractionProperties",
+    "SpatialProperties",
+    "PersistenceState",
+    "PerceptionState"
+  ],
+  "world_domains": [
+    "Light",
+    "Color",
+    "Matter",
+    "Physics",
+    "Geometry",
+    "Space",
+    "Perception",
+    "Persistence",
+    "Time",
+    "Entity"
+  ],
+  "dormant_domains": {
+    "domains": [
+      "Time",
+      "Entity"
+    ],
+    "rule": "Exist in the model, deliberately not designed. The architecture must ADMIT them without ASSUMING them. Nothing may be written that would have to be torn out for them to arrive, and nothing may presume what they will be."
+  },
+  "verbs": {
+    "known": [
+      "see",
+      "move",
+      "carry",
+      "push",
+      "pull",
+      "throw",
+      "reflect",
+      "filter",
+      "mix",
+      "illuminate",
+      "hide",
+      "construct",
+      "cut",
+      "break",
+      "excavate",
+      "redirect",
+      "connect",
+      "separate",
+      "transform",
+      "experiment",
+      "explore"
+    ],
+    "rule": "A vocabulary, not a list. InteractionProperties must be extensible enough that future verbs emerge from it rather than requiring a new object hierarchy."
+  },
+  "geometry_rule": "A vocabulary, not a catalogue. Never 'Rock #183'. GEOMETRY + MATERIAL + MASS + SURFACE + OPTICAL RESPONSE + STRUCTURAL RESPONSE + COLOR RESPONSE + SPATIAL CONTEXT + HISTORY \u2014 and behavior can change because the player changed something around it.",
+  "locked_decisions": "docs/production/DECISIONS.md \u2014 owner decisions. An agent may not change, work around, or 'improve' them.",
+  "engine": {
+    "version": "5.3",
+    "status": "PINNED (D2)",
+    "rule": "A locked production dependency, not something an agent changes casually. Deliberate upgrade later, after automated tests and compatibility checks exist."
+  },
+  "production_philosophy": [
+    "Build the smallest visible game.",
+    "Build the largest invisible foundation.",
+    "Reveal capabilities slowly.",
+    "Never invalidate earlier gameplay.",
+    "Never require the player to understand the underlying system.",
+    "Never reset the world simply because a new progression layer appears.",
+    "Never hard-code the future narrative into today's mechanics."
+  ]
 }

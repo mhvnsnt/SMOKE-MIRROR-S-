@@ -1,6 +1,6 @@
 # 02 — THE IMMUTABLE LAWS
 
-Thirteen laws. Every one of them is a *never*. They bind designers, engineers,
+Fifteen laws. Every one of them is a *never*. They bind designers, engineers,
 content agents, and procedural generators equally.
 
 ---
@@ -149,6 +149,49 @@ produces a failure state.
 This does not mean consequences are removed. A collapse is a consequence, not a
 punishment. The distinction: a consequence is the world being consistent; a
 punishment is the world telling the player they played wrong.
+
+## LAW 14 — THE ANCHOR RULE
+
+When the project owner specifies something for a particular part of the game — a
+color, a beat, a sequence, a name, a rule — it is an **anchor**. It is not
+reinterpreted, replaced, relocated, or "improved" unless the owner asks for
+that.
+
+This binds every agent and every contributor, and it binds hardest when a later
+decision *appears* to supersede an earlier one. Establishing `#081052` as the
+Act 0 ambient did **not** supersede `#4000FF`; it only corrected where `#4000FF`
+appears. The earlier anchor kept its role.
+
+The correct move when a new decision seems to conflict with an anchor:
+
+1. Assume both are true and the scope differs.
+2. Find the scope that makes both correct.
+3. Record it. Only if that is genuinely impossible, ask.
+
+Never resolve the conflict silently by discarding the older anchor.
+
+**Anchors are not obsolete because we discovered more.** An established color
+does not stop existing because the palette grew; it becomes part of the
+history and vocabulary of the world. The same is true of every other anchor.
+
+> The owner's rules are the anchors. Creativity fills the space between and
+> beyond them.
+
+## LAW 15 — INDEPENDENT AND WORLD-AFFECTING
+
+> Every system added from this point forward must be capable of existing
+> independently while remaining capable of affecting the entire world.
+
+Both halves are required and they are in tension on purpose.
+
+- **Independent** — a player can isolate it and treat it as its own game
+  (Law 10). Fails this, and it is a chore attached to something else.
+- **World-affecting** — its consequences propagate through the substrate to
+  every other domain (Law 5). Fails this, and it is a minigame, and the lie
+  becomes a real separation.
+
+This is the strictest form of the Four Questions (Law 9) and it is the test that
+decides whether a proposed feature belongs in Smoke & Mirrors at all.
 
 ---
 
