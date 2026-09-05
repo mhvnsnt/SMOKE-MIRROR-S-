@@ -89,6 +89,16 @@
       "status": "LOCKED",
       "title": "Continuation is a discovery layer, not an architectural branch",
       "rule": "No reset, no branch, no assumption of a final numbered layer."
+    },
+    {
+      "id": "D7",
+      "status": "LOCKED",
+      "title": "Lyra Baseline Verification Rule",
+      "verbatim": "The complete Lyra Starter Game is the development starting state, not a player-facing shipping state. The developer must first verify the transplanted Lyra Starter Game as a complete, clean, playable mobile/gamepad experience before Smoke & Mirrors transformation begins. Once verified, development proceeds by progressively transforming that complete chassis into Smoke & Mirrors. The final game must not retain Lyra's player-facing identity. The purpose of the Lyra baseline is to provide a known-good, complete substrate from which Smoke & Mirrors is built, not to define what Smoke & Mirrors players are shown.",
+      "alters_act0": false,
+      "note": "Act 0 unchanged: darkness -> movement -> invisible solid world -> #081052 -> green switch -> discovery. #4000FF keeps its established Act I scope.",
+      "operational_form": "docs/production/DEVELOPMENT-MILESTONES.md (M0-M6)",
+      "constitutional_companion": "Law 16"
     }
   ],
   "governing_rule": "Every system added from this point forward must be capable of existing independently while remaining capable of affecting the entire world."

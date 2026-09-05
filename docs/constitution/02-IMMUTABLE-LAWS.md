@@ -238,6 +238,11 @@ the confirmation that the base is real and complete. By alpha, no Lyra identity
 reaches a player. Lyra Starter Game exists to be built on top of; using it that
 way is its intended use, not a shortcut.
 
+The operational form of this law is the **Lyra Baseline Verification Rule**
+(D7): the complete Lyra Starter Game is the development starting state, never a
+player-facing shipping state, and its purpose is to provide a known-good
+substrate — not to define what players are shown.
+
 ---
 
 ## Amendment procedure

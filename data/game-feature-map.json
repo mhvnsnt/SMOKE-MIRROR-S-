@@ -1,0 +1,42 @@
+{
+  "principle": "Retained functionality and exposed functionality are not the same thing. Lyra's Experience + Game Feature system enforces the distinction for us.",
+  "rule": "D7 / Law 16",
+  "structure": {
+    "project": "Complete Lyra-derived foundation (renamed at M1)",
+    "game_features": [
+      { "id": "ShooterCore",         "origin": "Lyra",  "state": "registered, inactive", "role": "legacy/transition; the M0 verification experience activates it" },
+      { "id": "ShooterMaps",         "origin": "Lyra",  "state": "registered, inactive", "role": "legacy/transition" },
+      { "id": "TopDownArena",        "origin": "Lyra",  "state": "registered, inactive", "role": "legacy/transition; proof a second experience swaps cleanly" },
+      { "id": "ShooterExplorer",     "origin": "Lyra",  "state": "registered, inactive", "role": "interaction/inventory reference maps" },
+      { "id": "ShooterTests",        "origin": "Lyra",  "state": "kept, used",           "role": "functional test harness" },
+      { "id": "SmokeAndMirrors_Core","origin": "new",   "state": "active from M2",       "role": "the nine-component substrate, ten world domains, shared systems" },
+      { "id": "SmokeAndMirrors_Act0","origin": "new",   "state": "active from M5",       "role": "darkness, movement, the green switch, the first reveal" },
+      { "id": "SmokeAndMirrors_Optics","origin": "new", "state": "later",                "role": "deterministic gameplay optics, emitters, receptors, optical profiles" },
+      { "id": "SmokeAndMirrors_Act1","origin": "new",   "state": "later",                "role": "#4000FF atmosphere, the amber emitter acquisition" },
+      { "id": "SmokeAndMirrors_...", "origin": "new",   "state": "future",               "role": "later acts, continuation states, future discoveries" }
+    ],
+    "experiences": [
+      {
+        "id": "Development_LyraBaseline",
+        "purpose": "M0 verification only. Never shipped.",
+        "enables": ["ShooterCore", "ShooterMaps"],
+        "note": "This is the ONLY experience that activates Lyra's player-facing gameplay, and it exists for the developer."
+      },
+      {
+        "id": "SmokeAndMirrors_Act0",
+        "purpose": "the shipped V1 opening",
+        "enables": ["SmokeAndMirrors_Core", "SmokeAndMirrors_Act0"],
+        "must_not_enable": ["any Shooter* feature"],
+        "expected_result": "the HUD comes up EMPTY — not stripped, not hidden; empty because nothing active contributes to it"
+      },
+      { "id": "SmokeAndMirrors_Act1", "purpose": "Act I", "enables": ["SmokeAndMirrors_Core", "SmokeAndMirrors_Act1", "SmokeAndMirrors_Optics"] },
+      { "id": "SmokeAndMirrors_ActN", "purpose": "later acts and World Continuation States", "enables": "progressively more" }
+    ]
+  },
+  "why_this_matters": [
+    "A continuation state is a new Experience enabling more features — not a branch, not a reset (D6).",
+    "An inactive feature contributes no actors, no input mappings, no UI, no abilities. The player's experience of absence is genuine (Law 3).",
+    "The developer keeps a known-good Lyra baseline reachable by experience selection, as a regression reference, without it ever being shippable."
+  ],
+  "shipping_constraint": "The Development_LyraBaseline experience must be excluded from, or unreachable in, any player build. Its existence in the project is fine; its reachability by a player is not."
+}

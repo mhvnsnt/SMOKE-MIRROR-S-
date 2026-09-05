@@ -95,7 +95,9 @@ idea: a plugin shipping `EnabledByDefault: false` is compiled and complete while
 contributing no actors, no input and no UI. **Retained is not activated.**
 
 During development the developer sees Lyra — deliberately, as confirmation the
-base is real. By alpha, no Lyra identity reaches a player.
+base is real (D7). By alpha, no Lyra identity reaches a player.
+
+    Prove the entire chassis first. Then transform it.
 
 ## Independence
 

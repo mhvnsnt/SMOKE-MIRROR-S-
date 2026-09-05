@@ -1,5 +1,17 @@
 # DEVELOPMENT MILESTONES AND THE IDENTITY BURN-DOWN
 
+## The governing rule (D7)
+
+> The complete Lyra Starter Game is the development starting state, not a
+> player-facing shipping state. The developer must first verify the transplanted
+> Lyra Starter Game as a complete, clean, playable mobile/gamepad experience
+> before Smoke & Mirrors transformation begins. Once verified, development
+> proceeds by progressively transforming that complete chassis into Smoke &
+> Mirrors. The final game must not retain Lyra's player-facing identity. The
+> purpose of the Lyra baseline is to provide a known-good, complete substrate
+> from which Smoke & Mirrors is built, not to define what Smoke & Mirrors
+> players are shown.
+
 ## Who sees what
 
     DEVELOPER (sole player during development)
@@ -29,14 +41,32 @@ actual Android phone, not in the editor.
 
 Done when the developer can say, having felt it:
 
-- [ ] it builds green on the self-hosted runner
-- [ ] it installs and launches on the phone
-- [ ] front end comes up; menus and settings work
-- [ ] a match starts and plays
-- [ ] touch controls work; a Bluetooth controller works; switching between them
-      changes the glyphs live
-- [ ] pause, respawn, and return to front end all work
+- [ ] builds green on the self-hosted runner
+- [ ] installs and launches on the phone
+- [ ] front end works
+- [ ] menus work
+- [ ] settings work
+- [ ] controls work
+- [ ] touch works
+- [ ] Xbox controller works
+- [ ] switching between them changes the glyphs live
+- [ ] gameplay works
+- [ ] maps load
+- [ ] character works
+- [ ] weapons work
+- [ ] abilities work
+- [ ] UI works
+- [ ] audio and VFX work
+- [ ] save / settings behavior persists
+- [ ] pause, respawn and return to front end work
 - [ ] performance is acceptable on the target tier
+
+And can say, out loud:
+
+> "Yep. This is a complete, working Lyra Starter Game. This is the foundation
+> we're transforming."
+
+**That sentence is the deliverable of M0.**
 
 **This milestone is a felt confirmation, not a build status.** Its purpose is
 for the developer to know, first-hand, that the substrate under Smoke & Mirrors
@@ -44,6 +74,27 @@ is a complete working mobile game — so that everything after it is subtraction
 of identity and addition of world, never a rebuild of fundamentals.
 
 No Smoke & Mirrors code exists at M0. That is correct.
+
+### Why not start from a small prototype
+
+Starting from an empty UE project means rebuilding, in order: movement, camera,
+menus, settings, save, controller support, mobile input, UI, inventory,
+abilities, weapons, environments — months of infrastructure Lyra already
+provides, complete and working.
+
+    Prove the entire chassis first. Then transform it.
+
+### The regression reference
+
+M0 buys something that cannot be bought later: a **known-good baseline**.
+
+When something breaks in month eight, the question stops being "was this ever
+working?" and becomes:
+
+> "This worked in the verified Lyra baseline. The regression happened during
+> transformation X."
+
+That is worth the transplant on its own.
 
 ## M1 — RENAME
 

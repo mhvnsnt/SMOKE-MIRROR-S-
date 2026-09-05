@@ -13,6 +13,7 @@ explicitly, in a commit that records what broke.
 | D4 | Asset loading is plugin-agnostic; glTFRuntime unverified | LOCKED |
 | D5 | Substrate is 9 object components + 10 world domains | LOCKED |
 | D6 | Continuation is a discovery layer, not an architectural branch | LOCKED |
+| D7 | Lyra Baseline Verification Rule | LOCKED |
 
 ---
 
@@ -143,6 +144,29 @@ domains, with TIME and ENTITY dormant.
 
 No architectural reset. No branch into separate "NG+" games. No assumption that
 there is a final numbered layer. See `constitution/15`.
+
+## D7 — The Lyra Baseline Verification Rule
+
+Owner's phrasing, verbatim and binding:
+
+> The complete Lyra Starter Game is the development starting state, not a
+> player-facing shipping state. The developer must first verify the transplanted
+> Lyra Starter Game as a complete, clean, playable mobile/gamepad experience
+> before Smoke & Mirrors transformation begins. Once verified, development
+> proceeds by progressively transforming that complete chassis into Smoke &
+> Mirrors. The final game must not retain Lyra's player-facing identity. The
+> purpose of the Lyra baseline is to provide a known-good, complete substrate
+> from which Smoke & Mirrors is built, not to define what Smoke & Mirrors
+> players are shown.
+
+**This alters nothing about Act 0.** Act 0 remains darkness → movement →
+invisible solid world → `#081052` → green switch → discovery. `#4000FF` keeps
+its established Act I scope. The Lyra menu/weapon/gameplay experience exists
+only so the developer can verify the chassis before transforming it. Once the
+Smoke & Mirrors experience is entered, the curtain is gone.
+
+Operational form: `DEVELOPMENT-MILESTONES.md` (M0–M6).
+Constitutional companion: **Law 16**.
 
 ---
 
