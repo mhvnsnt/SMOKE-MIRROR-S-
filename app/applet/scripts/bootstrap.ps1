@@ -1,3 +1,7 @@
+# SUPERSEDED by connect-runner.ps1 in this directory, which is fully
+# self-contained and needs no repository access. The raw-URL fetch below
+# only worked while the repository was public.
+#
 # bootstrap.ps1 — fetch and run setup-runner.ps1.
 #
 # Survives the repository being public or private without the user having to

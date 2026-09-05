@@ -1,3 +1,7 @@
+# SUPERSEDED by connect-runner.ps1 in this directory, which is fully
+# self-contained and needs no repository access. The raw-URL fetch below
+# only worked while the repository was public.
+#
 # setup-runner.ps1 — one-time Unreal runner setup.
 #
 # Designed to be run from a PHONE via remote desktop. One operation. Paste the
