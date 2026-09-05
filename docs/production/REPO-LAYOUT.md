@@ -14,12 +14,21 @@
         .github/agent/      core.py, tools.py
         infra/gcp/terraform/
         scripts/
-      docs/                 ← this commit
-        constitution/       the master constitution, 00–21
-        production/         roadmap, scope, capability map, source tree, integration
+      app/preview/          the browser test harness (its own index.html)
+      src/                  the React preview app
+        substrate/          ENGINE-NEUTRAL substrate runtime — imports no renderer
+        components/         the Three adapter (thin; consumes resolved numbers)
+      tests/                substrate.test.mjs — the extensibility + open-construction proofs
+      tools/                derive-palette.mjs, generate-color-families.mjs (generators)
+      docs/
+        constitution/       the master constitution, 00–24
+        production/         roadmap, scope, capability map, source tree, surveys
         reference/          visual references + the rules extracted from them
-      data/                 ← this commit — machine-readable extracts
-        schemas/
+      data/                 machine-readable canon
+        schema/             DEFINITIONS — the language of the universe (open by construction)
+        substrate/          REGISTRIES — the open vocabularies and their rules
+        schemas/            asset-metadata.schema.json (predates data/schema; unmoved)
+        *.json              INSTANCES — palettes, archetypes, extracted visual rules
 
 ## Planned — DECIDED (D8): the UE project lives at the repository ROOT
 
@@ -28,6 +37,7 @@
       Config/
       Content/
       Plugins/
+        SmokeAndMirrorsSubstrate/   the substrate module — DISABLED, explicitly loaded
       Source/
 
 **Corrected from an earlier subdirectory plan.** Root matches every UE
@@ -51,6 +61,11 @@ design documentation.
 | Design law | `docs/constitution/` |
 | Production sequencing | `docs/production/` |
 | Visual reference + extracted rules | `docs/reference/` |
+| A schema — what a thing MAY be | `data/schema/` |
+| An open registry — the vocabulary | `data/substrate/` |
+| An instance, preset or example | `data/` |
+| Engine-neutral substrate code | `src/substrate/` |
+| A renderer adapter | `src/components/`, the UE plugin |
 | Anything a generator or agent reads | `data/` |
 | Anything the engine reads | `/Game/` (once it exists) |
 | Build and agent tooling | `app/applet/` |
