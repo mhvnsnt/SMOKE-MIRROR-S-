@@ -1,0 +1,263 @@
+{
+  "framework": "Enhanced Input, with a capability abstraction layer above bindings",
+  "rule": "Reserved controls do nothing, display nothing, and are absent from the controls screen until the capability exists for this player.",
+  "touch": {
+    "status": "first_class",
+    "v1": [
+      {
+        "control": "left_virtual_joystick",
+        "action": "movement",
+        "presentation": "becomes legible as the player discovers movement; not full-opacity at frame one"
+      },
+      {
+        "control": "right_screen_region",
+        "action": "camera_look"
+      },
+      {
+        "control": "contextual_tap",
+        "action": "interact"
+      }
+    ],
+    "supported": [
+      "hold",
+      "drag",
+      "gestures",
+      "remapping where platform permits"
+    ]
+  },
+  "controller": {
+    "status": "first_class",
+    "works_immediately_without_prompt": true,
+    "bindings": [
+      {
+        "control": "left_stick",
+        "v1": "movement",
+        "reserved": null
+      },
+      {
+        "control": "right_stick",
+        "v1": "camera",
+        "reserved": null
+      },
+      {
+        "control": "face_a",
+        "v1": "interact_confirm",
+        "reserved": null
+      },
+      {
+        "control": "face_b",
+        "v1": "contextual_cancel",
+        "reserved": null
+      },
+      {
+        "control": "face_x",
+        "v1": null,
+        "reserved": "contextual_action"
+      },
+      {
+        "control": "face_y",
+        "v1": null,
+        "reserved": "contextual_action"
+      },
+      {
+        "control": "l3",
+        "v1": null,
+        "reserved": "camera_discovery_candidate"
+      },
+      {
+        "control": "r3",
+        "v1": null,
+        "reserved": "undesigned"
+      },
+      {
+        "control": "triggers",
+        "v1": null,
+        "reserved": "manipulation_tools"
+      },
+      {
+        "control": "bumpers",
+        "v1": null,
+        "reserved": "contextual_functions"
+      },
+      {
+        "control": "dpad",
+        "v1": null,
+        "reserved": "quick_actions"
+      },
+      {
+        "control": "menu_start",
+        "v1": "pause",
+        "reserved": null
+      },
+      {
+        "control": "view_back",
+        "v1": null,
+        "reserved": "map_journal_post_discovery"
+      }
+    ]
+  },
+  "glyphs": {
+    "selection": "dynamic, from active input device",
+    "switches_live_on_device_change": true,
+    "families": [
+      "touch",
+      "xbox_style",
+      "playstation_style_if_supported",
+      "generic_fallback"
+    ]
+  },
+  "feedback": {
+    "required": [
+      "visual",
+      "audio"
+    ],
+    "conditional": [
+      "haptic where hardware permits"
+    ],
+    "haptic_character": "subtle and optional"
+  },
+  "cameras": {
+    "v1_exposed": [
+      "first_person"
+    ],
+    "architecture_only": [
+      "close_third_person",
+      "standard_third_person",
+      "wide_third_person",
+      "cinematic_contextual"
+    ],
+    "discovery_candidate": "left stick click, pending UX testing",
+    "forbidden": [
+      "settings entry before discovery",
+      "unlock announcement",
+      "tutorial"
+    ],
+    "modes_and_purpose": {
+      "first_person": "darkness, suspense, precision, inspecting materials",
+      "close_third_person": "traversal, physical interaction, carrying",
+      "standard_third_person": "exploration, large geometry, construction",
+      "wide_cinematic": "huge environments, player-built structures, world events",
+      "contextual": "specific authored moments"
+    },
+    "discovery_moment": "The player presses L3 one day and the camera pulls back. No popup. They see their body, clothing, equipment, damage \u2014 possibly the consequences of their own choices. 'Wait. I can see myself.'"
+  },
+  "movement": {
+    "v1_exposed": [
+      "walk"
+    ],
+    "architecture_only": [
+      "run",
+      "crouch",
+      "jump",
+      "climb",
+      "crawl",
+      "tunnel",
+      "environmental_traversal",
+      "physics_assisted"
+    ]
+  },
+  "interaction_verbs": {
+    "v1_exposed": [
+      "Observe",
+      "Carry"
+    ],
+    "architecture_only": [
+      "Move",
+      "Push",
+      "Aim",
+      "Activate",
+      "future_verbs"
+    ]
+  },
+  "architectural_rule": "Never build separate mobile controls and Xbox controls. One GAME ACTION, one INPUT ABSTRACTION, many devices.",
+  "pipeline": [
+    "Physical Input",
+    "Enhanced Input",
+    "Input Actions",
+    "Gameplay Actions",
+    "CommonUI",
+    "Dynamic device-specific prompt"
+  ],
+  "input_actions": [
+    "IA_Move",
+    "IA_Look",
+    "IA_Interact",
+    "IA_Grab",
+    "IA_Throw",
+    "IA_AimLight",
+    "IA_Release",
+    "IA_Jump",
+    "IA_Crouch",
+    "IA_Run",
+    "IA_Menu",
+    "IA_Pause"
+  ],
+  "full_controller_map": {
+    "note": "The complete design-space map. Exposure is progressive; unexposed controls do nothing and are not listed anywhere.",
+    "map": {
+      "left_stick": "Move",
+      "right_stick": "Camera / look",
+      "A": "Interact / confirm",
+      "B": "Cancel / release",
+      "X": "Secondary interaction",
+      "Y": "Light mode / utility",
+      "RT": "Grab / manipulate",
+      "LT": "Aim / focus",
+      "RB": "Throw / secondary manipulation",
+      "LB": "Alternate light action",
+      "dpad_up": "Cycle light",
+      "dpad_down": "Quick utility",
+      "dpad_left": "Previous",
+      "dpad_right": "Next",
+      "L3": "Sprint (and the camera-discovery candidate)",
+      "R3": "Focus / inspect",
+      "Menu": "Pause",
+      "View": "Map / journal / later system"
+    }
+  },
+  "progressive_exposure": [
+    {
+      "when": "first 20 minutes",
+      "expose": [
+        "left_stick -> Move",
+        "A -> Interact"
+      ]
+    },
+    {
+      "when": "then",
+      "expose": [
+        "RT -> Grab"
+      ]
+    },
+    {
+      "when": "then",
+      "expose": [
+        "right_stick -> Camera"
+      ]
+    },
+    {
+      "when": "then",
+      "expose": [
+        "B -> Release"
+      ]
+    },
+    {
+      "when": "later",
+      "expose": [
+        "everything else"
+      ]
+    }
+  ],
+  "interaction_language": {
+    "verbs": [
+      "grab",
+      "pull",
+      "push",
+      "throw",
+      "aim",
+      "carry"
+    ],
+    "forbidden_flow": "Open Inventory -> Select Mirror -> Choose Rotation -> Confirm",
+    "required_flow": "Grab mirror -> drag mirror -> light changes"
+  }
+}

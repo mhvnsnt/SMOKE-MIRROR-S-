@@ -1,0 +1,54 @@
+{
+  "principle": "The world occasionally does things without the player asking it to.",
+  "random_events": [
+    {
+      "id": "light_collapse",
+      "name": "LIGHT COLLAPSE",
+      "scale": "sector",
+      "effect": "A large optical structure falls. A region's illumination changes. Some paths become hidden, others become visible.",
+      "persistent": true
+    },
+    {
+      "id": "power_surge",
+      "name": "POWER SURGE",
+      "scale": "sector",
+      "duration": "several minutes",
+      "effect": "An abandoned electrical network activates. Lights change, systems become accessible, geometry becomes visible, previously hidden events appear.",
+      "persistent": false
+    },
+    {
+      "id": "prism_rain",
+      "name": "PRISM RAIN",
+      "scale": "sector",
+      "effect": "Suspended refractive debris falls or shifts, changing how a sector is illuminated.",
+      "persistent": "partial"
+    },
+    {
+      "id": "signal",
+      "name": "SIGNAL",
+      "scale": "local",
+      "effect": "A color not normally present in the region appears. Investigable, or ignorable.",
+      "persistent": false
+    }
+  ],
+  "world_events": [
+    {
+      "id": "the_blackout",
+      "name": "THE BLACKOUT",
+      "scale": "major sector",
+      "chain": ["NORMAL WORLD", "SYSTEM FAILURE", "VISIBILITY CHANGES", "NEW ROUTES", "NEW RISKS", "TEMPORARY OPPORTUNITIES"],
+      "effect": "An entire major sector loses illumination."
+    },
+    {
+      "id": "the_bloom",
+      "name": "THE BLOOM",
+      "scale": "region",
+      "effect": "A huge optical event floods a region with a specific wavelength. Materials react differently. The world temporarily becomes a different version of itself."
+    }
+  ],
+  "rules": {
+    "no_announcement": "Events are never announced by UI. The player notices, or does not.",
+    "no_marker": "No objective marker, no map ping, no notification.",
+    "consequences_persist": "Where an event changes the world structurally, that change is written to the persistence delta like any other."
+  }
+}

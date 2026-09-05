@@ -1,0 +1,42 @@
+{
+  "principle": "Capability is discovered, never granted. A utility understood first; a consequence discovered later.",
+  "forbidden": ["WEAPON UNLOCKED: LEVEL 4 BLASTER", "Skill Tree -> Level 18 -> Bow"],
+  "tools": [
+    { "id": "cutter",            "manipulates": "geometry",   "first_understood_as": "creating entrances, removing obstructions, carving paths", "later_also": "affects moving things" },
+    { "id": "beam_projector",    "manipulates": "energy",     "first_understood_as": "activating receptors, illuminating, reacting with materials", "later_also": "potentially dangerous" },
+    { "id": "matter_anchor",     "manipulates": "stability",  "first_understood_as": "holding structures still", "later_also": "denying movement" },
+    { "id": "displacement",      "manipulates": "position",   "first_understood_as": "moving structures, separating materials", "later_also": "knocking things away, destabilizing" },
+    { "id": "construction_tool", "manipulates": "creation",   "first_understood_as": "building structures", "later_also": "building against something" },
+    { "id": "fragmenter",        "manipulates": "material",   "first_understood_as": "breaking materials into usable pieces", "later_also": null },
+    { "id": "optical_projector", "manipulates": "perception", "first_understood_as": "temporary light pathways", "later_also": "concealment and exposure" }
+  ],
+  "assembly": {
+    "formula": "GEOMETRY + MATERIAL + ENERGY + PLAYER EXPERIMENTATION = NEW TOOL",
+    "example": "flexible material + tension-capable geometry + fragments + an optical energy source becomes something",
+    "bound": "Known physical components + systemic combination rules + curated emergent recipes. Unbounded craft-anything produces noise, not discovery, and is impossible development complexity."
+  },
+  "destruction": {
+    "is_a_discovery": true,
+    "note": "The player must not initially know the environment is destructible. The reveal is finding a tool, testing a surface, and seeing another space behind it.",
+    "material_behaviors": {
+      "concrete":   ["fracture", "crumble"],
+      "metal":      ["bend", "deform", "cut"],
+      "glass":      ["crack", "shatter", "filter"],
+      "chrome":     ["redirect light", "deform under force"],
+      "crystal":    ["fracture into new optical geometry"],
+      "absorptive": ["expose hidden structure"]
+    },
+    "rule": "Generic rubble is a failure. Several outcomes feed straight back into the optical systems — destruction is not a separate sandbox."
+  },
+  "conflict": {
+    "arrives": "late",
+    "belief_to_preserve": "For the first ten, twenty, possibly dozens of hours the player may believe this is a world with no enemies.",
+    "first_entity": {
+      "not_terrifying_because": "it attacks",
+      "terrifying_because": "I wasn't alone",
+      "staging": ["geometry appears to move", "player assumes physics", "it moves again", "player illuminates it", "something is standing there"],
+      "forbidden": ["combat music", "health bar", "tutorial", "any indication of whether the player can fight it"]
+    },
+    "law": "Combat emerges from the sandbox. It never defines the sandbox. Inverting this is always the wrong change."
+  }
+}

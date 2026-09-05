@@ -1,0 +1,118 @@
+{
+  "purpose": "Extracted constraints for the procedural generator. Concept images are not consulted at runtime; their rules are extracted here.",
+  "status": "OPEN \u2014 values are starting points for tuning",
+  "global_identity": {
+    "architecture": [
+      "brutalist",
+      "industrial",
+      "liminal"
+    ],
+    "materials": [
+      "chrome",
+      "matte concrete",
+      "translucent",
+      "corroded metal"
+    ],
+    "form_language": [
+      "sharp geometric",
+      "enormous",
+      "sparse"
+    ],
+    "primary_relationship": "cold atmospheric darkness versus warm revelation",
+    "tone_constraint": "beautiful rather than conventionally horrific",
+    "chiaroscuro": [
+      "blue behaves as atmosphere, not as a spotlight",
+      "amber cuts through and takes the eye",
+      "geometry separates the two: planes facing the warm source glow, planes facing away reflect the cold"
+    ]
+  },
+  "archetypes": [
+    {
+      "id": "act0_opening_chamber",
+      "role": "the first space; teaches invisible-but-solid",
+      "negative_space": 0.82,
+      "geometry_density": "low",
+      "ambient_light": "#08102E",
+      "primary_reveal_color": "#FF8A00",
+      "focal_contrast": "high",
+      "scale": "enormous",
+      "required_features": [
+        "unseen collidable geometry",
+        "footstep-legible floor",
+        "reverb signature communicating size"
+      ],
+      "forbidden_features": [
+        "neon fill",
+        "readable silhouette from spawn",
+        "any light source other than ambient"
+      ]
+    },
+    {
+      "id": "switch_alcove",
+      "role": "hosts the neon green switch",
+      "negative_space": 0.7,
+      "geometry_density": "low",
+      "focal_contrast": "extreme",
+      "required_features": [
+        "single unmistakable emissive point",
+        "clear approach path",
+        "no competing light"
+      ],
+      "forbidden_features": [
+        "decorative emissives",
+        "more than one interactable"
+      ]
+    },
+    {
+      "id": "reveal_hall",
+      "role": "the amber revelation; the space that was never empty",
+      "negative_space": 0.6,
+      "geometry_density": "medium",
+      "focal_contrast": "high",
+      "required_features": [
+        "platform edges",
+        "metallic planes",
+        "surface scratches",
+        "material variation",
+        "suspended structures"
+      ],
+      "forbidden_features": [
+        "pre-lit regions",
+        "anything that was visible before the amber light"
+      ]
+    }
+  ],
+  "generation_gates": [
+    "traversal_possibility",
+    "performance_budget_for_tier",
+    "collision_validity",
+    "optical_possibility",
+    "player_spawn_safety",
+    "event_compatibility"
+  ],
+  "on_gate_failure": "reject and retry with a new seed; never ship the room, never relax the constraint",
+  "visual_reference": {
+    "source": "docs/reference/VISUAL-REFERENCE.md",
+    "images": "docs/reference/images/",
+    "governing_principle": "The blue is the shadow, not the subject. The amber is the blade.",
+    "constraints": {
+      "cold_and_warm_in_same_plane": "forbidden",
+      "warm_sources_per_composition": [
+        1,
+        2
+      ],
+      "negative_space_range": [
+        0.6,
+        0.85
+      ],
+      "perspective": "strong single-point where the space allows",
+      "floor": "reflective by default; treat as a second light source",
+      "ceiling": "vanishes into black; vertical extent unknown",
+      "texture_detail": "minimal; form and temperature carry the image",
+      "neon_fill": "forbidden",
+      "where_the_player_stands": "the cold side",
+      "where_the_player_is_going": "the warm side"
+    },
+    "note": "These images are not concept art to reproduce. They are evidence of a lighting relationship. Any scene satisfying the constraints is on-model."
+  }
+}

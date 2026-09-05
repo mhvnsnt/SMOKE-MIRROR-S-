@@ -1,0 +1,86 @@
+{
+  "status": "sequence FROZEN; timing, layout and hex values OPEN",
+  "spec": "docs/constitution/04-ACT-0.md",
+  "vertical_slice_duration_minutes": [1, 3],
+  "vertical_slice_excludes": ["procedural generation", "AI", "mirrors", "runtime glb loading"],
+  "thesis": [
+    "You do not begin by seeing the world. You begin by learning how to find it.",
+    "The darkness was never empty. I simply could not perceive what was there."
+  ],
+  "sequence": [
+    {
+      "id": 1, "at": "0:00", "beat": "NOTHING",
+      "requires": ["black screen (not cinematic black, not loading black)", "low electrical hum", "distant ventilation", "distant metal", "bottom-screen text: 'Use the joystick to move.'"],
+      "forbids": ["visible joystick", "logo", "loading screen", "any HUD"]
+    },
+    {
+      "id": 2, "at": "0:00+", "beat": "THE INTERFACE EMERGES",
+      "touch": "player touches left side; ~0.5s of nothing; joystick softly illuminates out of darkness",
+      "controller": "stick simply works, no prompt, no acknowledgement",
+      "rule": "The interface emerges from darkness exactly like the environment does."
+    },
+    {
+      "id": 3, "at": "0:05", "beat": "MOVEMENT",
+      "ambient": "#081052",
+      "requires": ["footstep", "environmental reverb implying a much larger room", "extremely limited visibility"],
+      "perceptible": ["vague concrete volume", "occasional reflective edges", "depth disappearing into darkness", "something that might be a wall"],
+      "forbids": ["#4000FF", "HUD", "health", "minimap", "objective"]
+    },
+    {
+      "id": 4, "at": "0:10-0:30", "beat": "FUMBLING",
+      "teaches": "the darkness is physical — actually physical, not visually physical",
+      "requires": ["soft THUNK on collision", "multiple surfaces found by touch"],
+      "forbids": ["damage indicator", "text saying 'you hit an invisible object'", "revealing the room"],
+      "pacing_gate": { "method": "distance travelled, not footsteps", "threshold_metres": [12, 18], "unlocks": "switch discovery state", "reason": "a player circling in place cannot break the pacing" },
+      "law": 4
+    },
+    {
+      "id": 5, "at": "~0:30", "beat": "THE FIRST COLOR EVENT",
+      "color": "#72FF18",
+      "requires": ["a real object in the world", "its own glow reveals almost nothing"],
+      "reveals_only": ["edge of a concrete wall", "immediate interaction area", "metal switch housing"],
+      "forbids": ["waypoint", "floating marker", "objective marker"]
+    },
+    {
+      "id": 6, "beat": "THE PROMPT",
+      "action": "IA_Interact",
+      "prompts": { "xbox": "[A] Interact", "touch": "contextual button fades in", "keyboard": "[E] Interact", "unknown_gamepad": "generic fallback" },
+      "rule": "Glyph switches live on device change. No settings menu, no restart, no 'Controller detected' notification."
+    },
+    {
+      "id": 7, "beat": "THE PRESS",
+      "visual": "green intensifies ~100ms",
+      "audio": "K-CHUNK",
+      "haptic": [{ "at_ms": 0, "event": "click" }, { "at_ms": 80, "event": "electrical pulse" }],
+      "haptic_rule": "short and physical; never sustained rumble",
+      "environment": "nothing"
+    },
+    {
+      "id": 8, "beat": "THE SILENCE",
+      "requires": ["click", "silence", "the player wonders whether it worked"],
+      "rule": "Do not reward the player immediately."
+    },
+    {
+      "id": 9, "beat": "THE WAKE",
+      "sequence": ["distant CLANG", "deep electrical current moving through the structure", "one blue fixture flickers", "another flickers", "something moves", "a warm amber line appears far away"],
+      "forbids": ["switch pressed -> entire room illuminated -> tutorial complete"]
+    },
+    {
+      "id": 10, "beat": "THE FIRST REAL REVEAL",
+      "reveals": ["the room is far larger than the player thought", "the thing they kept walking into is now partly visible", "it is enormous"]
+    },
+    {
+      "id": 11, "beat": "THE DESTINATION",
+      "color": "#FF8A00",
+      "position": "far away",
+      "rule": "Not in the player's hands. Not immediately accessible. It is somewhere to go.",
+      "acquired_in": "Act I"
+    }
+  ],
+  "absent_by_law": [
+    "character_creator", "third_person_showcase", "inventory", "map", "minimap",
+    "icons", "combat_tutorial", "skill_tree", "weapon_wheel", "xp", "quest_log",
+    "open_world_announcement", "menu_category_for_undiscovered_system",
+    "currencies", "timers", "notifications"
+  ]
+}

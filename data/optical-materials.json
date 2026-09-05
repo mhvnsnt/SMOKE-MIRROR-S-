@@ -1,0 +1,33 @@
+{
+  "component": "UOpticalInteractionComponent",
+  "consumed_by": "deterministic gameplay optics simulation",
+  "link_rule": "Linked to the visual material by shared source data. Neither depends on the other.",
+  "profile_fields": [
+    "spectral_response", "reflectivity", "transmission", "roughness",
+    "absorption", "refraction_approximation", "scattering", "energy_retention",
+    "structural_strength", "mass", "fragility"
+  ],
+  "profiles": [
+    { "id": "Matte",        "character": "absorbs and diffuses; the default of the world", "v1_exposed": true },
+    { "id": "Mirror",       "character": "near-total specular redirection", "v1_exposed": false },
+    { "id": "Chrome",       "character": "specular with tint and roughness variation", "v1_exposed": true, "note": "present as environmental detail in V1, not as a known tool" },
+    { "id": "ColoredGlass", "character": "selective transmission; changes light passing through", "v1_exposed": false },
+    { "id": "Prism",        "character": "separates a beam by wavelength representation", "v1_exposed": false },
+    { "id": "Absorber",     "character": "consumes energy; produces darkness deliberately", "v1_exposed": false },
+    { "id": "Phosphor",     "character": "stores energy and re-emits over time", "v1_exposed": false },
+    { "id": "Void",         "character": "consumes without response; reserved, used sparingly", "v1_exposed": false }
+  ],
+  "ray_state": [
+    "origin", "direction", "color", "energy", "intensity",
+    "wavelength_representation", "range", "beam_width", "hit_point",
+    "hit_normal", "material_optical_properties", "reflected_energy",
+    "transmitted_energy", "absorbed_energy", "scatter", "recursion_depth"
+  ],
+  "determinism": {
+    "iteration_order": "fixed; never actor-iteration or hash order dependent",
+    "accumulation": "fixed-step; never frame-rate or delta-time dependent",
+    "recursion_cap": "explicit, identical on all tiers",
+    "scatter": "seeded and reproducible",
+    "cross_tier_requirement": "identical gameplay outcome on lowest and highest tier"
+  }
+}

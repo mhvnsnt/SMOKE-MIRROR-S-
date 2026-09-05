@@ -1,0 +1,44 @@
+{
+  "core_fantasy": "You are not solving light puzzles. You are physically surviving inside an environment whose geometry you cannot trust until you manipulate light.",
+  "emotional_cycle": ["confidence", "uncertainty", "discovery", "physical struggle", "revelation", "danger", "silence"],
+  "acts": [
+    { "id": 0, "name": "The Switch", "spec": "docs/constitution/04-ACT-0.md", "ends_with": "a distant amber glow the player cannot yet reach", "ambient": "#081052", "signal": "#72FF18" },
+    { "id": 1, "name": "The Dark", "teaches": "darkness hides physical reality", "ambient": "#4000FF", "beat": "reach the glow; discover it is a physical object; pick it up" },
+    { "id": 2, "name": "Learning to See", "teaches": "visibility is information, not existence", "beat": "move the emitter; a bridge appears; it was always there" },
+    { "id": 3, "name": "Physical Optics", "teaches": "light can be redirected through physical effort", "beat": "a heavy mirror, moved by accident, changes something distant" },
+    { "id": 4, "name": "The Complex Opens", "teaches": "this is a world, not a level", "beat": "regions, contracts, world events, persistence" }
+  ],
+  "pacing_hierarchy": [
+    { "phase": 1,  "learns": "Darkness hides real geometry" },
+    { "phase": 2,  "learns": "Light reveals geometry" },
+    { "phase": 3,  "learns": "Light can be physically moved" },
+    { "phase": 4,  "learns": "Light direction matters" },
+    { "phase": 5,  "learns": "Reflection changes light paths" },
+    { "phase": 6,  "learns": "Materials change how spaces are perceived" },
+    { "phase": 7,  "learns": "Color identifies objects" },
+    { "phase": 8,  "learns": "Multiple lights interact" },
+    { "phase": 9,  "learns": "Light reveals the player to others" },
+    { "phase": 10, "learns": "The player builds persistent optical infrastructure" }
+  ],
+  "ordering_rule": "Do not introduce color mixing until the player understands darkness. Color mixing is intellectually interesting; not knowing whether the floor exists is emotionally interesting. Emotional first.",
+  "first_hour": [
+    { "at": "0:00-0:10", "beat": "Act 0 - darkness, movement, the switch" },
+    { "at": "0:10-0:20", "beat": "invisible physical geometry" },
+    { "at": "0:20-0:30", "beat": "reaching the amber emitter" },
+    { "at": "0:30-0:45", "beat": "light reveals physical reality" },
+    { "at": "0:45-1:00", "beat": "first major traversal carrying a light" },
+    { "at": "1:00-1:15", "beat": "accidental mirror discovery" },
+    { "at": "1:15-1:30", "beat": "first intentional reflection" },
+    { "at": "1:30-1:45", "beat": "reaching the larger persistent world" },
+    { "at": "1:45+",     "beat": "first contract" }
+  ],
+  "session_rhythm": {
+    "target": "a meaningful discovery every few minutes",
+    "note": "A discovery, not a reward. This does not mean casual tap controls; it means never a stretch where nothing is learned."
+  },
+  "physicality_moments": [
+    "carrying heavy optics", "pushing structures", "slipping off invisible geometry",
+    "being knocked into darkness", "falling onto unstable mirror networks",
+    "colliding with moving procedural structures"
+  ]
+}

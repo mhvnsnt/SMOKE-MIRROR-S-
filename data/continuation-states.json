@@ -1,0 +1,22 @@
+{
+  "terminology_warning": "Never 'New Game+'. That term implies reset. Use 'World Continuation State'.",
+  "invariant": "Nothing resets. The world grows around the player's history.",
+  "persists_across_all_states": [
+    "structures built", "objects moved", "sectors changed", "discoveries made",
+    "paths created", "destruction caused", "stories affected", "relationships",
+    "optical infrastructure"
+  ],
+  "states": [
+    { "id": 0, "name": "The First World", "content": "Act 0 onward. The public game scope.", "build_phase": 1 },
+    { "id": 1, "name": "The End", "content": "First arc concluded. New conditions emerge. More complex material interactions, larger sectors, unusual environmental events, early camera discovery.", "build_phase": 3 },
+    { "id": 2, "name": "Consequence", "content": "Previous actions have visible consequences. Broader camera modes, deeper persistence, advanced traversal, construction and destruction foundations.", "build_phase": 4 },
+    { "id": 3, "name": "Categories", "content": "World exploration + construction + material transformation + destruction + procedural world events.", "build_phase": 5 },
+    { "id": 4, "name": "Beyond", "content": "Entities, AI, combat, discovered tools, new narrative layers, civilizations, world-scale phenomena. Form deliberately uncommitted.", "build_phase": 6 }
+  ],
+  "transition_is_not": ["menu prompt", "difficulty selection", "prestige", "announcement", "title card", "loading screen"],
+  "transition_is": "time passing in a world that noticed what the player did",
+  "mass_events": {
+    "required_for_progression": false,
+    "note": "A player who spent years building must be able to preserve their world. Reality transformation is a playstyle, never a gate."
+  }
+}

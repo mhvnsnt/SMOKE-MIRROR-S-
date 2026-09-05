@@ -1,0 +1,44 @@
+{
+  "rule": "Gameplay outcome is identical across every tier. Only presentation scales.",
+  "defining_tier": "low",
+  "defining_tier_note": "If the reveal does not land on the low tier, the art is wrong — not the device.",
+  "tiers": [
+    {
+      "id": "low",
+      "target": "low-tier Android",
+      "features": ["efficient mobile lighting", "simplified shadows", "reduced effects", "simplified reflections", "reduced geometry complexity"],
+      "lumen": false,
+      "ray_tracing": false
+    },
+    {
+      "id": "medium",
+      "features": ["enhanced shadows", "improved post-processing", "increased effects"],
+      "lumen": false,
+      "ray_tracing": false
+    },
+    {
+      "id": "high",
+      "features": ["advanced mobile rendering features supported by target hardware"],
+      "lumen": "optional_where_supported",
+      "ray_tracing": false
+    },
+    {
+      "id": "experimental_desktop_class",
+      "features": ["advanced global illumination", "ray tracing where genuinely appropriate"],
+      "lumen": "optional",
+      "ray_tracing": "optional"
+    }
+  ],
+  "lumen_policy": {
+    "mandatory": false,
+    "reason": "Lumen on mobile is documented by Epic as experimental and limited to certain high-end Android Vulkan SM5 devices at substantial performance cost.",
+    "constraint": "Never load-bearing for puzzle correctness."
+  },
+  "validation_context": {
+    "device_state": "phone in a pocket, warm, on battery",
+    "screen": "moderate brightness",
+    "environment": "possibly outdoors in daylight",
+    "budgets": ["frame", "thermal", "legibility"],
+    "most_often_lost": "legibility"
+  }
+}

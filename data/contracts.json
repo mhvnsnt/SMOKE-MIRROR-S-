@@ -1,0 +1,62 @@
+{
+  "principle": "Contracts begin without a loading screen. The world changes around the player where they stand: ambient lighting cuts out, procedural geometry shifts, the objective starts.",
+  "mission_rule": "The objective is fixed. The solution is not. A mission with one intended answer has failed the design.",
+  "main_mission_example": {
+    "objective": "Restore power to a dead sector.",
+    "valid_solutions": [
+      "build a long reflection chain",
+      "move a generator",
+      "filter an existing source",
+      "discover an alternate path",
+      "use scattered environmental light",
+      "physically rearrange geometry",
+      "later: involve other inhabitants"
+    ]
+  },
+  "side_missions": [
+    {
+      "id": "the_last_reflection",
+      "name": "THE LAST REFLECTION",
+      "premise": "Someone, or something, maintains an ancient mirror network. A section has collapsed.",
+      "outcomes": ["restore it", "ignore it", "accidentally redesign the entire network"]
+    },
+    {
+      "id": "lost_frequency",
+      "name": "LOST FREQUENCY",
+      "premise": "A rare color appears intermittently somewhere in the world.",
+      "complication": "The geometry around it changes based on world conditions."
+    },
+    {
+      "id": "dead_light",
+      "name": "DEAD LIGHT",
+      "premise": "An entire district has gone visually dark. It is not empty.",
+      "complication": "You enter without knowing what remains physically active."
+    }
+  ],
+  "contract_types": [
+    {
+      "id": "blind_navigation",
+      "name": "BLIND NAVIGATION",
+      "premise": "Cross a room of solid, invisible geometry suspended over a hazard with a limited number of movable light nodes.",
+      "player_dilemmas": [
+        "illuminate ahead and lose information behind you",
+        "throw the light and walk toward darkness",
+        "leave it as a landmark and lose mobility"
+      ],
+      "note": "The player creates their own tension. No timer required. No enemy required."
+    },
+    {
+      "id": "target_isolation",
+      "name": "TARGET ISOLATION",
+      "premise": "A room cluttered with procedural geometry. Extract one specific object.",
+      "method": "Manipulate light sources so junk objects fade into the black background while the target wavelength glows."
+    },
+    {
+      "id": "the_heist",
+      "name": "THE HEIST",
+      "premise": "Navigate a guarded zone. Light lets you see the maze; light also reveals you.",
+      "theme": "The thing that allows you to see also allows the world to see you.",
+      "example_play": ["place emitter left", "it is investigated", "move through darkness on the right"]
+    }
+  ]
+}

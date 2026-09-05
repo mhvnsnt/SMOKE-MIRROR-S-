@@ -1,0 +1,43 @@
+{
+  "core_principle": "Every time the player believes they have reached the edge of the game, the game reveals they have only reached the edge of their current understanding.",
+  "supreme_rule": "Never show the player the ceiling — not the visual ceiling, the possibility ceiling.",
+  "curve": [
+    { "hours": 0,   "belief": "I don't know where I am.", "reality": "correct" },
+    { "hours": 10,  "belief": "This is a psychological exploration game.", "reality": "true and incomplete" },
+    { "hours": 30,  "belief": "This is much bigger than I thought.", "reality": "first cracks" },
+    { "hours": 40,  "belief": "I have completed it.", "reality": "roughly 10% of the possibility space has appeared" },
+    { "state": "CS1", "belief": "I definitely did not complete it." },
+    { "state": "CS2", "belief": "I didn't know this was possible." },
+    { "state": "CS3", "belief": "What kind of game is this?" },
+    { "state": "CS4", "belief": "I no longer know what the boundaries are." }
+  ],
+  "possibility_space_revealed_by_first_playthrough": 0.10,
+  "first_cracks": {
+    "at_hours": [30, 40],
+    "delivery": "gradually, never at once, never announced",
+    "examples": ["the camera moves differently", "a wall can be altered", "an object is not a puzzle object", "something moves that does not behave like physics"],
+    "rule": "The game does not explain the significance. The player discovers only: something is changing."
+  },
+  "expansion_dimensions": ["LIGHT", "COLOR", "MATERIAL", "GEOMETRY", "SPACE", "PHYSICS", "TIME", "PERCEPTION", "ENTITY", "WORLD_STATE"],
+  "deliberately_unexploited": ["TIME", "ENTITY"],
+  "unknown_unknown_layer": {
+    "known_but_undiscovered": "mechanics that exist and the player has not found",
+    "unknown_categories": "categories neither the player nor the current design has exposed",
+    "architecture_must_not_assume": "Game = Light + Mirrors + Color + Physics + Combat",
+    "architecture_must_support": ["Game Universe", "World Rules", "Systems can emerge", "New interaction categories can be added"],
+    "rule": "Do not define the final surprise list now. That turns the project into a checklist and forfeits the effect."
+  },
+  "ui_evolution": {
+    "first_40_hours": "close to nothing",
+    "growth": "a minimal visual language develops around each discovered relationship",
+    "forbidden": "INVENTORY UNLOCKED",
+    "consequence": "By CS2 two players can have visibly different interfaces. The UI is a record of what this player knows."
+  },
+  "forbidden_knowledge": [
+    "there are exactly N weapons",
+    "there are exactly N biomes",
+    "there are exactly N camera modes",
+    "there are exactly N materials"
+  ],
+  "target_final_reaction": "Not surprise at more content — surprise that the game contains entire types of experience I did not know it was capable of having."
+}

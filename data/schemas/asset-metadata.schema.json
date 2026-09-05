@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoke-and-mirrors/schemas/asset-metadata.schema.json",
+  "title": "Procedural Asset Metadata",
+  "description": "Every asset in the procedural library carries this record. The generator reads it; the player never sees it.",
+  "type": "object",
+  "required": [
+    "asset_id", "category", "optical_profile", "material_family", "mass",
+    "collision_type", "fragility", "scale_limits", "physics_eligible",
+    "environment_compatibility", "generation_tags"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "asset_id": { "type": "string", "examples": ["Broken_Prism_17", "Chrome_Shard_04"] },
+    "category": { "type": "string" },
+    "optical_profile": {
+      "type": "string",
+      "enum": ["Matte", "Mirror", "Chrome", "ColoredGlass", "Prism", "Absorber", "Phosphor", "Void"]
+    },
+    "material_family": { "type": "string" },
+    "mass": { "type": "number", "exclusiveMinimum": 0 },
+    "collision_type": { "type": "string", "enum": ["simple", "complex", "convex_decomposition", "none"] },
+    "fragility": { "type": "number", "minimum": 0, "maximum": 1 },
+    "scale_limits": {
+      "type": "object",
+      "required": ["min", "max"],
+      "properties": { "min": { "type": "number" }, "max": { "type": "number" } },
+      "additionalProperties": false
+    },
+    "physics_eligible": { "type": "boolean" },
+    "environment_compatibility": { "type": "array", "items": { "type": "string" } },
+    "generation_tags": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Generator hints only. Never surfaced to the player.",
+      "examples": [["Procedural", "Refractive", "Fragile", "PhysicsEnabled"], ["Reflective", "Heavy", "Sharp", "MirrorCandidate"]]
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "format": { "type": "string", "enum": ["glb", "gltf", "uasset", "procedural"] },
+        "path": { "type": "string" },
+        "runtime_loaded": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "structural": {
+      "type": "object",
+      "properties": {
+        "load_bearing": { "type": "boolean" },
+        "collapse_threshold": { "type": "number" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

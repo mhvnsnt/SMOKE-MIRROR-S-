@@ -1,0 +1,159 @@
+# 02 — THE IMMUTABLE LAWS
+
+Thirteen laws. Every one of them is a *never*. They bind designers, engineers,
+content agents, and procedural generators equally.
+
+---
+
+## LAW 1 — THE LAW OF MISUNDERSTANDING
+
+> The player is allowed to misunderstand the universe.
+> The universe must never simplify itself merely because the player has
+> misunderstood it.
+
+The world does not detect confusion and lower itself to meet it. It does not
+add a hint after three failures. It does not disable a consequence because the
+player did not see it coming. It keeps running.
+
+## LAW 2 — NEVER SHOW THE CEILING
+
+The player must never be shown the boundary of the game's possibility space.
+No feature list, no roadmap, no "coming soon," no achievement referencing an
+undiscovered system, no store page enumerating layers the player has not
+reached.
+
+## LAW 3 — ABSENCE MUST BE GENUINE
+
+No greyed-out tabs. No empty weapon wheel. No locked skill-tree branch. No
+placeholder menu category. No inventory slot for a thing that does not exist
+yet. No settings toggle for an undiscovered camera.
+
+If a system has not been discovered, its category is not in the UI at all.
+
+The absence of a feature must be indistinguishable from the feature never
+having been planned.
+
+## LAW 4 — VISIBILITY AND SOLIDITY ARE INDEPENDENT
+
+Collision never derives from visibility. An object may be invisible,
+half-absorbed by darkness, barely legible, revealed, or floodlit, and its
+physical state is unchanged throughout.
+
+The forbidden shortcut is `blue = intangible, amber = solid`. That is a
+different, smaller game.
+
+The player must learn: **invisible does not mean nonexistent.**
+
+## LAW 5 — THE ENGINE HAS NO SEPARATE SYSTEMS
+
+There is no `ULightingSystem`, `UBuildingSystem`, `UDestructionSystem`, or
+`UColorSystem` that owns a domain and talks to its peers through special-case
+events.
+
+There are world objects with composable components, and there are subsystems
+that read those components. The "lighting game" and the "physics game" are
+emergent descriptions of what the player did, not modules in the codebase.
+
+See `05-WORLD-SUBSTRATE.md`. This law is the technical form of the lie, and
+it is the one law that cannot be retrofitted later.
+
+## LAW 6 — THE WORLD NEVER ANNOUNCES ITS OWN CONNECTIONS
+
+Forbidden, in any form, forever:
+
+- `NEW SYNERGY DISCOVERED`
+- `LIGHT + MATERIAL SYSTEM UNLOCKED`
+- `PHYSICS INTERACTION BONUS`
+- `THIRD PERSON UNLOCKED`
+- tutorial diagrams explaining relationships between systems
+- a codex entry that appears the moment a relationship is first triggered
+
+The player notices, or the player does not. Both outcomes are correct and the
+game treats them identically.
+
+## LAW 7 — THE WORLD DOES NOT RESET
+
+There is no New Game+. There is no "start over" that wipes the world. Major
+narrative arcs conclude; the world continues. The player's structures,
+destruction, moved objects, altered sectors, and created routes persist across
+every arc.
+
+The only thing that can return the world toward its beginning is an in-universe
+physical event the player discovers and causes. See `16`.
+
+## LAW 8 — GAMEPLAY CORRECTNESS NEVER DEPENDS ON THE RENDERER
+
+Unreal's renderer makes the world beautiful. A deterministic C++ optical
+simulation makes it playable. A puzzle must resolve identically on the lowest
+supported mobile tier and on a desktop-class machine with every advanced
+feature enabled.
+
+Lumen and hardware ray tracing are never load-bearing. Lumen on mobile is
+experimental and limited to certain high-end Android Vulkan SM5 devices at
+substantial cost; it may be an option on a high tier, never a requirement.
+
+## LAW 9 — THE FOUR QUESTIONS
+
+Every major mechanic proposed for Smoke & Mirrors must pass this test before
+it is built:
+
+1. **Can the player enjoy this independently?** Must be YES.
+2. **Does it interact naturally with the rest of the world?** Must be YES.
+3. **Can those interactions produce unexpected consequences?** Should be YES.
+4. **Does it need a tutorial to explicitly explain every interaction?** Must
+   be NO.
+
+A mechanic failing 1 is a chore. Failing 2 is a minigame. Failing 3 is
+decoration. Failing 4 is redesigned, not documented.
+
+## LAW 10 — THE FREEDOM MUST BE REAL
+
+The lie only works because the separation is genuinely playable. A player must
+be able to spend an entire session doing nothing but arranging light, or
+building, or destroying, or walking, and have that be a legitimate and
+rewarding way to play.
+
+The game never punishes a player for treating a system as standalone. Their
+misunderstanding is part of the experience, not an error state.
+
+## LAW 11 — DARKNESS, SILENCE AND EMPTY SPACE ARE CONTENT
+
+Negative space is not missing content. Silence is not missing audio. Darkness
+is not missing light. They are the medium the revelations are carved out of,
+and they are budgeted, designed, and defended like any other asset.
+
+Do not fill a scene with neon because it looks empty in an editor viewport.
+
+## LAW 12 — DISCOVERY MAY BE MISSED
+
+Any given player may finish without ever understanding why something happened.
+No system may be designed on the assumption that the player noticed a previous
+system. Every layer must be independently survivable.
+
+## LAW 13 — NEVER PUNISH EXPERIMENTATION
+
+If the player tries something strange — stacking glass, building an absurd
+reflection chain, moving an object somewhere unintended, throwing a light
+source, constructing something ridiculous — the game's instinct is:
+
+> **"What can we make happen?"**
+
+Never:
+
+> "That's outside the intended puzzle solution."
+
+A mechanic that only accepts the designed solution is a mechanic that has
+converted a sandbox into a corridor. Freedom (Law 10) is meaningless if using it
+produces a failure state.
+
+This does not mean consequences are removed. A collapse is a consequence, not a
+punishment. The distinction: a consequence is the world being consistent; a
+punishment is the world telling the player they played wrong.
+
+---
+
+## Amendment procedure
+
+A law changes only by editing this file in a dedicated commit whose message
+begins `constitution:` and states what broke that required the change.
+Implementation convenience is never sufficient cause.

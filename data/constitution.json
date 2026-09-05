@@ -1,0 +1,190 @@
+{
+  "project": "Smoke & Mirrors",
+  "version": "1.0.0",
+  "status": "frozen",
+  "authority": "docs/constitution/",
+  "one_sentence": "The player is allowed to misunderstand the universe. The universe must never simplify itself merely because the player has misunderstood it.",
+  "substrate": [
+    "LIGHT",
+    "COLOR",
+    "MATTER",
+    "MATERIAL",
+    "GEOMETRY",
+    "PHYSICS",
+    "SPACE",
+    "PERCEPTION",
+    "PERSISTENCE"
+  ],
+  "substrate_note": "Nine ways to describe one world. Not nine features.",
+  "immutable_laws": [
+    {
+      "id": 1,
+      "name": "The Law of Misunderstanding",
+      "rule": "The world never simplifies itself in response to player confusion."
+    },
+    {
+      "id": 2,
+      "name": "Never Show The Ceiling",
+      "rule": "The boundary of the possibility space is never visible."
+    },
+    {
+      "id": 3,
+      "name": "Absence Must Be Genuine",
+      "rule": "No greyed-out or placeholder UI for undiscovered systems."
+    },
+    {
+      "id": 4,
+      "name": "Visibility And Solidity Are Independent",
+      "rule": "Collision never derives from visibility."
+    },
+    {
+      "id": 5,
+      "name": "The Engine Has No Separate Systems",
+      "rule": "Composable components, not domain-owning managers."
+    },
+    {
+      "id": 6,
+      "name": "No Announcements",
+      "rule": "The world never explains its own connections."
+    },
+    {
+      "id": 7,
+      "name": "The World Does Not Reset",
+      "rule": "Only in-universe events can change reality."
+    },
+    {
+      "id": 8,
+      "name": "Gameplay Never Depends On The Renderer",
+      "rule": "Deterministic simulation decides outcomes; Lumen and RT are never load-bearing."
+    },
+    {
+      "id": 9,
+      "name": "The Four Questions",
+      "rule": "Every mechanic must pass the four-question test."
+    },
+    {
+      "id": 10,
+      "name": "The Freedom Must Be Real",
+      "rule": "Any system must be genuinely playable in isolation."
+    },
+    {
+      "id": 11,
+      "name": "Darkness Is Content",
+      "rule": "Silence, darkness and negative space are designed, not missing."
+    },
+    {
+      "id": 12,
+      "name": "Discovery May Be Missed",
+      "rule": "No layer may assume the player understood a previous layer."
+    },
+    {
+      "id": 13,
+      "name": "Never Punish Experimentation",
+      "rule": "The game's instinct is 'what can we make happen?', never 'that's outside the intended solution'. A consequence is the world being consistent; a punishment is the world telling the player they played wrong."
+    }
+  ],
+  "four_questions": [
+    {
+      "question": "Can the player enjoy this independently?",
+      "required": true
+    },
+    {
+      "question": "Does it interact naturally with the rest of the world?",
+      "required": true
+    },
+    {
+      "question": "Can those interactions produce unexpected consequences?",
+      "required": "preferred"
+    },
+    {
+      "question": "Does it need a tutorial to explain every interaction?",
+      "required": false
+    }
+  ],
+  "propagation_chain": [
+    "ACTION",
+    "PHYSICAL_CHANGE",
+    "MATERIAL_RESPONSE",
+    "OPTICAL_RESPONSE",
+    "SPATIAL_CHANGE",
+    "PERCEPTION_CHANGE",
+    "PLAYER_DECISION",
+    "PERSISTENT_WORLD_CHANGE"
+  ],
+  "scale_ladder": [
+    "OBJECT",
+    "ROOM",
+    "SECTOR",
+    "REGION",
+    "WORLD"
+  ],
+  "components": [
+    "PhysicalBody",
+    "MaterialProperties",
+    "OpticalProperties",
+    "Geometry",
+    "StructuralProperties",
+    "PersistenceState",
+    "InteractionCapabilities"
+  ],
+  "forbidden_strings": [
+    "NEW SYNERGY DISCOVERED",
+    "SYSTEM UNLOCKED",
+    "PHYSICS INTERACTION BONUS",
+    "THIRD PERSON UNLOCKED",
+    "NEW GAME PLUS",
+    "DESTROY UNIVERSE",
+    "INVENTORY UNLOCKED",
+    "Controller detected",
+    "You unlocked Third Person"
+  ],
+  "forbidden_ui_in_v1": [
+    "minimap",
+    "quest_log",
+    "xp_bar",
+    "skill_tree",
+    "weapon_wheel",
+    "inventory",
+    "compass",
+    "objective_marker",
+    "health_display",
+    "character_creator",
+    "greyed_out_category"
+  ],
+  "terminology": {
+    "new_game_plus": "FORBIDDEN \u2014 use 'World Continuation State'",
+    "reset": "FORBIDDEN \u2014 the world does not reset",
+    "minigame": "FORBIDDEN as an internal descriptor \u2014 there are no separate games"
+  },
+  "expansion_dimensions": [
+    "LIGHT",
+    "COLOR",
+    "MATERIAL",
+    "GEOMETRY",
+    "SPACE",
+    "PHYSICS",
+    "TIME",
+    "PERCEPTION",
+    "ENTITY",
+    "WORLD_STATE"
+  ],
+  "perception_physics_loop": [
+    "YOU CANNOT SEE",
+    "YOU REVEAL",
+    "YOU UNDERSTAND",
+    "YOU PHYSICALLY MANIPULATE",
+    "THE ENVIRONMENT CHANGES",
+    "YOU CANNOT SEE AGAIN"
+  ],
+  "progression_loop": [
+    "EXPLORE",
+    "DISCOVER",
+    "UNDERSTAND",
+    "MANIPULATE",
+    "CHANGE WORLD",
+    "CREATE NEW POSSIBILITIES",
+    "EXPLORE AGAIN"
+  ],
+  "the_world_is_the_weapon_system": "LIGHT SOURCES + COLOR + MATERIALS + GEOMETRY + PHYSICS = PLAYER EXPRESSION. The player asks 'what happens if I put this here?', never 'which weapon should I use?'",
+  "superseded_decisions": "docs/production/SUPERSEDED-DECISIONS.md \u2014 read before acting on any older note or conversation history."
+}

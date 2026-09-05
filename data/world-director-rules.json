@@ -1,0 +1,59 @@
+{
+  "subsystem": "USmokeMirrorsWorldDirector",
+  "output": "proposals only",
+  "hard_constraints": [
+    "propose_never_narrate",
+    "never_guarantee_a_discovery",
+    "never_rescue_a_confused_player",
+    "constitution_bounded",
+    "read_only_on_world_state",
+    "deterministic_and_inspectable"
+  ],
+  "inputs": [
+    "world_memory", "player_history", "discovered_knowledge", "world_state",
+    "theme_constitution", "procedural_rules", "content_libraries"
+  ],
+  "rule_format": {
+    "conditions": "list of predicates over inputs",
+    "proposal": "what may be created or altered",
+    "weight": "relative likelihood, not a guarantee",
+    "cooldown": "minimum world-time before re-proposal",
+    "expires": "whether a passed-over proposal is simply gone"
+  },
+  "example_rules": [
+    {
+      "id": "accidental_reflection_opportunity",
+      "conditions": [
+        "player.understands('light')",
+        "!player.discovered('reflection')",
+        "player.time_exploring > threshold",
+        "sector.contains_archetype('reflective')"
+      ],
+      "proposal": "position a reflective archetype where the player's existing light habits are likely to strike it",
+      "weight": 0.4,
+      "cooldown": "sector_scoped",
+      "expires": true,
+      "forbidden": ["marker", "hint text", "audio cue drawing attention", "codex entry"]
+    },
+    {
+      "id": "distant_structural_response",
+      "conditions": [
+        "player.caused_structural_change_in(sector)",
+        "adjacent_sector.load_path_affected"
+      ],
+      "proposal": "resolve the consequence in the adjacent sector on its own schedule, whether or not the player is present",
+      "weight": 1.0,
+      "cooldown": "none",
+      "expires": false,
+      "note": "This is not a proposal for drama. It is the world being consistent (Law 1)."
+    }
+  ],
+  "failure_mode_to_avoid": "Unconstrained 'procedural forever' degenerates into random stuff happening.",
+  "smell_test": "If the output would still make sense with the game's name removed, the constraints are too loose.",
+  "human_authority": [
+    "Is this discovery mysterious enough?",
+    "Does this system appear too early?",
+    "Does this feel like Smoke & Mirrors?",
+    "Should this world event exist at all?"
+  ]
+}

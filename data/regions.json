@@ -1,0 +1,46 @@
+{
+  "principle": "AUTHORED WORLD + PROCEDURAL VARIATION + PERSISTENT PLAYER ACTION + RANDOM WORLD EVENTS = REPLAYABLE OPEN WORLD",
+  "rule": "Major locations have identity. Procedural generation must not erase authorship.",
+  "regions": [
+    {
+      "id": "the_blue_works",
+      "name": "The Blue Works",
+      "character": "massive industrial sector",
+      "dominant_color": "#4000FF",
+      "materials": ["chrome", "steel", "concrete"],
+      "optical_theme": "long-distance reflections",
+      "teaches": "light travels further than you think",
+      "visual_reference": "05-lattice-split-temperature.png"
+    },
+    {
+      "id": "the_amber_district",
+      "name": "The Amber District",
+      "character": "warm abandoned infrastructure",
+      "dominant_color": "#FF8A00",
+      "materials": ["corroded metal", "concrete", "glass"],
+      "optical_theme": "visibility-oriented navigation, massive power systems",
+      "teaches": "warmth is a resource that runs out",
+      "visual_reference": "03-amber-runs-into-cold-depth.png"
+    },
+    {
+      "id": "the_glass_fields",
+      "name": "The Glass Fields",
+      "character": "huge fractured translucent structures",
+      "optical_theme": "filtering, refraction, color mixing",
+      "materials": ["ColoredGlass", "Prism", "crystal"],
+      "teaches": "light changes as it passes through",
+      "visual_reference": "02-chrome-rings-dual-temperature.png"
+    },
+    {
+      "id": "the_black_archive",
+      "name": "The Black Archive",
+      "character": "almost no illumination",
+      "optical_theme": "absorption",
+      "materials": ["Absorber", "Void", "matte black"],
+      "teaches": "geometry that is physically present but extremely difficult to perceive",
+      "note": "The purest expression of Law 4. Bring your own light or learn the room by touch.",
+      "visual_reference": "04-cold-volume-warm-shaft.png"
+    }
+  ],
+  "region_rule": "Each region introduces new combinations without abandoning systems learned earlier."
+}

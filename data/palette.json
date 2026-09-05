@@ -1,0 +1,91 @@
+{
+  "status": "CANDIDATES — validate in engine on hardware before locking. Drive from this file, never from literals in code.",
+  "validation_requirement": [
+    "test against the exact opening blue in situ",
+    "test on concrete and chrome materials",
+    "test under the scene's real exposure and auto-exposure",
+    "test with bloom enabled",
+    "test on mobile LCD and OLED",
+    "test on a phone at moderate brightness, outdoors",
+    "test on every scalability tier"
+  ],
+  "warning": "A hex that looks perfect in a browser swatch can look completely different inside a dark Unreal scene.",
+  "identity_colors": {
+    "opening_void": {
+      "hex": "#081052",
+      "status": "leading_candidate",
+      "semantic": "UNKNOWN / VOID",
+      "role": "Act 0 ambient",
+      "character": ["deep", "almost ultraviolet", "slightly electric", "extremely low luminance", "not purple", "not fully black"],
+      "requirement": "just enough to suggest the volume of the room",
+      "candidates": [
+        { "name": "Deep Void Blue", "hex": "#070B3D", "character": "almost invisible, cold" },
+        { "name": "UV Abyss", "hex": "#0A0E52", "character": "deep saturated blue" },
+        { "name": "Liminal Blue", "hex": "#081052", "character": "LEADING" },
+        { "name": "Spatial Blue", "hex": "#08186B", "character": "more spatial readability" },
+        { "name": "Electric Midnight", "hex": "#10106E", "character": "slight energy" },
+        { "name": "Near-UV Blue", "hex": "#13006B", "character": "more ultraviolet" },
+        { "name": "Cold Depth", "hex": "#061A5C", "character": "blue rather than violet" }
+      ]
+    },
+    "discovery_signal": {
+      "hex": "#72FF18",
+      "status": "leading_candidate",
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / ARTIFICIAL INFRASTRUCTURE",
+      "role": "the green switch; a load-bearing identity color",
+      "character": ["bright", "almost slime-like", "chemically alive", "slightly yellow", "enough blue to avoid pure chartreuse"],
+      "avoid": ["Xbox green (UI-associated)", "pure lime (too yellow)", "cyan-green (too blue)", "generic neon (too videogame)"],
+      "candidates": [
+        { "hex": "#8CFF00", "character": "radioactive yellow-green" },
+        { "hex": "#76FF00", "character": "aggressive neon slime" },
+        { "hex": "#63FF1A", "character": "slime with blue-green influence" },
+        { "hex": "#7CFF2B", "character": "alien chemical green" },
+        { "hex": "#5CFF00", "character": "stronger toxic green" },
+        { "hex": "#9AFF00", "character": "high-voltage chartreuse" },
+        { "hex": "#72FF18", "character": "LEADING" }
+      ]
+    },
+    "atmospheric_energy": {
+      "hex": "#4000FF",
+      "status": "identity_locked_in_role",
+      "semantic": "HIGH-STATE BLUE / THE WORLD AWAKE",
+      "role": "Act I onward — the full Smoke & Mirrors visual identity",
+      "forbidden_use": "Act 0 ambient. Far too assertive for the first room."
+    },
+    "revelation": {
+      "hex": "#FF8A00",
+      "status": "primary_conceptual",
+      "semantic": "WARM ILLUMINATION / LOCAL CERTAINTY",
+      "role": "the carried reveal light",
+      "meaning": ["revelation", "warmth", "navigation", "focus", "local certainty"]
+    }
+  },
+  "blue_escalation": {
+    "sequence": ["#081052", "#1020A0", "#4000FF"],
+    "meaning": ["barely perceptible", "waking", "full Royal Blue identity"],
+    "rule": "The blue itself is a progression. #4000FF must be earned."
+  },
+  "color_language": {
+    "deep_blues": ["unknown", "depth", "atmosphere", "concealment", "distance"],
+    "amber": ["revelation", "warmth", "navigation", "local certainty"],
+    "neon_green": ["systems", "activation", "artificial infrastructure", "discovery"],
+    "rule": "Associations emerge from consistent behavior, never from assigned powers. There is no 'red does damage'."
+  },
+  "optical_light_state": {
+    "struct": "FOpticalLightState",
+    "fields": ["Color (FLinearColor)", "Intensity (float)", "Energy (float)", "BeamWidth (float)", "Range (float)", "Scatter (float)"],
+    "note": "#FF8A00 is not 'orange'. It is one optical state among an enormous space."
+  },
+  "api": {
+    "entry_point": "SetLightColorFromHex(HexCode, Intensity)",
+    "accepts": ["#RRGGBB", "RRGGBB", "case-insensitive"],
+    "separate_parameters": ["intensity", "energy", "saturation", "beam_width", "attenuation"],
+    "invalid_input_behavior": "defined fallback + warning; never crash, never silent black"
+  },
+  "rules": {
+    "color_is_not_a_reward": "The full space is available from the first emitter. Progression is understanding relationships, never being granted values.",
+    "not_a_color_picker": "The player manipulates light through physical objects and placement, not a settings panel of sliders.",
+    "accessibility": "Every gameplay-critical color relationship must also be distinguishable by brightness, motion, sound, or shape.",
+    "science_hygiene": "Blue-light physiology claims (iris snap, cortex short-circuit, cortisol neutralization) are NOT established. Do not build design on them. See docs/constitution/07-COLOR.md."
+  }
+}
