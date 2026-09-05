@@ -4,24 +4,17 @@
 # token when prompted. Everything else is detected, validated and started
 # automatically (D13).
 #
-# ── IF YOU HAVE THE REPO ON THIS MACHINE ────────────────────────────────────
-#   Run PowerShell as Administrator, then:  .\setup-runner.ps1
+# ── RUN THIS ────────────────────────────────────────────────────────────────
+# Administrator PowerShell, one line. The repository is public, so this needs
+# no credentials of its own:
 #
-# ── IF YOU DO NOT (private repo, nothing cloned) ────────────────────────────
-# Paste this ONE block into an Administrator PowerShell. It needs no repo
-# access — it fetches this script using the same token you are already
-# collecting, then runs it.
+#   iwr -useb https://raw.githubusercontent.com/mhvnsnt/SMOKE-MIRROR-S-/main/app/applet/scripts/setup-runner.ps1 | iex
 #
-#   $t = Read-Host 'runner token'
-#   $p = Read-Host 'github PAT (repo scope)'
-#   $h = @{ Authorization = "Bearer $p"; Accept = 'application/vnd.github.raw' }
-#   $u = 'https://api.github.com/repos/mhvnsnt/SMOKE-MIRROR-S-/contents/app/applet/scripts/setup-runner.ps1'
-#   iwr $u -Headers $h -OutFile "$env:TEMP\setup-runner.ps1"
-#   & "$env:TEMP\setup-runner.ps1" -Token $t
+# It prompts for the runner token, then detects the engine, validates the
+# toolchain, registers with labels self-hosted + unreal, starts the service and
+# verifies it. Nothing else to run, nothing to interpret.
 #
-# Both paths end in the same place: engine detected, toolchain validated,
-# runner registered with labels self-hosted + unreal, service started and
-# verified.
+# If the repo is already cloned here:  .\setup-runner.ps1
 #
 # The token comes from:
 #   github.com/mhvnsnt/SMOKE-MIRROR-S- > Settings > Actions > Runners

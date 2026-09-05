@@ -176,8 +176,10 @@ Unreal versions, selects the one the project declares, refuses an unsafe
 mismatch, validates git and git-lfs, registers with labels `self-hosted` and
 `unreal`, starts the service, and verifies the result.
 
-The script header carries a no-clone variant for a private repo — one paste,
-two prompts, no repository needed on the machine.
+The repository is public, so this needs no credentials of its own. One line in
+an Administrator PowerShell:
+
+    iwr -useb https://raw.githubusercontent.com/mhvnsnt/SMOKE-MIRROR-S-/main/app/applet/scripts/setup-runner.ps1 | iex
 
 **The only human action is the token**, because a registration credential
 cannot be delegated. Everything after it is automated.
