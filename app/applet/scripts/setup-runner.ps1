@@ -1,14 +1,31 @@
 # setup-runner.ps1 — one-time Unreal runner setup.
 #
-# Designed to be run from a PHONE via remote desktop: one short command, then
-# paste the token when prompted. Everything else is detected or defaulted.
+# Designed to be run from a PHONE via remote desktop. One operation. Paste the
+# token when prompted. Everything else is detected, validated and started
+# automatically (D13).
 #
-#   Run PowerShell as Administrator, then:
-#     .\setup-runner.ps1
+# ── IF YOU HAVE THE REPO ON THIS MACHINE ────────────────────────────────────
+#   Run PowerShell as Administrator, then:  .\setup-runner.ps1
 #
-# Get the token from:
+# ── IF YOU DO NOT (private repo, nothing cloned) ────────────────────────────
+# Paste this ONE block into an Administrator PowerShell. It needs no repo
+# access — it fetches this script using the same token you are already
+# collecting, then runs it.
+#
+#   $t = Read-Host 'runner token'
+#   $p = Read-Host 'github PAT (repo scope)'
+#   $h = @{ Authorization = "Bearer $p"; Accept = 'application/vnd.github.raw' }
+#   $u = 'https://api.github.com/repos/mhvnsnt/SMOKE-MIRROR-S-/contents/app/applet/scripts/setup-runner.ps1'
+#   iwr $u -Headers $h -OutFile "$env:TEMP\setup-runner.ps1"
+#   & "$env:TEMP\setup-runner.ps1" -Token $t
+#
+# Both paths end in the same place: engine detected, toolchain validated,
+# runner registered with labels self-hosted + unreal, service started and
+# verified.
+#
+# The token comes from:
 #   github.com/mhvnsnt/SMOKE-MIRROR-S- > Settings > Actions > Runners
-#   > New self-hosted runner > Windows  (copy the --token value)
+#   > New self-hosted runner > Windows  (the --token value)
 
 param(
     [string]$Token,

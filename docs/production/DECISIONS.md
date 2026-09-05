@@ -19,6 +19,7 @@ explicitly, in a commit that records what broke.
 | D10 | Distribution: small base package, optional downloadable/generated content, never arbitrary asset streaming | LOCKED |
 | D11 | Verification hierarchy; `main` is canonical; every environment identifies the build by commit SHA | LOCKED |
 | D12 | Capability boundary between the Unreal runtime and the preview harness | LOCKED |
+| D13 | Agent-first operations — automate rather than instruct | LOCKED |
 
 ---
 
@@ -309,6 +310,25 @@ alter `/data/*.json` or silently change a gameplay rule.
 
 Detail: `CAPABILITY-BOUNDARY.md`. Abstraction table:
 `app/preview/README.md`.
+
+## D13 — Agent-first operations
+
+> Never instruct the user to perform a sequence of technical administration,
+> diagnostic, configuration, installation or verification commands when that
+> sequence can be encoded into a script, workflow, agent or automated check.
+
+Humans supply authorization, credentials, unavoidable physical access, and
+judgement calls. Agents do the resulting technical work.
+
+Human action is requested only where an execution channel or authorization
+genuinely does not exist — and when it is, it is reduced to the smallest
+possible operation, with all detection, setup, validation and execution inside
+that operation. Making the user interpret intermediate output is prohibited
+unless the output is itself a decision input.
+
+Unnecessary manual operational instructions are **an implementation defect**.
+
+Detail: `AGENT-FIRST-OPERATIONS.md`.
 
 ---
 

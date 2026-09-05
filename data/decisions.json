@@ -251,6 +251,37 @@
         "Law 4 \u2014 collision independent of visibility"
       ],
       "doc": "docs/production/CAPABILITY-BOUNDARY.md"
+    },
+    {
+      "id": "D13",
+      "status": "LOCKED",
+      "title": "Agent-first operations",
+      "rule": "Never instruct the user to perform a sequence of technical administration, diagnostic, configuration, installation or verification commands when that sequence can be encoded into a script, workflow, agent or automated check.",
+      "humans_provide": [
+        "authorization",
+        "credentials",
+        "unavoidable physical access",
+        "judgement calls"
+      ],
+      "agents_provide": "all resulting technical work",
+      "human_action_allowed_only_for": [
+        "a credential or token that cannot be delegated",
+        "approving an external authorization flow",
+        "OS-level permission not grantable remotely",
+        "starting an initially unavailable execution environment",
+        "an irreversible product or design decision"
+      ],
+      "when_unavoidable": "reduce to the smallest possible operation; one command over several; all detection, setup, validation and execution inside it; never make the user interpret intermediate output unless it is a decision input",
+      "prohibited": "'Run these five commands and tell me what happens' where an automated equivalent can be built",
+      "standard": [
+        "manual procedure",
+        "one-command automation",
+        "automatic detection + safe execution",
+        "fully autonomous agent/workflow"
+      ],
+      "direction": "Every new infrastructure component moves rightward, never backward.",
+      "enforcement": "Unnecessary manual operational instructions are an implementation defect.",
+      "doc": "docs/production/AGENT-FIRST-OPERATIONS.md"
     }
   ],
   "governing_rule": "Every system added from this point forward must be capable of existing independently while remaining capable of affecting the entire world."
