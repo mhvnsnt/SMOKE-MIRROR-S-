@@ -20,6 +20,7 @@ explicitly, in a commit that records what broke.
 | D11 | Verification hierarchy; `main` is canonical; every environment identifies the build by commit SHA | LOCKED |
 | D12 | Capability boundary between the Unreal runtime and the preview harness | LOCKED |
 | D13 | Agent-first operations — automate rather than instruct | LOCKED |
+| D14 | **No drift until the game is done** — highest-priority behavioural rule | LOCKED |
 
 ---
 
@@ -329,6 +330,30 @@ unless the output is itself a decision input.
 Unnecessary manual operational instructions are **an implementation defect**.
 
 Detail: `AGENT-FIRST-OPERATIONS.md`.
+
+## D14 — No drift until the game is done
+
+**Higher priority than any "improve the architecture" instinct.**
+
+Work the current task and its direct blockers only. Settled decisions stay
+settled; a better theoretical alternative is not a reason to reopen one. No
+unsolicited proposals of Horde, cloud fleets, new CI, migrations, refactors or
+speculative optimization unless the user asks, the task is genuinely blocked by
+it, or the current approach has objectively failed.
+
+When something fails: identify it, fix it, re-run, continue. Do not redesign the
+surrounding system because a failure created an opportunity.
+
+Useful-but-unrelated observations get one line — *"Future item noted: X. Not
+required for the current milestone. Continuing with Y."* — then work continues
+on Y.
+
+Only the user authorizes drift. Active until the milestone is declared complete.
+
+> Build the game. Fix what blocks the game. Test the game. Ship the game.
+> Do not go looking for another problem to solve.
+
+Detail: `NO-DRIFT.md`.
 
 ---
 

@@ -5,14 +5,13 @@
 # automatically (D13).
 #
 # ── RUN THIS ────────────────────────────────────────────────────────────────
-# Administrator PowerShell, one line. The repository is public, so this needs
-# no credentials of its own:
+# Administrator PowerShell, one line:
 #
-#   iwr -useb https://raw.githubusercontent.com/mhvnsnt/SMOKE-MIRROR-S-/main/app/applet/scripts/setup-runner.ps1 | iex
+#   iwr -useb https://raw.githubusercontent.com/mhvnsnt/SMOKE-MIRROR-S-/main/app/applet/scripts/bootstrap.ps1 | iex
 #
-# It prompts for the runner token, then detects the engine, validates the
-# toolchain, registers with labels self-hosted + unreal, starts the service and
-# verifies it. Nothing else to run, nothing to interpret.
+# bootstrap.ps1 works whether the repository is public or private: it tries the
+# public raw URL first and falls back to the authenticated contents API,
+# prompting for a PAT only if it actually needs one. Then it runs this script.
 #
 # If the repo is already cloned here:  .\setup-runner.ps1
 #

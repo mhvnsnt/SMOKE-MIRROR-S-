@@ -282,6 +282,68 @@
       "direction": "Every new infrastructure component moves rightward, never backward.",
       "enforcement": "Unnecessary manual operational instructions are an implementation defect.",
       "doc": "docs/production/AGENT-FIRST-OPERATIONS.md"
+    },
+    {
+      "id": "D14",
+      "status": "LOCKED",
+      "title": "No drift until the game is done",
+      "priority": "Higher than any 'improve the architecture' instinct.",
+      "rule": "Work the current requested task and its direct blockers only.",
+      "settled_decisions_stay_settled": [
+        "engine version",
+        "Lyra integration strategy",
+        "repository architecture",
+        "GitHub workflow architecture",
+        "runner architecture",
+        "AI Studio Preview architecture",
+        "procedural generation",
+        "asset strategy",
+        "package/cook strategy",
+        "persistence",
+        "game-design rules",
+        "colour/material/optics rules",
+        "current build pipeline"
+      ],
+      "not_a_reason_to_reopen": "a better theoretical alternative",
+      "prohibited_unsolicited": [
+        "Horde",
+        "cloud fleets",
+        "new worker architectures",
+        "new CI systems",
+        "repository migrations",
+        "framework replacements",
+        "large refactors",
+        "infrastructure rewrites",
+        "speculative optimization",
+        "unrelated open-source integrations",
+        "unrelated licensing investigations",
+        "new product/platform architecture",
+        "future scaling plans"
+      ],
+      "exceptions": [
+        "user explicitly asks",
+        "current task genuinely blocked by it",
+        "existing approach objectively failed",
+        "user says ready to explore"
+      ],
+      "on_failure": [
+        "identify the actual failure",
+        "fix that failure",
+        "re-run",
+        "continue toward the milestone"
+      ],
+      "no_while_were_here": "Do not turn one bug into a refactor, one build failure into an infrastructure project, one config issue into an architecture review.",
+      "future_items": "Record in one line: 'Future item noted: X. Not required for the current milestone. Continuing with Y.' Then continue with Y.",
+      "priority_order": [
+        "current user request",
+        "current milestone",
+        "direct blockers",
+        "required tests/verification",
+        "game completion"
+      ],
+      "completion_gate": "Active until the user declares the milestone complete or authorizes exploration.",
+      "core": "Build the game. Fix what blocks the game. Test the game. Ship the game. Do not go looking for another problem to solve.",
+      "doc": "docs/production/NO-DRIFT.md"
     }
   ],
   "governing_rule": "Every system added from this point forward must be capable of existing independently while remaining capable of affecting the entire world."
