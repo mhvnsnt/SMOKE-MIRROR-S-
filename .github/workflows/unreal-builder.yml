@@ -1,0 +1,157 @@
+name: Unreal Engine Build Runner
+
+# Runs on the developer's own self-hosted Unreal machine.
+# NOTE: this file must live at .github/workflows/ in the REPOSITORY ROOT.
+# GitHub Actions does not read workflows from subdirectories.
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch to build'
+        required: true
+        default: 'claude/smoke-mirrors-constitution-1elwfs'
+      build_target:
+        description: 'Target platform (Android, IOS, Win64)'
+        required: true
+        default: 'Android'
+      cook_flavor:
+        description: 'Android texture format (ASTC, ETC2, DXT, Multi). Ignored for non-Android.'
+        required: false
+        default: 'ASTC'
+      upload_package:
+        description: 'Upload the packaged build as a GitHub artifact (slow for multi-GB builds; the runner is your own machine, so usually leave false)'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: [self-hosted, unreal]
+    steps:
+      - name: Checkout repository (with LFS)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch }}
+          # REQUIRED. Content is stored in Git LFS; without this the checkout
+          # yields pointer files and the cook fails with confusing asset errors.
+          lfs: true
+
+      - name: Ensure LFS objects are present
+        shell: powershell
+        run: |
+          git lfs install --local
+          git lfs pull
+          $count = (git lfs ls-files | Measure-Object -Line).Lines
+          Write-Host "LFS-tracked files: $count"
+
+      - name: Preflight — locate project and verify LFS resolved
+        id: preflight
+        shell: powershell
+        run: |
+          # Discover the .uproject rather than hardcoding a name, so the M1
+          # rename does not silently break this workflow.
+          $proj = Get-ChildItem -Path $env:GITHUB_WORKSPACE -Filter *.uproject -File |
+                  Select-Object -First 1
+          if (-not $proj) {
+            Write-Error "No .uproject found at the repository root. Expected Lyra.uproject (D8: project lives at root)."
+            exit 1
+          }
+          Write-Host "Project: $($proj.FullName)"
+          "project_path=$($proj.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+          if (-not $env:UNREAL_ENGINE_ROOT) {
+            Write-Error "UNREAL_ENGINE_ROOT is not set on this runner."
+            exit 1
+          }
+          $uat = Join-Path $env:UNREAL_ENGINE_ROOT "Engine\Build\BatchFiles\RunUAT.bat"
+          if (-not (Test-Path $uat)) {
+            Write-Error "RunUAT.bat not found at $uat"
+            exit 1
+          }
+
+          # LFS smoke test: a .uasset that is still a pointer file means the
+          # checkout did not resolve LFS. Fail loudly here rather than deep in
+          # the cook with an unhelpful error.
+          $sample = Get-ChildItem -Path $env:GITHUB_WORKSPACE -Recurse -Filter *.uasset -File -ErrorAction SilentlyContinue |
+                    Select-Object -First 1
+          if ($sample) {
+            $head = Get-Content $sample.FullName -TotalCount 1 -ErrorAction SilentlyContinue
+            if ($head -match 'version https://git-lfs') {
+              Write-Error "LFS NOT RESOLVED: $($sample.Name) is still a pointer file. Run 'git lfs pull' on the runner."
+              exit 1
+            }
+            Write-Host "LFS check passed on sample asset: $($sample.Name)"
+          } else {
+            Write-Warning "No .uasset found — has the Lyra transplant happened yet?"
+          }
+
+      - name: Build, cook, stage, package
+        id: uat_build
+        shell: powershell
+        run: |
+          $UAT = Join-Path $env:UNREAL_ENGINE_ROOT "Engine\Build\BatchFiles\RunUAT.bat"
+          $Project = "${{ steps.preflight.outputs.project_path }}"
+          $Archive = Join-Path $env:GITHUB_WORKSPACE "ArchivedBuilds"
+          $Platform = "${{ github.event.inputs.build_target }}"
+
+          $args = @(
+            "BuildCookRun",
+            "-project=`"$Project`"",
+            "-targetplatform=$Platform",
+            "-build", "-cook", "-stage", "-package", "-archive",
+            "-archivedirectory=`"$Archive`"",
+            "-clientconfig=Development",
+            "-utf8output"
+          )
+
+          # Android texture format. Also the lever for package size — see
+          # docs/production/MOBILE-SIZE-STRATEGY.md
+          if ($Platform -eq "Android" -and "${{ github.event.inputs.cook_flavor }}") {
+            $args += "-cookflavor=${{ github.event.inputs.cook_flavor }}"
+          }
+
+          Write-Host "RunUAT $($args -join ' ')"
+          & $UAT @args
+
+          if ($LASTEXITCODE -ne 0) {
+            Write-Error "Build failed with exit code $LASTEXITCODE"
+            exit $LASTEXITCODE
+          }
+
+      - name: Report package location and size
+        if: success()
+        shell: powershell
+        run: |
+          $Archive = Join-Path $env:GITHUB_WORKSPACE "ArchivedBuilds"
+          Write-Host "=============================================="
+          Write-Host "Package is on THIS machine at:"
+          Write-Host "  $Archive"
+          Write-Host ""
+          Write-Host "Install directly, no download round-trip needed:"
+          Write-Host "  adb install -r <path-to-apk>"
+          Write-Host "=============================================="
+          Get-ChildItem -Path $Archive -Recurse -Include *.apk,*.aab -ErrorAction SilentlyContinue |
+            ForEach-Object {
+              "{0}  =  {1:N1} MB" -f $_.Name, ($_.Length / 1MB) | Write-Host
+            }
+
+      - name: Archive build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unreal-build-logs
+          # Saved/Logs only. Intermediate/Build is gigabytes of object files.
+          path: Saved/Logs/
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Upload packaged build (optional)
+        if: success() && github.event.inputs.upload_package == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-mirrors-package-${{ github.event.inputs.build_target }}
+          path: ArchivedBuilds/
+          retention-days: 7

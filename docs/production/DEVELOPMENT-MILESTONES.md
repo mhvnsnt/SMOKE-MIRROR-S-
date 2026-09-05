@@ -32,9 +32,9 @@ definition.
 
 ---
 
-## M0 — LYRA CONFIRMED ON DEVICE
+## M0-A — LYRA CONFIRMED ON DEVICE
 
-**The checkpoint that justifies the whole strategy.**
+**The engineering safety net.** The checkpoint that justifies the whole strategy.
 
 Transplant Lyra whole. Change nothing. Then the developer plays it — on an
 actual Android phone, not in the editor.
@@ -101,6 +101,55 @@ working?" and becomes:
 > transformation X."
 
 That is worth the transplant on its own.
+
+## M0-B — SMOKE & MIRRORS PLAYABLE
+
+**The one you actually care about.**
+
+The Smoke & Mirrors Experience builds, launches, and you can walk around and
+interact with a first playable slice:
+
+    darkness → movement → invisible solid geometry
+      → discover light → interact → something responds
+
+Deliberately tiny. It does not need every S&M system to exist. It needs to prove
+the project is becoming a game rather than remaining architecture.
+
+M0-B does **not** wait for M0-A to be signed off before work begins — the two run
+in parallel (see below). It waits only for a green build.
+
+### The known-good fallback
+
+Three experiences exist so that breaking one never destroys the proof that the
+project works:
+
+    LYRA_M0_BASELINE   untouched Lyra experience — the safety net
+    SMOKE_MIRRORS      the S&M experience under active development
+    (DEV_FULL)         everything, for the editor
+
+If the S&M experience breaks, `LYRA_M0_BASELINE` still builds and still runs.
+That is the difference between "the build is broken" and "I have lost the
+ability to tell whether anything works."
+
+**Never delete `LYRA_M0_BASELINE` before M6.** It must be excluded from, or
+unreachable in, any player build — but it stays in the project.
+
+## Parallel development
+
+M0-A and the start of M0-B overlap deliberately:
+
+    Phase A — transplant the full Lyra substrate
+              (complete; not gutted to make the first build smaller)
+                    │
+                    ├──────────────────────┐
+                    ▼                      ▼
+    Phase B — establish S&M            M0-A verification
+              identity, experience,     (front end, match, touch,
+              first-person, input,       controller, glyphs, pause,
+              camera, HUD, Act 0         respawn — by hand, on the phone)
+
+The first meaningful playable build is then not "Lyra on Android." It is
+**Smoke & Mirrors running on the complete Lyra substrate.**
 
 ## M1 — RENAME
 
@@ -192,8 +241,21 @@ attribution, not identity, and it is required.
 
 ## The arc in one line
 
-    M0  the developer confirms Lyra is a real, complete, working mobile game
+    M0-A  the developer confirms Lyra is a real, complete, working mobile game
     ↓
-    M1–M5  Smoke & Mirrors is added; Lyra identity begins receding
+    M0-B  Smoke & Mirrors is playable on the phone — the feedback loop opens
+    ↓
+    M1–M5  Smoke & Mirrors grows; Lyra identity recedes
     ↓
     M6  no player will ever know Lyra was here
+
+## The mindset
+
+A huge amount of architecture has been built without anyone being able to see
+the result. M0 breaks that loop.
+
+    change → build → play → observe → change
+
+**The first APK is allowed to be ugly, fat, and completely Lyra-looking.** That
+is what M0-A is for. Do not let the 50–100 MB target, the rename, the re-skin,
+or any further architecture delay the first thing you can hold in your hand.

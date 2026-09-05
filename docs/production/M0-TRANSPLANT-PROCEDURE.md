@@ -1,5 +1,10 @@
 # M0 — TRANSPLANT PROCEDURE
 
+> **This is the immediate priority. Feature development is paused until an APK
+> is on the phone.** The first build is allowed to be ugly, fat and entirely
+> Lyra-looking. The point is to leave "building blind" and enter
+> `change → build → play → observe → change`.
+
 The exact steps to get from an empty-ish repo to a verified Lyra baseline on
 your phone. Run on the machine that has Git LFS **and** the UE 5.3 toolchain —
 i.e. the self-hosted runner box or your local Unreal machine.
@@ -166,17 +171,45 @@ resumes rather than restarting from zero.
 
 ## Step 7 — First real build
 
-Trigger `unreal-builder.yml` (workflow_dispatch) with `build_target: Android`.
+Trigger **Unreal Engine Build Runner** (workflow_dispatch) with
+`build_target: Android`, `cook_flavor: ASTC`, `upload_package: false`.
 
-**Known issue:** the workflow currently hardcodes `LyraStarterGame.uproject`.
-The transplanted file is `Lyra.uproject`. Fix the path in the same commit that
-sets the project's final name — one edit, at M1, not two.
+### The workflow was broken in four ways — all now fixed
 
-Until then, either correct it inline for this run or build locally with:
+1. **It lived at `app/applet/.github/workflows/`.** GitHub Actions only reads
+   `.github/workflows/` at the repository root, so it had never run and never
+   would. Moved to the root.
+2. **`actions/checkout@v4` had no `lfs: true`.** With LFS enabled it would have
+   checked out pointer files and failed deep in the cook with unhelpful asset
+   errors. Now checks out LFS and runs `git lfs pull`, with a preflight smoke
+   test that fails loudly if a `.uasset` is still a pointer.
+3. **It hardcoded `LyraStarterGame.uproject`**, which does not exist. Now
+   auto-discovers the `.uproject` at the root, so the M1 rename cannot silently
+   break it again.
+4. **Log artifact included `Intermediate/Build/`** — gigabytes of object files.
+   Now `Saved/Logs/` only.
 
-    RunUAT BuildCookRun -project="<path>/Lyra.uproject" ^
-      -targetplatform=Android -build -cook -stage -package -archive ^
-      -archivedirectory="<path>/ArchivedBuilds" -clientconfig=Development
+Also added: `-cookflavor` for Android texture format, and a step that prints
+the package path and APK size on the runner.
+
+`agent-orchestrator.yml` is still inert in `app/applet/`. Left there
+deliberately — it is issue-triggered with GCP OIDC and `contents: write`, and
+activating an autonomous agent workflow should be a deliberate choice, not a
+side effect of fixing the build.
+
+### The runner is your own machine
+
+Do not round-trip a multi-GB package through GitHub artifacts. The build lands
+on the runner's disk and the workflow prints the path:
+
+    adb install -r <path-to-apk>
+
+Or build locally, skipping CI entirely:
+
+    RunUAT BuildCookRun -project="<repo>\Lyra.uproject" ^
+      -targetplatform=Android -cookflavor=ASTC ^
+      -build -cook -stage -package -archive ^
+      -archivedirectory="<repo>\ArchivedBuilds" -clientconfig=Development
 
 ---
 

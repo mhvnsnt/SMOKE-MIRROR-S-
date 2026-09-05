@@ -13,57 +13,171 @@
   "targets": {
     "aggressive": "50-100 MB cooked Android build",
     "ceiling": "~300 MB",
-    "not_a_target": "2.2 GB — that is the development substrate",
+    "not_a_target": "2.2 GB \u2014 that is the development substrate",
     "caveat": "No promise until a real Act 0 cook is measured. UE engine baseline plus Lyra frameworks has a floor; shaders, ICU/localisation and the Android runtime are non-negotiable weight."
   },
   "tiers": {
     "DEV_FULL": {
       "description": "the development environment; allowed to be huge; lives in the repository",
-      "contains": ["Lyra baseline", "all S&M systems", "debug tools", "test maps", "experimental features", "high-resolution source assets", "procedural authoring", "PC/console preparation", "Development_LyraBaseline experience"]
+      "contains": [
+        "Lyra baseline",
+        "all S&M systems",
+        "debug tools",
+        "test maps",
+        "experimental features",
+        "high-resolution source assets",
+        "procedural authoring",
+        "PC/console preparation",
+        "Development_LyraBaseline experience"
+      ]
     },
     "MOBILE": {
       "description": "the shipped Android game",
-      "contains": ["S&M framework", "Act 0 and released acts", "mobile assets/materials/VFX/audio", "required UI", "required character", "required procedural assets"],
+      "contains": [
+        "S&M framework",
+        "Act 0 and released acts",
+        "mobile assets/materials/VFX/audio",
+        "required UI",
+        "required character",
+        "required procedural assets"
+      ],
       "everything_else": "dormant or excluded from the cook"
     },
     "PC_CONSOLE": {
       "description": "later",
-      "contains": ["MOBILE", "higher-resolution assets", "higher-quality materials", "larger worlds", "more geometry", "better lighting", "advanced destruction", "denser VFX", "more audio", "larger procedural libraries", "platform-only systems"],
+      "contains": [
+        "MOBILE",
+        "higher-resolution assets",
+        "higher-quality materials",
+        "larger worlds",
+        "more geometry",
+        "better lighting",
+        "advanced destruction",
+        "denser VFX",
+        "more audio",
+        "larger procedural libraries",
+        "platform-only systems"
+      ],
       "note": "The architecture is designed for this tier from day one. That is why we do not gut Lyra to hit a mobile number today."
     }
   },
   "free_wins": {
     "mechanism": "An inactive Game Feature's content is not cooked. Same mechanism that makes Act 0's HUD come up empty (Law 16).",
     "items": [
-      { "feature": "ShooterMaps", "size": "104 MB" },
-      { "feature": "ShooterCore", "size": "23 MB" },
-      { "feature": "TopDownArena", "size": "12 MB" },
-      { "feature": "ShooterExplorer", "size": "1.8 MB" }
+      {
+        "feature": "ShooterMaps",
+        "size": "104 MB"
+      },
+      {
+        "feature": "ShooterCore",
+        "size": "23 MB"
+      },
+      {
+        "feature": "TopDownArena",
+        "size": "12 MB"
+      },
+      {
+        "feature": "ShooterExplorer",
+        "size": "1.8 MB"
+      }
     ],
     "total": "~141 MB removed by configuration, zero files deleted"
   },
   "levers_by_win_size": [
-    { "rank": 1, "lever": "DirectoriesToNeverCook", "status": "COMPLETELY UNSET in Lyra — the largest unused lever", "risk": "low, reversible, touches no asset" },
-    { "rank": 2, "lever": "do not enable the shooter game features", "status": "already the plan", "risk": "none" },
-    { "rank": 3, "lever": "Android texture format ASTC/ETC2", "status": "NOT CONFIGURED in Config/Android/", "note": "device profiles already cap mobile texture groups at MaxLODSize=1024 — leave that" },
-    { "rank": 4, "lever": "audio authored at mobile bitrates", "note": "do not import high-res masters and rely on cook-time compression" },
-    { "rank": 5, "lever": "shader permutation discipline", "note": "bShareMaterialShaderCode already true; watch S&M optical material permutation count" },
-    { "rank": 6, "lever": "packaging", "status": "already well configured — pak, IoStore, Oodle/Kraken, chunking. Do not fiddle." },
-    { "rank": 7, "lever": "localisation cultures", "size": "19 MB", "note": "ship only supported cultures" },
-    { "rank": 8, "lever": "deletion", "note": "LAST lever, not first; only for content no tier will reference again" }
+    {
+      "rank": 1,
+      "lever": "DirectoriesToNeverCook",
+      "status": "COMPLETELY UNSET in Lyra \u2014 the largest unused lever",
+      "risk": "low, reversible, touches no asset"
+    },
+    {
+      "rank": 2,
+      "lever": "do not enable the shooter game features",
+      "status": "already the plan",
+      "risk": "none"
+    },
+    {
+      "rank": 3,
+      "lever": "Android texture format ASTC/ETC2",
+      "status": "NOT CONFIGURED in Config/Android/",
+      "note": "device profiles already cap mobile texture groups at MaxLODSize=1024 \u2014 leave that"
+    },
+    {
+      "rank": 4,
+      "lever": "audio authored at mobile bitrates",
+      "note": "do not import high-res masters and rely on cook-time compression"
+    },
+    {
+      "rank": 5,
+      "lever": "shader permutation discipline",
+      "note": "bShareMaterialShaderCode already true; watch S&M optical material permutation count"
+    },
+    {
+      "rank": 6,
+      "lever": "packaging",
+      "status": "already well configured \u2014 pak, IoStore, Oodle/Kraken, chunking. Do not fiddle."
+    },
+    {
+      "rank": 7,
+      "lever": "localisation cultures",
+      "size": "19 MB",
+      "note": "ship only supported cultures"
+    },
+    {
+      "rank": 8,
+      "lever": "deletion",
+      "note": "LAST lever, not first; only for content no tier will reference again"
+    }
   ],
   "five_items_87_percent": [
-    { "path": "Content/Characters/Heroes/Mannequin", "size": "753 MB", "class": "REPLACE", "hold_until": "S&M has its own character — they are the M0 baseline and the placeholder pawn through M1-M4" },
-    { "path": "Plugins/LyraExampleContent", "size": "372 MB", "class": "MOBILE-EXCLUDED", "detail": "Megascans 200 MB + Materials 171 MB" },
-    { "path": "Content/Weapons", "size": "302 MB", "class": "REPLACE" },
-    { "path": "Content/Audio", "size": "294 MB", "class": "REPLACE", "caution": "audit for shared cues first" },
-    { "path": "Content/Effects", "size": "194 MB", "class": "REPLACE", "caution": "audit for shared Niagara first" }
+    {
+      "path": "Content/Characters/Heroes/Mannequin",
+      "size": "753 MB",
+      "class": "REPLACE",
+      "hold_until": "S&M has its own character \u2014 they are the M0 baseline and the placeholder pawn through M1-M4"
+    },
+    {
+      "path": "Plugins/LyraExampleContent",
+      "size": "372 MB",
+      "class": "MOBILE-EXCLUDED",
+      "detail": "Megascans 200 MB + Materials 171 MB"
+    },
+    {
+      "path": "Content/Weapons",
+      "size": "302 MB",
+      "class": "REPLACE"
+    },
+    {
+      "path": "Content/Audio",
+      "size": "294 MB",
+      "class": "REPLACE",
+      "caution": "audit for shared cues first"
+    },
+    {
+      "path": "Content/Effects",
+      "size": "194 MB",
+      "class": "REPLACE",
+      "caution": "audit for shared Niagara first"
+    }
   ],
   "never_delete": [
-    "GameplayAbilitySystem", "Equipment", "Inventory", "CommonUI", "CommonGame", "CommonUser",
-    "Enhanced Input", "GameFeatures", "Experiences", "camera framework", "character framework",
-    "animation framework", "audio framework", "Niagara framework", "save/settings",
-    "multiplayer/session infrastructure", "platform/build infrastructure"
+    "GameplayAbilitySystem",
+    "Equipment",
+    "Inventory",
+    "CommonUI",
+    "CommonGame",
+    "CommonUser",
+    "Enhanced Input",
+    "GameFeatures",
+    "Experiences",
+    "camera framework",
+    "character framework",
+    "animation framework",
+    "audio framework",
+    "Niagara framework",
+    "save/settings",
+    "multiplayer/session infrastructure",
+    "platform/build infrastructure"
   ],
   "unfillable_column": {
     "column": "actually referenced by the mobile cook",
@@ -77,5 +191,25 @@
     "configure Android texture format",
     "cook a real Act 0 Android build and MEASURE",
     "only then consider deleting anything"
-  ]
+  ],
+  "experiences": {
+    "LYRA_M0_BASELINE": {
+      "role": "known-good fallback \u2014 untouched Lyra experience",
+      "keep_until": "M6",
+      "shipping": "excluded from or unreachable in any player build",
+      "why": "If the S&M experience breaks, this still builds and runs. The difference between 'the build is broken' and 'I cannot tell whether anything works.'"
+    },
+    "SMOKE_MIRRORS": {
+      "role": "the experience under active development",
+      "target": "M0-B"
+    },
+    "DEV_FULL": {
+      "role": "everything, for the editor"
+    }
+  },
+  "m0_split": {
+    "M0-A": "Lyra substrate verified on the phone \u2014 the engineering safety net",
+    "M0-B": "Smoke & Mirrors playable slice on the phone \u2014 the one that matters",
+    "parallel": "Phase A (transplant complete Lyra) and Phase B (establish S&M identity/experience/first-person/Act 0) overlap. M0-B waits only for a green build, not for M0-A sign-off."
+  }
 }
