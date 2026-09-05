@@ -14,6 +14,8 @@ explicitly, in a commit that records what broke.
 | D5 | Substrate is 9 object components + 10 world domains | LOCKED |
 | D6 | Continuation is a discovery layer, not an architectural branch | LOCKED |
 | D7 | Lyra Baseline Verification Rule | LOCKED |
+| D8 | `Lyra.uproject` at the repository root | LOCKED |
+| D9 | Mobile size targets; reduce by cook exclusion, never by deleting systems | LOCKED |
 
 ---
 
@@ -167,6 +169,51 @@ Smoke & Mirrors experience is entered, the curtain is gone.
 
 Operational form: `DEVELOPMENT-MILESTONES.md` (M0–M6).
 Constitutional companion: **Law 16**.
+
+## D8 — The UE project lives at the repository root
+
+    SMOKE-MIRROR-S-/
+    ├── Lyra.uproject        ← renamed at M1
+    ├── Config/
+    ├── Content/
+    ├── Plugins/
+    ├── Source/
+    ├── docs/
+    ├── data/
+    ├── .gitattributes
+    └── .gitignore
+
+Matches every UE convention and Lyra's own assumptions. The existing Node
+scaffolding coexists. At M1 the `.uproject`, module and target names, and CI
+references all change together.
+
+`.gitignore` and `.gitattributes` were written depth-agnostic and verified
+against both placements, so this was a convenience call rather than a technical
+constraint — but it is now settled.
+
+## D9 — Mobile size
+
+    50–100 MB     aggressive target for the cooked Android build
+    ~300 MB       acceptable ceiling
+    2.2 GB        the development substrate — NOT a mobile package target
+
+**Repository size and cooked APK size are different measurements.** The build
+shrinks by *not cooking* content, never by deleting systems.
+
+Measured: the entire architecture the Completeness Principle protects —
+`Source/` at 3.0 MB, `Config/` at 312 KB, the twelve core plugins at ~1.9 MB —
+is roughly **5 MB**. Keeping all of it is free. The 2.2 GB is demonstration
+content.
+
+Never deleted to save space: GAS, Equipment, Inventory, CommonUI, CommonGame,
+CommonUser, Enhanced Input, Game Features, Experiences, camera, character,
+animation, audio, Niagara, save/settings, session and platform infrastructure.
+
+Order: M0 → weight audit → cook exclusion → **cook and measure** → only then
+consider deletion. No size promise before a real Act 0 cook exists.
+
+Detail: `MOBILE-SIZE-STRATEGY.md`, `LYRA-CONTENT-WEIGHT-AUDIT.md`,
+`data/content-tiers.json`.
 
 ---
 

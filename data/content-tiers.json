@@ -1,0 +1,81 @@
+{
+  "principle": "Repository size and cooked APK size are different measurements. Reduce the build by not cooking content, not by deleting systems.",
+  "measured": {
+    "repo_total": "3.7 GB",
+    "working_tree": "2.2 GB",
+    "git_history": "1.6 GB",
+    "content": "1.6 GB",
+    "plugins": "514 MB",
+    "source": "3.0 MB",
+    "config": "312 KB",
+    "headline": "The entire architecture the Completeness Principle protects is ~5 MB. Keeping all of it is free."
+  },
+  "targets": {
+    "aggressive": "50-100 MB cooked Android build",
+    "ceiling": "~300 MB",
+    "not_a_target": "2.2 GB — that is the development substrate",
+    "caveat": "No promise until a real Act 0 cook is measured. UE engine baseline plus Lyra frameworks has a floor; shaders, ICU/localisation and the Android runtime are non-negotiable weight."
+  },
+  "tiers": {
+    "DEV_FULL": {
+      "description": "the development environment; allowed to be huge; lives in the repository",
+      "contains": ["Lyra baseline", "all S&M systems", "debug tools", "test maps", "experimental features", "high-resolution source assets", "procedural authoring", "PC/console preparation", "Development_LyraBaseline experience"]
+    },
+    "MOBILE": {
+      "description": "the shipped Android game",
+      "contains": ["S&M framework", "Act 0 and released acts", "mobile assets/materials/VFX/audio", "required UI", "required character", "required procedural assets"],
+      "everything_else": "dormant or excluded from the cook"
+    },
+    "PC_CONSOLE": {
+      "description": "later",
+      "contains": ["MOBILE", "higher-resolution assets", "higher-quality materials", "larger worlds", "more geometry", "better lighting", "advanced destruction", "denser VFX", "more audio", "larger procedural libraries", "platform-only systems"],
+      "note": "The architecture is designed for this tier from day one. That is why we do not gut Lyra to hit a mobile number today."
+    }
+  },
+  "free_wins": {
+    "mechanism": "An inactive Game Feature's content is not cooked. Same mechanism that makes Act 0's HUD come up empty (Law 16).",
+    "items": [
+      { "feature": "ShooterMaps", "size": "104 MB" },
+      { "feature": "ShooterCore", "size": "23 MB" },
+      { "feature": "TopDownArena", "size": "12 MB" },
+      { "feature": "ShooterExplorer", "size": "1.8 MB" }
+    ],
+    "total": "~141 MB removed by configuration, zero files deleted"
+  },
+  "levers_by_win_size": [
+    { "rank": 1, "lever": "DirectoriesToNeverCook", "status": "COMPLETELY UNSET in Lyra — the largest unused lever", "risk": "low, reversible, touches no asset" },
+    { "rank": 2, "lever": "do not enable the shooter game features", "status": "already the plan", "risk": "none" },
+    { "rank": 3, "lever": "Android texture format ASTC/ETC2", "status": "NOT CONFIGURED in Config/Android/", "note": "device profiles already cap mobile texture groups at MaxLODSize=1024 — leave that" },
+    { "rank": 4, "lever": "audio authored at mobile bitrates", "note": "do not import high-res masters and rely on cook-time compression" },
+    { "rank": 5, "lever": "shader permutation discipline", "note": "bShareMaterialShaderCode already true; watch S&M optical material permutation count" },
+    { "rank": 6, "lever": "packaging", "status": "already well configured — pak, IoStore, Oodle/Kraken, chunking. Do not fiddle." },
+    { "rank": 7, "lever": "localisation cultures", "size": "19 MB", "note": "ship only supported cultures" },
+    { "rank": 8, "lever": "deletion", "note": "LAST lever, not first; only for content no tier will reference again" }
+  ],
+  "five_items_87_percent": [
+    { "path": "Content/Characters/Heroes/Mannequin", "size": "753 MB", "class": "REPLACE", "hold_until": "S&M has its own character — they are the M0 baseline and the placeholder pawn through M1-M4" },
+    { "path": "Plugins/LyraExampleContent", "size": "372 MB", "class": "MOBILE-EXCLUDED", "detail": "Megascans 200 MB + Materials 171 MB" },
+    { "path": "Content/Weapons", "size": "302 MB", "class": "REPLACE" },
+    { "path": "Content/Audio", "size": "294 MB", "class": "REPLACE", "caution": "audit for shared cues first" },
+    { "path": "Content/Effects", "size": "194 MB", "class": "REPLACE", "caution": "audit for shared Niagara first" }
+  ],
+  "never_delete": [
+    "GameplayAbilitySystem", "Equipment", "Inventory", "CommonUI", "CommonGame", "CommonUser",
+    "Enhanced Input", "GameFeatures", "Experiences", "camera framework", "character framework",
+    "animation framework", "audio framework", "Niagara framework", "save/settings",
+    "multiplayer/session infrastructure", "platform/build infrastructure"
+  ],
+  "unfillable_column": {
+    "column": "actually referenced by the mobile cook",
+    "why": "requires the reference chain from a real Act 0 cook, which does not exist until after M0",
+    "consequence": "every 'safe to remove' in the audit is a CANDIDATE, not a verdict"
+  },
+  "order_of_operations": [
+    "M0 passes",
+    "stop enabling the shooter game features (free, ~141 MB)",
+    "add DirectoriesToNeverCook for verified-unreferenced content",
+    "configure Android texture format",
+    "cook a real Act 0 Android build and MEASURE",
+    "only then consider deleting anything"
+  ]
+}

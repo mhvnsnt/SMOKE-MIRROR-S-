@@ -44,6 +44,7 @@ the illusion.**
 | [`docs/production/LYRA-RECONSTRUCTION-AUDIT.md`](docs/production/LYRA-RECONSTRUCTION-AUDIT.md) | the Lyra chassis: what we inherit and how |
 | [`docs/production/DEVELOPMENT-MILESTONES.md`](docs/production/DEVELOPMENT-MILESTONES.md) | M0–M6 and the identity burn-down |
 | [`docs/production/M0-TRANSPLANT-PROCEDURE.md`](docs/production/M0-TRANSPLANT-PROCEDURE.md) | **next action** — how the Lyra transplant is actually done |
+| [`docs/production/MOBILE-SIZE-STRATEGY.md`](docs/production/MOBILE-SIZE-STRATEGY.md) | 50–100 MB target, three content tiers, the levers |
 | [`docs/production/ROADMAP.md`](docs/production/ROADMAP.md) | build order |
 | [`docs/production/SUPERSEDED-DECISIONS.md`](docs/production/SUPERSEDED-DECISIONS.md) | **decisions already reversed — do not resurrect them** |
 

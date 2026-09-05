@@ -88,16 +88,17 @@ content first is the failure mode this whole procedure exists to prevent.
 
 ---
 
-## Step 3 — Decide where the project lives *(one-time)*
+## Step 3 — Placement: DECIDED (D8)
 
-| Option | Effect |
-| --- | --- |
-| **Repo root** *(recommended)* | `Lyra.uproject` at `/`. Matches every UE convention and Lyra's own assumptions. The existing Node scaffolding (`server.js`, `vite.config.ts`, `index.html`, `package.json`) is AI Studio leftovers and coexists fine. |
-| Subdirectory | e.g. `/Game/`. Keeps the root tidy but every tool path, CI path and convention needs the prefix. |
+`Lyra.uproject` goes at the **repository root**. No decision to make here.
 
-`.gitignore` and `.gitattributes` work either way — this is a convenience call,
-not a technical constraint. `REPO-LAYOUT.md` currently assumes a subdirectory;
-if you choose root, that document gets corrected in the same commit.
+    SMOKE-MIRROR-S-/
+    ├── Lyra.uproject
+    ├── Config/  Content/  Plugins/  Source/
+    ├── docs/  data/
+    └── .gitattributes  .gitignore
+
+`REPO-LAYOUT.md` has been corrected to match.
 
 ---
 
@@ -198,8 +199,17 @@ M0 passes when you can say, having played it:
 
 ## After M0
 
-Report back and transformation begins at M1 (rename), then M2 (the empty
+Report back. Transformation begins at M1 (rename), then M2 (the empty
 experience), per `DEVELOPMENT-MILESTONES.md`.
+
+Then, before deleting or excluding anything, the mobile size work runs in this
+order — see `MOBILE-SIZE-STRATEGY.md` and `LYRA-CONTENT-WEIGHT-AUDIT.md`:
+
+    stop enabling the shooter game features   (free, ~141 MB)
+      → DirectoriesToNeverCook for verified-unreferenced content
+      → configure Android texture format
+      → COOK A REAL ACT 0 BUILD AND MEASURE
+      → only then consider deletion
 
 ## A note on the 3.7 GB
 
@@ -211,3 +221,7 @@ of version control.
 more than a smaller repository, and pruning before verification risks removing
 something the build actually needed — with no known-good state to compare
 against.
+
+Note also that 1.6 GB of the 3.7 GB is `.git` history; the working tree you
+actually copy is 2.2 GB. And the cooked Android package is a different
+measurement again — see `MOBILE-SIZE-STRATEGY.md`.

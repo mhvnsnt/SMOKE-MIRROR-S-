@@ -21,18 +21,22 @@
       data/                 ← this commit — machine-readable extracts
         schemas/
 
-## Planned
+## Planned — DECIDED (D8): the UE project lives at the repository ROOT
 
-    /Game/                  the Unreal project root (name TBD — see LYRA-INTEGRATION)
-      *.uproject
+    /                       the Unreal project root
+      Lyra.uproject         ← renamed at M1
       Config/
       Content/
       Plugins/
       Source/
 
-The UE project lives in a subdirectory rather than at the repo root so that the
-existing Node scaffolding and CI tooling continue to work unchanged. The
-`unreal-builder.yml` project path is updated once, when the project lands.
+**Corrected from an earlier subdirectory plan.** Root matches every UE
+convention and Lyra's own assumptions; the existing Node scaffolding coexists
+fine alongside it. `.gitignore` and `.gitattributes` are depth-agnostic and were
+verified against both placements, so nothing depended on this.
+
+The `unreal-builder.yml` project path is updated once, at M1, together with the
+project and module rename.
 
 ## Nothing was deleted
 

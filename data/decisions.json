@@ -99,6 +99,34 @@
       "note": "Act 0 unchanged: darkness -> movement -> invisible solid world -> #081052 -> green switch -> discovery. #4000FF keeps its established Act I scope.",
       "operational_form": "docs/production/DEVELOPMENT-MILESTONES.md (M0-M6)",
       "constitutional_companion": "Law 16"
+    },
+    {
+      "id": "D8",
+      "status": "LOCKED",
+      "title": "Lyra.uproject at the repository root",
+      "rationale": "Matches UE convention and Lyra's own assumptions; Node scaffolding coexists.",
+      "note": ".gitignore and .gitattributes are depth-agnostic and verified for both placements, so this was a convenience call \u2014 now settled.",
+      "at_M1": "uproject, module and target names, and CI references all change together."
+    },
+    {
+      "id": "D9",
+      "status": "LOCKED",
+      "title": "Mobile size targets",
+      "targets": {
+        "aggressive": "50-100 MB cooked Android",
+        "ceiling": "~300 MB",
+        "not_a_target": "2.2 GB development substrate"
+      },
+      "rule": "Repository size and cooked APK size are different measurements. Reduce the build by not cooking content, never by deleting systems.",
+      "measured": "The protected architecture is ~5 MB total. Keeping all of it is free.",
+      "order": [
+        "M0",
+        "weight audit",
+        "cook exclusion",
+        "cook and MEASURE",
+        "only then consider deletion"
+      ],
+      "no_promise_before": "a real Act 0 cook is measured"
     }
   ],
   "governing_rule": "Every system added from this point forward must be capable of existing independently while remaining capable of affecting the entire world."
