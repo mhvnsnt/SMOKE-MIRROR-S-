@@ -221,43 +221,68 @@ const dims = (n) => (n.kernel === 'cylinder'
   : [n.size[0] ?? 0, n.size[1] ?? 0, n.size[2] ?? 0]).map((v, i) => v * (n.transform.scale[i] ?? 1));
 
 export function bounds(nodes) {
-  if (!nodes.length) return { min: [0, 0, 0], max: [0, 0, 0], volume: 0 };
+  // Voids are DERIVED from the bounds, so including them would be circular.
+  const src = nodes.filter((n) => n.kernel !== 'void');
+  if (!src.length) return { min: [0, 0, 0], max: [0, 0, 0], volume: 0 };
   const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-  for (const n of nodes) {
-    const d = dims(n), p = n.transform.position;
-    // Conservative AABB: the rotated extent of a box never exceeds its diagonal.
-    const rad = Math.hypot(...d) / 2;
-    for (let i = 0; i < 3; i++) { min[i] = Math.min(min[i], p[i] - rad); max[i] = Math.max(max[i], p[i] + rad); }
+  for (const n of src) {
+    const d = dims(n), p = n.transform.position, m = eulerToBasis(n.transform.rotation);
+    // Exact world AABB of a rotated box: each world axis extent is the sum of
+    // |R_ij| * half_j. A diagonal-radius approximation inflates a thin slab by
+    // an order of magnitude, which would make every negative-space gate lie.
+    for (let i = 0; i < 3; i++) {
+      const e = Math.abs(m[i][0]) * d[0] / 2 + Math.abs(m[i][1]) * d[1] / 2 + Math.abs(m[i][2]) * d[2] / 2;
+      min[i] = Math.min(min[i], p[i] - e); max[i] = Math.max(max[i], p[i] + e);
+    }
   }
   return { min, max, volume: (max[0] - min[0]) * (max[1] - min[1]) * (max[2] - min[2]) };
 }
 
 export function occupancy(nodes) {
   const b = bounds(nodes);
-  const solid = nodes.filter((n) => n.collision?.solid !== false);
+  const solid = nodes.filter((n) => n.collision?.solid !== false && n.kernel !== 'void');
   const vol = solid.reduce((s, n) => { const d = dims(n); return s + d[0] * d[1] * d[2]; }, 0);
   return b.volume > 0 ? Math.min(1, vol / b.volume) : 0;
 }
 // LAW 11. Negative space is budgeted content and is MEASURED, not eyeballed.
 export function negativeSpace(nodes) { return 1 - occupancy(nodes); }
 
-// VR-002 — the primary target plate's single most important rule. Planes
-// facing the beam blow out; planes facing away hold the cold. That opposition
-// across ONE object is the entire effect, so it is a measurable gate.
+// VR-002 — the primary target plate's most important rule, as a measurement.
+//
+// "Planes facing the beam blow out; planes facing away hold the cold. That
+// opposition across a single object is the entire effect."
+//
+// Measuring only max and min alignment across the node SET is not enough: a
+// grid of axis-aligned frames trivially satisfies it, because any box has
+// faces on three orthogonal axes. What actually separates lit metal from flat
+// panels is OBLIQUE area — surfaces at intermediate angles, where the falloff
+// across the face is the gradient the eye reads as lit. An axis-aligned
+// composition has none of it however many boxes it contains.
+//
+// So this returns AREA FRACTIONS over every face of every solid node.
 export function planeOpposition(nodes, beamDir) {
   const dir = norm(beamDir);
+  let total = 0, lit = 0, dark = 0, oblique = 0;
   let maxAlign = 0, minAlign = 1, measured = 0;
   for (const n of nodes) {
-    if (n.collision?.solid === false) continue;
+    if (n.collision?.solid === false || n.kernel === 'void') continue;
     const d = dims(n);
     if (!d.every((v) => v > 0)) continue;
-    // The dominant face is the largest one: it is what actually catches or
-    // misses a rake of light.
+    const m = eulerToBasis(n.transform.rotation);
+    // Face-pair area per local axis, and that axis' alignment to the beam.
     const areas = [d[1] * d[2], d[0] * d[2], d[0] * d[1]];
-    const axis = areas.indexOf(Math.max(...areas));
-    const nrm = norm(col(eulerToBasis(n.transform.rotation), axis));
-    const a = Math.abs(dot(nrm, dir));
-    maxAlign = Math.max(maxAlign, a); minAlign = Math.min(minAlign, a); measured++;
+    for (let axis = 0; axis < 3; axis++) {
+      const a = Math.abs(dot(norm(col(m, axis)), dir));
+      const area = areas[axis] * 2;
+      total += area;
+      if (a >= 0.8) lit += area;
+      else if (a <= 0.2) dark += area;
+      else oblique += area;
+      maxAlign = Math.max(maxAlign, a); minAlign = Math.min(minAlign, a);
+    }
+    measured++;
   }
-  return { maxAlign, minAlign, spread: maxAlign - minAlign, measured };
+  const f = (v) => (total > 0 ? v / total : 0);
+  return { measured, maxAlign, minAlign, spread: maxAlign - minAlign,
+           lit: f(lit), dark: f(dark), oblique: f(oblique) };
 }

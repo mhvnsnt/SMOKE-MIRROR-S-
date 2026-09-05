@@ -118,6 +118,38 @@ jobs:
           sys.exit(1 if bad else 0)
           PY
 
+  substrate:
+    name: Substrate — open by construction
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+
+      - name: Canonical data is regenerable, not hand-edited
+        run: |
+          # The derived palette and the generated families are OUTPUTS. If a
+          # regeneration does not reproduce them byte for byte, someone edited
+          # a generated file by hand and the derivation is no longer the truth.
+          node tools/derive-palette.mjs > /tmp/derived.json
+          node tools/generate-color-families.mjs > /tmp/families.json
+          diff -q /tmp/derived.json  data/palette-derived.json  || { echo "  FAIL  data/palette-derived.json does not match tools/derive-palette.mjs"; exit 1; }
+          diff -q /tmp/families.json data/palette-families.json || { echo "  FAIL  data/palette-families.json does not match tools/generate-color-families.mjs"; exit 1; }
+          echo "  OK    both generated palettes reproduce exactly"
+
+      - name: No schema contains a closed universe enum
+        run: |
+          # EColorType, EMaterialType, EShapeType, ELightType, EDomainType and
+          # every other finite universe list are the ceiling this layer exists
+          # to prevent. A closed enum in data/schema is that ceiling.
+          hits=$(grep -rl '"enum"' data/schema/ || true)
+          if [ -n "$hits" ]; then echo "  FAIL  closed enum in: $hits"; exit 1; fi
+          echo "  OK    every schema is open by construction"
+
+      - name: Substrate tests
+        run: node --test tests/substrate.test.mjs
+
   preview:
     name: Act 0 harness
     runs-on: ubuntu-latest

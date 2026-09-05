@@ -3,6 +3,8 @@
 // pacing gate, Law 4 (collision independent of visibility), and persistence.
 // Run:  npm run dev   (in one shell)
 //       node app/preview/test/act0.spec.mjs
+// The harness has its own entry page. The repository-root index.html belongs
+// to the React preview, which is a different surface and is not tested here.
 // Requires playwright. This tests the PREVIEW, never the Unreal build.
 
 import { chromium } from 'playwright';
@@ -15,7 +17,7 @@ const errs = []; p.on('pageerror', e => errs.push(e.message));
 p.on('console', m => { if (m.type()==='error') errs.push(m.text()); });
 const ok = (n, c) => console.log(`  ${c ? 'PASS' : 'FAIL'}  ${n}`);
 
-await p.goto('http://localhost:3000/', { waitUntil: 'networkidle' });
+await p.goto('http://localhost:3000/app/preview/index.html', { waitUntil: 'networkidle' });
 await p.evaluate(() => localStorage.clear());
 await p.reload({ waitUntil: 'networkidle' });
 await p.waitForFunction(() => window.__sm, { timeout: 10000 });

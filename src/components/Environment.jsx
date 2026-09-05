@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useEffect } from 'react';
 import { Box, Cylinder, MeshReflectorMaterial } from '@react-three/drei';
 import * as THREE from 'three';
 import paletteData from '../../data/palette.json';
+import { GeneratedCluster } from './Generated.jsx';
 
 const AMBIENT_DEEP_BLUE = paletteData.opening_palette.tokens["Ambient.DeepBlue"].hex;   // #081052
 const ROYAL_BLUE       = paletteData.opening_palette.tokens["Ambient.RoyalBlue"].hex;   // #4000FF — Act I identity
@@ -38,10 +39,6 @@ export function Environment({ isActivated, flickerState }) {
     concrete: new THREE.MeshStandardMaterial({ color: '#1a1a1a', roughness: 0.9, metalness: 0.1 }),
     darkConcrete: new THREE.MeshStandardMaterial({ color: '#111', roughness: 0.95, metalness: 0.2 }),
     metal: new THREE.MeshStandardMaterial({ color: '#222', roughness: 0.4, metalness: 0.8 }),
-    // Chrome: metalness 1, roughness ~0 — the "blade" surface. Near-black
-    // unlit; catches a beam hard and throws it. Matte scatters, chrome
-    // deflects — the two optical profiles the whole look rests on.
-    chrome: new THREE.MeshStandardMaterial({ color: '#2a2d36', roughness: 0.06, metalness: 1.0 }),
   }), []);
 
   return (
@@ -95,29 +92,16 @@ export function Environment({ isActivated, flickerState }) {
         <Cylinder args={[0.8, 0.8, 40]} position={[6, 0, -30]} material={materials.metal} />
       </group>
 
-      {/* THE CHROME CLUSTER — the reference image's centrepiece. Intersecting
-          angular slabs, not a box. Planes facing the amber beam glow; planes
-          facing away hold the cold blue. That opposition across one object is
-          the entire chiaroscuro. Footprint stays inside the collision bound. */}
-      <group position={[0, 0, -8]}>
-        {/* Core mass, kept so the silhouette still reads as solid */}
-        <Box args={[1.6, 7.5, 1.6]} position={[0.2, 3.75, 0]} material={materials.chrome} />
-
-        {/* Leaning slabs — the crossed 'A' forms in the reference */}
-        <Box args={[0.55, 9.5, 2.4]} position={[-2.0, 4.4, 0.3]} rotation={[0, 0.35, 0.30]} material={materials.chrome} />
-        <Box args={[0.55, 9.5, 2.4]} position={[ 2.1, 4.4, -0.2]} rotation={[0, -0.28, -0.34]} material={materials.chrome} />
-        <Box args={[0.45, 8.0, 1.8]} position={[-0.9, 3.9, -1.6]} rotation={[0.12, 0.9, 0.16]} material={materials.chrome} />
-        <Box args={[0.45, 7.0, 1.6]} position={[ 1.2, 3.4, 1.5]} rotation={[-0.1, -0.7, -0.2]} material={materials.chrome} />
-
-        {/* Horizontal blades cutting the verticals */}
-        <Box args={[5.6, 0.4, 0.9]} position={[0, 5.6, 0.2]} rotation={[0, 0.18, -0.10]} material={materials.chrome} />
-        <Box args={[4.4, 0.35, 0.8]} position={[0.1, 3.1, -0.6]} rotation={[0, -0.3, 0.13]} material={materials.chrome} />
-
-        {/* Suspended shards — the floating fragments overhead */}
-        <Box args={[1.5, 0.12, 0.9]} position={[-1.5, 7.9, 0.9]} rotation={[0.5, 0.4, -0.35]} material={materials.chrome} />
-        <Box args={[1.1, 0.12, 0.7]} position={[ 1.9, 8.6, -0.7]} rotation={[-0.4, -0.2, 0.5]} material={materials.chrome} />
-        <Box args={[0.9, 0.12, 0.6]} position={[ 0.4, 9.3, 1.3]} rotation={[0.25, 0.8, 0.2]} material={materials.chrome} />
-      </group>
+      {/* THE CHROME CLUSTER — generated, not placed.
+          This used to be eleven hand-tuned boxes reproducing the primary
+          target plate. It is now one output of the shape grammar in
+          data/substrate/shape-language.json: a seed plus the moves
+          mass / asymmetry / intersection / suspension / controlled_randomness,
+          accepted only if it passes the plane-opposition, negative-space and
+          collision gates. Change the seed and you get a different cluster that
+          is still on-model; that is the test that the rule was absorbed rather
+          than the screenshot preserved. */}
+      <GeneratedCluster position={[0, 0, -8]} />
 
       {/* Skylight above the cluster — the cold shaft in the reference */}
       <Box args={[7, 0.12, 5]} position={[0, 9.94, -8]}>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Smoke &amp; Mirrors — Preview Harness</title>
+<link rel="icon" href="data:,">
+<!--
+  The preview HARNESS. A raycast test surface for the Act 0 loop, Law 4
+  collision, pacing and persistence — not the game and not the React preview.
+
+  It had no entry page of its own: it used the repository-root index.html,
+  which the React preview took over. The harness regression test therefore
+  loaded a page that never defines window.__sm. This page restores it without
+  touching either surface.
+
+  The canonical game is the Unreal project at the repository root.
+-->
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #081052; overflow: hidden;
+    font: 14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #cfd4e8; }
+  #view { display: block; width: 100vw; height: 100vh; touch-action: none; }
+  #flash { position: fixed; inset: 0; pointer-events: none; opacity: 0;
+    transition: opacity .11s linear; mix-blend-mode: screen; }
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  #beat { position: fixed; top: 10px; left: 12px; font-size: 11px; letter-spacing: .16em;
+    text-transform: uppercase; opacity: .55; }
+  #src { position: fixed; top: 10px; right: 12px; font-size: 11px; opacity: .35; }
+  #subtitle { position: fixed; left: 0; right: 0; bottom: 22%; text-align: center;
+    font-size: 16px; opacity: 0; transition: opacity .5s ease; padding: 0 8vw; }
+  #prompt { position: fixed; left: 0; right: 0; bottom: 15%; text-align: center;
+    font-size: 13px; opacity: .7; }
+  #joy { position: fixed; width: 108px; height: 108px; border-radius: 50%;
+    border: 1px solid rgba(207,212,232,.22); opacity: 0; transform: translate(-50%,-50%);
+    pointer-events: none; }
+  #joyknob { position: fixed; width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(207,212,232,.16); opacity: 0; transform: translate(-50%,-50%);
+    pointer-events: none; }
+  button { position: fixed; pointer-events: auto; background: rgba(8,16,82,.55);
+    color: #cfd4e8; border: 1px solid rgba(207,212,232,.25); border-radius: 8px;
+    padding: 10px 16px; font: inherit; }
+  #interact { right: 18px; bottom: 84px; }
+  #reset { left: 18px; top: 36px; font-size: 11px; padding: 6px 10px; opacity: .5; }
+</style>
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="flash"></div>
+  <div id="hud">
+    <div id="beat">darkness</div>
+    <div id="src">—</div>
+    <div id="subtitle"></div>
+    <div id="prompt"></div>
+    <div id="joy"></div>
+    <div id="joyknob"></div>
+    <button id="interact">Interact</button>
+    <button id="reset">reset world</button>
+  </div>
+  <script type="module" src="/app/preview/main.js"></script>
+</body>
+</html>

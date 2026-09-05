@@ -1,9 +1,15 @@
 // Static server for the Smoke & Mirrors PREVIEW HARNESS.
 // This serves the browser test surface only. The canonical game is the Unreal
 // project at the repository root (Lyra.uproject) and is not served here.
-const http = require('http');
-const fs = require('fs');
-const path = require('path');
+// ESM: package.json declares "type": "module", so require() is not defined here.
+// This was CommonJS and threw on startup, which meant the CI preview job was
+// testing against a server that had already exited.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const PORT = process.env.PORT || 3000;
 const ROOT = __dirname;
