@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Smoke &amp; Mirrors — Preview Harness</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23081052'/%3E%3Ccircle cx='8' cy='8' r='3' fill='%2372FF18'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: dark; }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; overflow:hidden; background:#04060f;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:#8ea0c8; }
+  #view { display:block; position:fixed; inset:0; width:100%; height:100%; touch-action:none; }
+  #flash { position:fixed; inset:0; pointer-events:none; opacity:0;
+    transition:opacity 90ms linear; mix-blend-mode:screen; }
+  #subtitle { position:fixed; left:0; right:0; bottom:14vh; text-align:center;
+    font-size:14px; letter-spacing:.12em; opacity:0; transition:opacity .7s ease;
+    pointer-events:none; text-shadow:0 0 12px #000; padding:0 24px; }
+  #prompt { position:fixed; left:0; right:0; top:56%; text-align:center;
+    font-size:12px; letter-spacing:.22em; opacity:0; transition:opacity .25s ease;
+    pointer-events:none; color:#cfe9ff; text-shadow:0 0 10px #000; }
+  #joy { position:fixed; width:0; height:0; opacity:0; pointer-events:none; }
+  #joyring { position:absolute; left:-52px; top:-52px; width:104px; height:104px;
+    border:1px solid rgba(160,190,255,.35); border-radius:50%; }
+  #joyknob { position:absolute; left:-19px; top:-19px; width:38px; height:38px;
+    border-radius:50%; background:rgba(160,190,255,.20);
+    border:1px solid rgba(180,205,255,.45); }
+  #interact { position:fixed; right:26px; bottom:22%; display:none;
+    width:78px; height:78px; border-radius:50%; background:rgba(114,255,24,.08);
+    border:1px solid rgba(114,255,24,.5); color:#72FF18; font:inherit;
+    font-size:11px; letter-spacing:.1em; }
+  #hud { position:fixed; top:0; left:0; right:0; padding:8px 12px;
+    display:flex; gap:14px; align-items:center; font-size:10px;
+    letter-spacing:.1em; color:#4a5878; background:linear-gradient(#04060fcc,#04060f00); }
+  #hud b { color:#7d8fb8; font-weight:400; }
+  #reset { margin-left:auto; background:none; border:1px solid #263250;
+    color:#4a5878; font:inherit; font-size:10px; padding:3px 9px; border-radius:3px; }
+  #note { position:fixed; bottom:6px; left:0; right:0; text-align:center;
+    font-size:9px; color:#2f3c5c; letter-spacing:.08em; padding:0 12px; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="flash"></div>
+<div id="hud">
+  <span>PREVIEW RUNTIME — NOT UNREAL</span>
+  <span>beat <b id="beat">DARKNESS</b></span>
+  <span>palette <b id="src">…</b></span>
+  <button id="reset">reset world</button>
+</div>
+<div id="prompt"></div>
+<div id="subtitle"></div>
+<div id="joy"><div id="joyring"></div><div id="joyknob"></div></div>
+<button id="interact">INTERACT</button>
+<div id="note">WASD / arrows move · drag or Q to look · E interact · R reset — browser test harness, not the game</div>
+<script type="module" src="/app/preview/main.js"></script>
+</body>
+</html>

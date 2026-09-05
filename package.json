@@ -1,0 +1,11 @@
+{
+  "name": "smoke-mirrors-preview-harness",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Browser test harness for Smoke & Mirrors. NOT the game \u2014 the canonical implementation is the Unreal project at the repository root.",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "test:preview": "node app/preview/test/act0.spec.mjs"
+  }
+}
