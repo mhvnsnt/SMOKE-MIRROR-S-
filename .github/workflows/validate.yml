@@ -162,8 +162,41 @@ jobs:
       - name: Install Playwright
         run: npm i -D playwright && npx playwright install --with-deps chromium
 
-      - name: Run the Act 0 regression test
+      - name: Install preview dependencies
+        run: npm ci
+
+      - name: The React preview builds
+        run: npm run build
+
+      # Each step below proves a distinct link in the chain. A green job that
+      # only proves "Node accepted the command" is worse than a red one.
+      - name: Start the preview server, and prove it stayed up
         run: |
-          node server.js &
-          for i in $(seq 1 30); do curl -sf http://localhost:3000/ >/dev/null && break; sleep 1; done
-          node app/preview/test/act0.spec.mjs
+          node server.js > /tmp/server.log 2>&1 &
+          echo $! > /tmp/server.pid
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:3000/app/preview/index.html >/dev/null && break
+            sleep 1
+          done
+          # Alive, not merely spawned. server.js was CommonJS in an ESM package
+          # and exited on startup; this is the check that would have caught it.
+          if ! kill -0 "$(cat /tmp/server.pid)" 2>/dev/null; then
+            echo "  FAIL  the preview server exited"; cat /tmp/server.log; exit 1
+          fi
+          echo "  OK    server process alive"
+
+      - name: The harness entry page responds
+        run: |
+          code=$(curl -s -o /tmp/page.html -w '%{http_code}' http://localhost:3000/app/preview/index.html)
+          [ "$code" = "200" ] || { echo "  FAIL  entry page returned $code"; exit 1; }
+          grep -q 'app/preview/main.js' /tmp/page.html || { echo "  FAIL  entry page does not load the harness"; exit 1; }
+          echo "  OK    entry page serves the harness"
+
+      - name: Canonical data is reachable by the harness
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/data/palette.json)
+          [ "$code" = "200" ] || { echo "  FAIL  palette.json returned $code"; exit 1; }
+          echo "  OK    the harness reads the canonical palette, not a copy"
+
+      - name: Act 0 interaction tests, and zero unexpected console errors
+        run: node app/preview/test/act0.spec.mjs

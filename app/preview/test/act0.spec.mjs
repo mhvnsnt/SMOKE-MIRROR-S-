@@ -15,7 +15,11 @@ const b = await chromium.launch(EXE ? { executablePath: EXE } : {});
 const p = await b.newPage({ viewport: { width: 900, height: 600 } });
 const errs = []; p.on('pageerror', e => errs.push(e.message));
 p.on('console', m => { if (m.type()==='error') errs.push(m.text()); });
-const ok = (n, c) => console.log(`  ${c ? 'PASS' : 'FAIL'}  ${n}`);
+
+// This runner USED TO print FAIL and exit 0, so CI could report success while
+// assertions were failing. It proved only that Node accepted the command.
+let failures = 0;
+const ok = (n, c) => { if (!c) failures++; console.log(`  ${c ? 'PASS' : 'FAIL'}  ${n}`); };
 
 await p.goto('http://localhost:3000/app/preview/index.html', { waitUntil: 'networkidle' });
 await p.evaluate(() => localStorage.clear());
@@ -71,5 +75,14 @@ const after = await p.evaluate(() => window.__sm.beat);
 ok(`world state survives reload (${before} -> ${after})`, after === before);
 ok('lights still on after reload', await p.evaluate(() => window.__sm.lights) >= 4);
 
-console.log('\nconsole errors :', errs.length ? errs : 'none');
+// Zero UNEXPECTED console errors. The harness page declares an inline favicon
+// precisely so a /favicon.ico 404 is not permanently on this list.
+const EXPECTED = [];
+const unexpected = errs.filter(e => !EXPECTED.some(x => e.includes(x)));
+console.log('\nconsole errors :', unexpected.length ? unexpected : 'none');
+if (unexpected.length) { failures += unexpected.length; console.log(`  FAIL  ${unexpected.length} unexpected console error(s)`); }
+
 await b.close();
+
+console.log(failures ? `\nFAILED — ${failures} check(s) did not pass.` : '\nAll checks passed.');
+process.exit(failures ? 1 : 0);

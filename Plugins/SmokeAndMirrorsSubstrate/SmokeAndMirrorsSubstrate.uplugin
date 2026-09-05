@@ -1,0 +1,24 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1",
+  "FriendlyName": "Smoke & Mirrors Substrate",
+  "Description": "The composable world substrate: colour, material, geometry, light, space, deterministic optics, perception and persistence, as open registries rather than enums. NOT YET COMPILED — see docs/production/UE-IMPLEMENTATION-MAP.md.",
+  "Category": "Smoke & Mirrors",
+  "CreatedBy": "Smoke & Mirrors",
+  "CanContainContent": true,
+  "IsBetaVersion": false,
+  "Installed": false,
+
+  "EnabledByDefault": false,
+  "ExplicitlyLoaded": true,
+
+  "Modules": [
+    {
+      "Name": "SmokeAndMirrorsSubstrate",
+      "Type": "Runtime",
+      "LoadingPhase": "PreDefault",
+      "PlatformAllowList": [ "Win64", "Mac", "Linux", "Android", "IOS" ]
+    }
+  ]
+}
