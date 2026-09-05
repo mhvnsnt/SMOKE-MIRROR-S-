@@ -1,0 +1,6 @@
+{
+  "name": "Smoke & Mirrors",
+  "description": "Native Unreal Engine 5.3 mobile game, built on the Lyra Starter Game chassis. Not a web application — there is no browser preview. Builds are produced by the self-hosted Unreal runner and installed on Android.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
