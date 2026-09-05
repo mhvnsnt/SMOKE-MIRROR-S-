@@ -4,8 +4,11 @@ Six reference images live in `images/`. They are **not** consulted at runtime
 and they are not training data. Their rules are extracted here and into
 `/data/environment-archetypes.json`, which is what the generator actually reads.
 
-*(The references are phone screenshots and include device chrome. Read the
+*(Some references are phone screenshots and include device chrome. Read the
 image content, ignore the UI.)*
+
+Build-process captures live in [`dev-log/`](dev-log/README.md) with what each
+iteration taught us — including four rendering bugs worth never repeating.
 
 ---
 
@@ -126,6 +129,49 @@ a camera reference. V1 is first person (`08`). The feeling of smallness must be
 achieved without stepping outside the player's eyes.
 
 **Direct use:** the distant amber glow at the end of Act 0. That is this image.
+
+---
+
+---
+
+## 07 — PRIMARY TARGET: chrome cluster, amber blade
+`images/07-PRIMARY-TARGET-chrome-cluster-amber-blade.png`
+
+**This is the plate everything is measured against.** A deep blue/violet
+chamber; an intersecting cluster of chrome slabs and floating shards at centre;
+a hard amber beam raking horizontally through it; a wet floor carrying the
+streak back across the room; a cold shaft entering from a skylight above.
+
+**Rules extracted**
+- The chrome is the subject and it is *lit*, not silhouetted. Planes facing the
+  beam blow out to near-white; planes facing away hold saturated blue. That
+  opposition **across a single object** is the entire effect.
+- The beam is a hard-edged shaft with visible volumetric falloff — not a soft
+  wash. It reads as a solid blade of light crossing the frame.
+- The floor is the second light source. Its reflection of the amber streak is
+  most of the perceived depth.
+- Geometry is angular and irregular: leaning verticals, crossing horizontals,
+  suspended fragments. No boxes, no symmetry.
+- Blue occupies the volume and the walls; amber occupies one axis through it.
+
+**Status:** composition reproduced in the browser harness
+(`dev-log/10-react-amber-rake-current.png`); the lit-metal quality is not yet
+matched and is expected to come from Lumen in the UE build.
+
+## 08 — Colour theory: #4000FF & #FF8A00
+`images/08-color-theory-4000FF-FF8A00.png`
+
+The pairing stated formally: royal violet-blue against deep amber, near-opposite
+on the wheel. Maximum perceptual contrast; warm focus against cool ambient;
+hides detail while guiding the eye. This is the documented basis for the
+identity, not a post-hoc rationalisation.
+
+## 09 — Blue and warm, control-room interior
+`images/09-blue-warm-control-room.png`
+
+A denser, more populated take on the same opposition. Useful later for
+inhabited or machine-heavy spaces; **not** an Act 0 reference — far too much
+emissive surface area for the opening.
 
 ---
 
