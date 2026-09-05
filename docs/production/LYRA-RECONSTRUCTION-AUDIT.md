@@ -380,17 +380,19 @@ states; it is not a legal opinion.
 - Did not compile anything — no UE toolchain in this environment; the
   self-hosted `[self-hosted, unreal]` runner is where a build is proven
 
-## The one thing needing confirmation
+## RESOLVED — "the player initially sees a complete conventional game"
 
-Phase 3 says the player initially sees "something that feels like a complete
-conventional game." Read as a *development* state, that is exactly what step 1
-above produces and there is no conflict.
+**Owner-confirmed: this describes the DEVELOPMENT state, not shipped gameplay.**
 
-Read as a *shipped V1*, it would contradict Law 2 and Law 3 — a player build
-whose front end shows game modes, an inventory and a weapon HUD has shown the
-ceiling before the player has taken a step in the dark.
+    Development state   the full Lyra chassis is up and playable — step 1 of the
+                        dependency order. Complete underneath from day one.
 
-This audit assumes the **development** reading: complete underneath from day
-one, Act 0 alone in front of the player at ship. If the shipped opening is meant
-to show a conventional game first, say so — it is a different Act 0 and a
-different §04.
+    Shipped V1          Act 0 alone. Darkness, movement, the green switch.
+                        Nothing else reaches the player.
+
+No conflict with Law 2 or Law 3. Act 0 (`constitution/04`) is unchanged and
+stays the shipped opening.
+
+**Do not reopen this.** A future reading of the phase-3 language as a shipped
+requirement would produce a different Act 0 and contradict two immutable laws.
+It was considered and settled.

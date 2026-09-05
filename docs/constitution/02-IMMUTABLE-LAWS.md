@@ -230,6 +230,9 @@ displays game modes, an inventory, or a weapon HUD before the player has taken a
 step in the dark — Laws 2 and 3 win.** Completeness governs what we keep, never
 what the player is shown.
 
+The complete Lyra chassis coming up playable is a **development state**, not a
+shipped one. Owner-confirmed. Act 0 remains the shipped opening.
+
 ---
 
 ## Amendment procedure

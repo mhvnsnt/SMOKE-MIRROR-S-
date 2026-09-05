@@ -6,7 +6,11 @@
     "title": "Lyra already implements the Great Systems Lie",
     "mechanism": "ULyraExperienceDefinition.GameFeaturesToEnable + uplugin flags EnabledByDefault:false, ExplicitlyLoaded:true, BuiltInInitialFeatureState:Registered",
     "consequence": "Retained is not activated. A registered-but-inactive Game Feature is genuinely absent from the player's game while completely present in ours.",
-    "reconciles": ["Law 2 never show the ceiling", "Law 3 absence must be genuine", "Law 16 completeness"]
+    "reconciles": [
+      "Law 2 never show the ceiling",
+      "Law 3 absence must be genuine",
+      "Law 16 completeness"
+    ]
   },
   "actions": {
     "KEEP": "architecture stays and is used",
@@ -17,52 +21,200 @@
     "REMOVE_ONLY_WHEN_SAFE": "never removed before its dependents are gone"
   },
   "matrix": [
-    { "system": "GameEngine / AssetManager / GameInstance", "action": "KEEP" },
-    { "system": "Experience + Game Feature framework", "action": "KEEP", "critical": true, "note": "the lie's mechanism" },
-    { "system": "GameMode / GameState / WorldSettings", "action": "KEEP" },
-    { "system": "ModularGameplay(+Actors)", "action": "KEEP", "note": "the nine substrate components attach here" },
-    { "system": "Enhanced Input stack", "action": "KEEP" },
-    { "system": "Touch: SimulatedInputWidget / TouchRegion / JoystickWidget", "action": "KEEP+RE_SKIN", "note": "mechanism kept; Act 0 emergent-joystick presentation replaces the shooter layout" },
-    { "system": "CommonUI / CommonGame / CommonUser", "action": "KEEP" },
-    { "system": "GameSettings + LyraGameSettingRegistry", "action": "KEEP", "note": "constitution 13 wants real menus in V1 — already done" },
-    { "system": "CommonLoadingScreen", "action": "KEEP" },
-    { "system": "GameplayMessageRouter", "action": "KEEP", "note": "candidate for propagation-chain signalling" },
-    { "system": "UIExtension", "action": "KEEP" },
-    { "system": "PocketWorlds", "action": "KEEP" },
-    { "system": "AsyncMixin / ControlFlows", "action": "KEEP" },
-    { "system": "Camera (LyraCameraMode stack)", "action": "KEEP+EXTEND", "note": "already matches constitution 08; add CameraMode_FirstPerson, third person stays unreachable" },
-    { "system": "Character / movement", "action": "EXTEND" },
-    { "system": "PlayerController / PlayerState / SpawningManager", "action": "KEEP" },
-    { "system": "Front end (L_LyraFrontEnd, FrontendStateComponent)", "action": "KEEP+RE_SKIN", "note": "flow kept; Lyra branding must not ship" },
-    { "system": "HUD (LyraHUD, LyraHUDLayout, TaggedWidget)", "action": "KEEP+RE_SKIN", "note": "empty by default once features are inactive" },
-    { "system": "Weapons UI (reticle, hitmarker, circumference)", "action": "DEFER" },
-    { "system": "AbilitySystem / GAS", "action": "DEFER", "warning": "GameplayAbilities is a PUBLIC dependency of LyraGame. Defer means do not build on it — NOT remove." },
-    { "system": "Equipment / Inventory", "action": "DEFER", "future": "becomes the tool/material interface (constitution 20)" },
-    { "system": "Weapons", "action": "DEFER", "future": "becomes discovered tools" },
-    { "system": "Teams", "action": "DEFER" },
-    { "system": "Bots / AI", "action": "DEFER", "future": "until entities exist" },
-    { "system": "ReplicationGraph / Online / EOS / Steam", "action": "DEFER", "note": "keep configured, unused by a solo Act 0" },
-    { "system": "Replays", "action": "DEFER" },
-    { "system": "Cosmetics", "action": "DEFER" },
-    { "system": "Audio stack (modulation, spatialization, subtitles)", "action": "KEEP+RE_SKIN", "note": "constitution 12 needs the stack, not the sounds" },
-    { "system": "Feedback (context effects, haptics)", "action": "KEEP", "note": "Act 0's switch haptic lands here" },
-    { "system": "Performance / device profiles / scalability", "action": "KEEP", "critical": true, "note": "constitution 11 tiers; Android config already present" },
-    { "system": "Development / cheats / debug camera", "action": "KEEP" },
-    { "system": "Hotfix / DataRegistry", "action": "KEEP" },
-    { "system": "ShooterCore", "action": "DEFER", "state": "registered, inactive" },
-    { "system": "ShooterMaps", "action": "DEFER", "note": "blockout reference only" },
-    { "system": "TopDownArena", "action": "DEFER", "note": "proof a second experience swaps cleanly" },
-    { "system": "ShooterExplorer", "action": "DEFER", "note": "interaction/inventory test maps are useful references" },
-    { "system": "ShooterTests", "action": "KEEP", "note": "functional test harness we should actually use" },
-    { "system": "Content/Characters (Manny/Quinn)", "action": "RE_SKIN" },
-    { "system": "Content/Weapons art", "action": "DEFER" },
-    { "system": "Lyra branding / logos / legal / credits", "action": "REPLACE", "when": "before any player build" },
-    { "system": "EpicSampleNameHash", "action": "REPLACE", "when": "at project rename" }
+    {
+      "system": "GameEngine / AssetManager / GameInstance",
+      "action": "KEEP"
+    },
+    {
+      "system": "Experience + Game Feature framework",
+      "action": "KEEP",
+      "critical": true,
+      "note": "the lie's mechanism"
+    },
+    {
+      "system": "GameMode / GameState / WorldSettings",
+      "action": "KEEP"
+    },
+    {
+      "system": "ModularGameplay(+Actors)",
+      "action": "KEEP",
+      "note": "the nine substrate components attach here"
+    },
+    {
+      "system": "Enhanced Input stack",
+      "action": "KEEP"
+    },
+    {
+      "system": "Touch: SimulatedInputWidget / TouchRegion / JoystickWidget",
+      "action": "KEEP+RE_SKIN",
+      "note": "mechanism kept; Act 0 emergent-joystick presentation replaces the shooter layout"
+    },
+    {
+      "system": "CommonUI / CommonGame / CommonUser",
+      "action": "KEEP"
+    },
+    {
+      "system": "GameSettings + LyraGameSettingRegistry",
+      "action": "KEEP",
+      "note": "constitution 13 wants real menus in V1 \u2014 already done"
+    },
+    {
+      "system": "CommonLoadingScreen",
+      "action": "KEEP"
+    },
+    {
+      "system": "GameplayMessageRouter",
+      "action": "KEEP",
+      "note": "candidate for propagation-chain signalling"
+    },
+    {
+      "system": "UIExtension",
+      "action": "KEEP"
+    },
+    {
+      "system": "PocketWorlds",
+      "action": "KEEP"
+    },
+    {
+      "system": "AsyncMixin / ControlFlows",
+      "action": "KEEP"
+    },
+    {
+      "system": "Camera (LyraCameraMode stack)",
+      "action": "KEEP+EXTEND",
+      "note": "already matches constitution 08; add CameraMode_FirstPerson, third person stays unreachable"
+    },
+    {
+      "system": "Character / movement",
+      "action": "EXTEND"
+    },
+    {
+      "system": "PlayerController / PlayerState / SpawningManager",
+      "action": "KEEP"
+    },
+    {
+      "system": "Front end (L_LyraFrontEnd, FrontendStateComponent)",
+      "action": "KEEP+RE_SKIN",
+      "note": "flow kept; Lyra branding must not ship"
+    },
+    {
+      "system": "HUD (LyraHUD, LyraHUDLayout, TaggedWidget)",
+      "action": "KEEP+RE_SKIN",
+      "note": "empty by default once features are inactive"
+    },
+    {
+      "system": "Weapons UI (reticle, hitmarker, circumference)",
+      "action": "DEFER"
+    },
+    {
+      "system": "AbilitySystem / GAS",
+      "action": "DEFER",
+      "warning": "GameplayAbilities is a PUBLIC dependency of LyraGame. Defer means do not build on it \u2014 NOT remove."
+    },
+    {
+      "system": "Equipment / Inventory",
+      "action": "DEFER",
+      "future": "becomes the tool/material interface (constitution 20)"
+    },
+    {
+      "system": "Weapons",
+      "action": "DEFER",
+      "future": "becomes discovered tools"
+    },
+    {
+      "system": "Teams",
+      "action": "DEFER"
+    },
+    {
+      "system": "Bots / AI",
+      "action": "DEFER",
+      "future": "until entities exist"
+    },
+    {
+      "system": "ReplicationGraph / Online / EOS / Steam",
+      "action": "DEFER",
+      "note": "keep configured, unused by a solo Act 0"
+    },
+    {
+      "system": "Replays",
+      "action": "DEFER"
+    },
+    {
+      "system": "Cosmetics",
+      "action": "DEFER"
+    },
+    {
+      "system": "Audio stack (modulation, spatialization, subtitles)",
+      "action": "KEEP+RE_SKIN",
+      "note": "constitution 12 needs the stack, not the sounds"
+    },
+    {
+      "system": "Feedback (context effects, haptics)",
+      "action": "KEEP",
+      "note": "Act 0's switch haptic lands here"
+    },
+    {
+      "system": "Performance / device profiles / scalability",
+      "action": "KEEP",
+      "critical": true,
+      "note": "constitution 11 tiers; Android config already present"
+    },
+    {
+      "system": "Development / cheats / debug camera",
+      "action": "KEEP"
+    },
+    {
+      "system": "Hotfix / DataRegistry",
+      "action": "KEEP"
+    },
+    {
+      "system": "ShooterCore",
+      "action": "DEFER",
+      "state": "registered, inactive"
+    },
+    {
+      "system": "ShooterMaps",
+      "action": "DEFER",
+      "note": "blockout reference only"
+    },
+    {
+      "system": "TopDownArena",
+      "action": "DEFER",
+      "note": "proof a second experience swaps cleanly"
+    },
+    {
+      "system": "ShooterExplorer",
+      "action": "DEFER",
+      "note": "interaction/inventory test maps are useful references"
+    },
+    {
+      "system": "ShooterTests",
+      "action": "KEEP",
+      "note": "functional test harness we should actually use"
+    },
+    {
+      "system": "Content/Characters (Manny/Quinn)",
+      "action": "RE_SKIN"
+    },
+    {
+      "system": "Content/Weapons art",
+      "action": "DEFER"
+    },
+    {
+      "system": "Lyra branding / logos / legal / credits",
+      "action": "REPLACE",
+      "when": "before any player build"
+    },
+    {
+      "system": "EpicSampleNameHash",
+      "action": "REPLACE",
+      "when": "at project rename"
+    }
   ],
   "removed": [],
   "dependency_order": [
     "1. Transplant everything unchanged; green build on the self-hosted runner; launch to L_LyraFrontEnd",
-    "2. Rename project/module and replace EpicSampleNameHash — once, early",
+    "2. Rename project/module and replace EpicSampleNameHash \u2014 once, early",
     "3. Add the SmokeMirrors game feature plugin + Experience; enable nothing else; confirm the HUD comes up empty",
     "4. Add CameraMode_FirstPerson; grant only it",
     "5. Add the nine substrate components via ModularGameplay",
@@ -85,19 +237,31 @@
   "repository_facts": {
     "size_on_disk": "3.7 GB",
     "engine": "5.3",
-    "git_lfs": "NOT in use — all uasset/umap rules in .gitattributes are commented out; content is real binaries",
-    "modules": ["LyraGame (Runtime)", "LyraEditor (Editor)"],
-    "targets": ["LyraClient", "LyraEditor", "LyraGame", "LyraGameEOS", "LyraServer"],
+    "git_lfs": "NOT in use \u2014 all uasset/umap rules in .gitattributes are commented out; content is real binaries",
+    "modules": [
+      "LyraGame (Runtime)",
+      "LyraEditor (Editor)"
+    ],
+    "targets": [
+      "LyraClient",
+      "LyraEditor",
+      "LyraGame",
+      "LyraGameEOS",
+      "LyraServer"
+    ],
     "project_plugins": 13,
     "game_feature_plugins": 5,
     "maps": 16,
     "note": "ActorPalette is listed in the uproject but is engine-side in 5.3, not a project plugin. Not a gap."
   },
-  "open_question": {
+  "resolved_question": {
     "issue": "Phase 3 'the player initially sees a complete conventional game'",
-    "development_reading": "step 1 of the dependency order produces exactly this — no conflict",
+    "development_reading": "step 1 of the dependency order produces exactly this \u2014 no conflict",
     "shipped_reading": "would contradict Law 2 and Law 3; a front end showing game modes, inventory and a weapon HUD shows the ceiling before the player takes a step in the dark",
     "assumed": "development reading",
-    "needs": "owner confirmation — the shipped reading is a different Act 0 and a different constitution/04"
+    "needs": "owner confirmation \u2014 the shipped reading is a different Act 0 and a different constitution/04",
+    "status": "RESOLVED \u2014 owner-confirmed",
+    "ruling": "The development reading is correct. The full Lyra chassis being playable is a development state (dependency-order step 1). Shipped V1 is Act 0 alone. constitution/04 unchanged.",
+    "do_not_reopen": "Reading the phase-3 language as a shipped requirement would produce a different Act 0 and contradict Laws 2 and 3. Considered and settled."
   }
 }
