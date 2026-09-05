@@ -1,0 +1,213 @@
+# M0 — TRANSPLANT PROCEDURE
+
+The exact steps to get from an empty-ish repo to a verified Lyra baseline on
+your phone. Run on the machine that has Git LFS **and** the UE 5.3 toolchain —
+i.e. the self-hosted runner box or your local Unreal machine.
+
+**Do not route 3.7 GB through the agent proxy.** This procedure is written to be
+run by you, not by an agent in a cloud container.
+
+---
+
+## The locked sequence
+
+    M0 PREPARATION
+        ↓
+    Enable LFS                    ← DONE (this repo, already committed)
+        ↓
+    Transplant COMPLETE Lyra
+        ↓
+    GREEN BUILD
+        ↓
+    Install on YOUR Android phone
+        ↓
+    YOU PLAY / VERIFY Lyra
+        ↓
+    M0 PASSED
+        ↓
+    Only now: Smoke & Mirrors transformation begins
+
+M0 passing does not mean the game is finished. It means:
+
+> "We have proven the foundation we're about to transform is a real, complete,
+> working game."
+
+After that, be aggressive about changing it.
+
+---
+
+## Step 0 — What is already done
+
+Committed to `claude/smoke-mirrors-constitution-1elwfs`, **before** any content:
+
+- **`.gitattributes`** — LFS rules active for `.uasset`, `.umap`, DCC files,
+  meshes, audio, and large raster formats. Derived from Lyra's own rules, which
+  Epic shipped commented out.
+- **`.gitignore`** — rewritten for Unreal. The previous file was a JavaScript
+  ignore list and would have committed `Binaries/`, `Intermediate/`, `Saved/`
+  and `DerivedDataCache/` — gigabytes of regenerable build output.
+
+Both are deliberately depth-agnostic and verified against root **and**
+subdirectory placement.
+
+Deliberate deviation from Lyra: `*.png`, `*.jpg`, `*.ico` are **not** in LFS.
+In a UE project textures live in `.uasset`; loose images here are docs
+references and app icons. Source-art PNG/TGA is excluded by `.gitignore`.
+
+---
+
+## Step 1 — Prerequisites
+
+    git lfs version        # must succeed; install Git LFS if not
+    git lfs install        # once per machine
+
+### Know the cost before you push
+
+- GitHub's included LFS allowance is **1 GB storage and 1 GB bandwidth/month**.
+  Lyra is **3.7 GB**. You will need a paid data pack.
+- Bandwidth is consumed by every clone and every CI checkout that pulls LFS
+  objects. Configure the runner to cache its checkout rather than cloning fresh.
+- Verify current GitHub LFS pricing and quota before the first push. Numbers
+  above are what to plan for, not a quote.
+
+---
+
+## Step 2 — Get the repo with the LFS rules in place
+
+    git clone https://github.com/mhvnsnt/SMOKE-MIRROR-S-
+    cd SMOKE-MIRROR-S-
+    git checkout claude/smoke-mirrors-constitution-1elwfs
+    git lfs install
+
+Confirm the rules arrived:
+
+    test -f .gitattributes && grep -c "filter=lfs" .gitattributes
+
+Expect a non-zero count. **If `.gitattributes` is missing, stop.** Adding
+content first is the failure mode this whole procedure exists to prevent.
+
+---
+
+## Step 3 — Decide where the project lives *(one-time)*
+
+| Option | Effect |
+| --- | --- |
+| **Repo root** *(recommended)* | `Lyra.uproject` at `/`. Matches every UE convention and Lyra's own assumptions. The existing Node scaffolding (`server.js`, `vite.config.ts`, `index.html`, `package.json`) is AI Studio leftovers and coexists fine. |
+| Subdirectory | e.g. `/Game/`. Keeps the root tidy but every tool path, CI path and convention needs the prefix. |
+
+`.gitignore` and `.gitattributes` work either way — this is a convenience call,
+not a technical constraint. `REPO-LAYOUT.md` currently assumes a subdirectory;
+if you choose root, that document gets corrected in the same commit.
+
+---
+
+## Step 4 — Transplant Lyra, complete and unmodified
+
+Copy the entire Lyra working tree **except its `.git`**:
+
+    # from the parent directory containing both checkouts
+    rsync -a --exclude='.git' Lyra/ SMOKE-MIRROR-S-/
+
+Keep Lyra's `Source/`, `Content/`, `Plugins/` (all 13 plus all 5 under
+`Plugins/GameFeatures/`), `Config/` (all platform trees), `Build/`, and
+`Lyra.uproject`.
+
+**Change nothing at this stage.** No rename, no deletion, no Smoke & Mirrors
+code. Renaming happens at M1, after the baseline is verified — a rename before
+verification means a failed build could be the rename's fault or Lyra's, and
+you'd have no way to tell.
+
+Lyra's own `.gitignore` and `.gitattributes` will be overwritten by ours. That
+is intended; ours are supersets with the LFS rules active.
+
+---
+
+## Step 5 — THE CRITICAL VERIFICATION
+
+**Do this before committing. It is the most important step in this document.**
+
+    git add -A
+    git lfs status | head -20
+    git lfs ls-files | wc -l
+
+Expected: **tens of thousands** of files listed by `git lfs ls-files`.
+
+    # sanity-check a known-large asset resolves to a pointer, not a blob
+    git lfs ls-files | grep -i "Characters" | head -5
+
+If `git lfs ls-files` returns **0**, LFS is not engaged. **Do not commit.**
+
+    git reset
+    # confirm `git lfs install` ran in THIS clone, and .gitattributes exists
+    # at the same directory level as (or above) the content, then retry
+
+Committing 3.7 GB into plain git objects is the one mistake here that is
+genuinely expensive to undo — it requires rewriting history across the whole
+repository.
+
+Also confirm nothing regenerable slipped in:
+
+    git status --short | grep -E "Binaries/|Intermediate/|Saved/|DerivedDataCache/"
+
+That must print nothing.
+
+---
+
+## Step 6 — Commit and push
+
+    git commit -m "chore: transplant complete Lyra Starter Game (UE 5.3) as the M0 baseline"
+    git push -u origin claude/smoke-mirrors-constitution-1elwfs
+
+This push will be slow. Let it finish. If it fails on network, retry — LFS
+resumes rather than restarting from zero.
+
+---
+
+## Step 7 — First real build
+
+Trigger `unreal-builder.yml` (workflow_dispatch) with `build_target: Android`.
+
+**Known issue:** the workflow currently hardcodes `LyraStarterGame.uproject`.
+The transplanted file is `Lyra.uproject`. Fix the path in the same commit that
+sets the project's final name — one edit, at M1, not two.
+
+Until then, either correct it inline for this run or build locally with:
+
+    RunUAT BuildCookRun -project="<path>/Lyra.uproject" ^
+      -targetplatform=Android -build -cook -stage -package -archive ^
+      -archivedirectory="<path>/ArchivedBuilds" -clientconfig=Development
+
+---
+
+## Step 8 — M0 verification, by hand, on your phone
+
+Install the archived APK on your actual Android device. Not the editor. Not a
+PIE session. The phone.
+
+Then work the M0 checklist in `DEVELOPMENT-MILESTONES.md` — front end, menus,
+settings, controls, touch, Xbox controller, live glyph switching, gameplay,
+maps, character, weapons, abilities, UI, audio, VFX, save behaviour, pause,
+respawn, performance.
+
+M0 passes when you can say, having played it:
+
+> "Yep. This is a complete, working Lyra Starter Game. This is the foundation
+> we're transforming."
+
+---
+
+## After M0
+
+Report back and transformation begins at M1 (rename), then M2 (the empty
+experience), per `DEVELOPMENT-MILESTONES.md`.
+
+## A note on the 3.7 GB
+
+Not every byte needs independent versioning forever. Once the baseline exists
+and is verified, we can revisit which generated or non-source artifacts stay out
+of version control.
+
+**Do not optimise that now.** A clean, reproducible, complete baseline is worth
+more than a smaller repository, and pruning before verification risks removing
+something the build actually needed — with no known-good state to compare
+against.

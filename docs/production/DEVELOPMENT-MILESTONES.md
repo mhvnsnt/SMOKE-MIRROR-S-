@@ -39,6 +39,12 @@ definition.
 Transplant Lyra whole. Change nothing. Then the developer plays it — on an
 actual Android phone, not in the editor.
 
+Exact steps: [`M0-TRANSPLANT-PROCEDURE.md`](M0-TRANSPLANT-PROCEDURE.md).
+
+    Enable LFS → transplant complete Lyra → green build
+      → install on YOUR phone → you play/verify → M0 PASSED
+      → only now: transformation begins
+
 Done when the developer can say, having felt it:
 
 - [ ] builds green on the self-hosted runner
