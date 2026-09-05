@@ -1,0 +1,121 @@
+{
+  "id": "history-model",
+  "version": 1,
+  "status": "ACTIVE",
+  "governs": ["docs/constitution/02-IMMUTABLE-LAWS.md LAW 17", "docs/constitution/14-PERSISTENCE.md", "docs/constitution/15-CONTINUATION-STATES.md", "docs/constitution/23-WORLD-LAYERS.md"],
+  "closed": false,
+
+  "prime_rule": "PROGRESSION IS NOT THE COMPLETION OF WORLDS. Progression is the accumulation of access, knowledge, capability, consequence and memory within a world that persists. A mission can be completed. A discovery can happen. A structure can be destroyed. A route can be escaped. A mystery can be understood. THE PLACE CANNOT BE COMPLETED.",
+
+  "nothing_is_a_phase": {
+    "status": "HARD RULE",
+    "statement": "Nothing in the world is truly completed. Places, consequences, memories, artifacts, relationships and possibilities remain. The player can return, alter them, build on them, destroy them, memorialise them, or leave them alone.",
+    "forbidden_in_data_and_code": [
+      "a completed flag on a place, region, sector, space or world",
+      "a phase, chapter or level identifier that gates whether a place is simulated",
+      "unloading a region from the canonical world model because the player moved on",
+      "content that becomes unreachable because progression advanced",
+      "a difficulty, density or population value that scales with progression rather than with the world's own state",
+      "a 'return to previous area' feature — returning is not a feature, it is the default condition of every place"
+    ],
+    "the_only_completable_things": ["a mission", "a contract", "a discovery", "an understanding", "an act of construction or destruction", "an escape"],
+    "note": "Even those leave a record. A completed mission is an entry in the world's history, not a closed container."
+  },
+
+  "the_accretion_chain": {
+    "note": "What the generator must actually be capable of. It does not merely generate terrain — it generates THE CONDITIONS FOR HISTORY.",
+    "chain": ["WORLD", "SPACE", "MATERIAL", "OBJECT", "INTERACTION", "PLAYER ACTION", "CONSEQUENCE", "PERSISTENCE", "MEMORY / MEANING", "WORLD CHANGES", "FUTURE INTERACTIONS"],
+    "example": {
+      "not": "Wall(position, material)",
+      "but": "Wall + damage + paint + lighting + objects placed nearby + player history + environmental changes + other actors' reactions",
+      "rule": "None of those states is a completed phase. Every one of them is a layer that stays and that the next layer is written on top of."
+    },
+    "requirement": "Every world object carries an open accretion record. Adding a KIND of accretion (a mark, a modification, an association, a reaction) must never require changing the object."
+  },
+
+  "player_authored_meaning": {
+    "status": "HARD RULE",
+    "statement": "The player creates meaning; the game never names it. A player arranges objects and decides that arrangement is a shrine. Another player walks past the same location and sees nothing.",
+    "forbidden": [
+      "You have created a shrine.",
+      "Landmark discovered",
+      "Memorial placed",
+      "a build menu with named categories of meaningful structure",
+      "an achievement for any player-authored arrangement",
+      "any UI that classifies what a player made",
+      "a map marker the game generates for something the player built"
+    ],
+    "permitted": [
+      "the world simulating the arrangement exactly as it simulates anything else",
+      "other actors reacting to it on their own terms",
+      "the arrangement persisting, weathering, being disturbed, or being found by something",
+      "the player naming or marking it themselves, in-world, with in-world means"
+    ],
+    "emergent_practices_the_world_must_support": [
+      "artwork on a wall", "a shelter", "a shrine", "objects left as memorials",
+      "barricades", "weapons", "cells", "destroyed sections", "discovered shortcuts",
+      "personal landmarks", "staged scenes", "crimes", "hidden things", "rituals",
+      "messages left behind", "routines", "a place that feels safe",
+      "unexplained phenomena interpreted as spirits", "friends", "enemies",
+      "sitting somewhere and experiencing a moment"
+    ],
+    "rule": "None of these are quest objectives, unlockable systems, or build-menu entries. They are what a persistent environment plus composable components makes possible. Law 6: the world never announces its own connections."
+  },
+
+  "the_inside_becomes_a_world": {
+    "note": "The player does not begin knowing they are trapped and will eventually escape. They simply experience the world.",
+    "rules": [
+      "the game never states that there is an outside",
+      "the game never states that the complex is a prison",
+      "no objective, marker, hint system or dialogue points at escape",
+      "the complex must be rich enough to be a whole world for a player who never leaves it",
+      "a player may spend an enormous amount of time inside and that is a complete, legitimate way to play (Law 10)",
+      "another player may find a way out early, organically, and that is equally correct",
+      "hope, freedom and the suggestion of an elsewhere may PEAK IN — a light reaching too far, an unexplained draught, a sound — but are never confirmed"
+    ],
+    "escape_signals": {
+      "note": "Conditions the simulation can produce, never a scripted trigger and never a quest. Any of them may be missed forever (Law 12).",
+      "closed": false,
+      "entries": [
+        "a light reaches somewhere it should not be able to",
+        "a material behaves strangely under a combination the player invented",
+        "a corridor leads somewhere geometrically impossible",
+        "a sound arrives from beyond a boundary",
+        "a structure the player damaged reveals an opening",
+        "a procedural event creates a possibility nobody explicitly authored",
+        "weather, water, growth or corrosion arriving from outside",
+        "an actor that did not come from inside"
+      ],
+      "forbidden": ["an escape mission", "an escape objective", "an escape tutorial", "a hint after N failures", "any UI that names the boundary"]
+    },
+    "on_emergence": {
+      "forbidden": ["Congratulations, Act IV has started", "a title card", "a cutscene", "an achievement", "a new-region notification", "a loading screen"],
+      "required": "The world changes around the player. The revelation is theirs: there was a world outside. And then they look back.",
+      "consequence": "The place that felt like a prison is now also home. Their history is inside it — constructions, destruction, memories, scars. The outside is enormous; the inside was already their first world."
+    }
+  },
+
+  "the_same_law_outside": {
+    "rule": "The outer world follows the identical law. Reaching the jungle does not replace the complexity of the first world; it ADDS a world to the player's lived history.",
+    "traversal": "complex -> jungle -> civilisation -> ruins -> mountains -> another region -> back to complex, with every place continuing to exist and to change while the player is elsewhere",
+    "forbidden": "any region becoming a backdrop, a memory, a fast-travel node, or a disposable level once the player has moved past it"
+  },
+
+  "continuation": {
+    "rule": "NG+ is not SAVE -> RESET -> REPLAY. It is SAME WORLD -> MORE CAPABILITY -> MORE PERCEPTION -> MORE POSSIBILITY -> CONTINUATION.",
+    "statement": "The player's history becomes part of the universe.",
+    "cross_reference": "constitution/15 — internally never called New Game+; there are World Continuation States and no architectural assumption that a final one exists."
+  },
+
+  "generator_requirements": {
+    "note": "What this invariant demands of the generator specifically.",
+    "requirements": [
+      "generate SPACES THAT CAN HOLD HISTORY: surfaces that take marks, volumes that take structures, materials that record damage, sightlines that can be blocked, places that can be made private",
+      "generate AFFORDANCES, not activities: the world provides matter, structure, light and space; what those become is the player's",
+      "never generate a location whose purpose is a single completable interaction",
+      "never garbage-collect a player delta because a region is inactive — deferred is not cancelled",
+      "assign stable identities at generation time so a delta written in hour two is still addressed correctly in hour four hundred",
+      "regeneration must preserve every delta: a region may be re-derived from its seed, but the accreted history is applied on top and is authoritative where they conflict"
+    ]
+  }
+}

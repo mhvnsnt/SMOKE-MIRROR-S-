@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoke-and-mirrors/schema/domain.schema.json",
+  "title": "Domain",
+  "version": 1,
+  "$comment": "A domain may be INTRODUCED, COMPOSED, DORMANT, REVEALED or UNKNOWN. `id` and `state` are free strings — there is no EDomainType and the registry is not a second finite universe enum. Adding a domain must require no schema change, no code change and no save migration.",
+  "type": "object",
+  "required": ["id", "state", "present_from_first_frame"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1, "$comment": "NOT an enum" },
+    "state": { "type": "string", "$comment": "active | dormant | revealed | composed | unknown — OPEN. `revealed` describes the PLAYER's transition, never a change in the world's inventory." },
+    "present_from_first_frame": { "const": true, "$comment": "may only ever be true. THE UNIVERSE DOES NOT ACQUIRE DOMAINS — a domain visible at 80% was there at 0%. What changed is the player's model of reality." },
+    "composed_through": { "type": "array", "items": { "type": "string" }, "$comment": "domains this one is expressed through before it is active in its own right" },
+    "model": { "type": "string", "$comment": "path to the open registry that defines this domain's vocabulary" },
+    "observer_states": {
+      "type": "object",
+      "description": "State is per-world AND per-observer. What a society or a species perceives of a domain is not what the player perceives.",
+      "additionalProperties": { "type": "string" }
+    },
+    "activation": {
+      "type": "object",
+      "properties": {
+        "permitted_triggers": { "type": "array", "items": { "type": "string" }, "$comment": "world state the player caused or discovered; physical traversal; an event the simulation produced" },
+        "by_menu": { "const": false },
+        "by_unlock": { "const": false },
+        "by_achievement": { "const": false },
+        "by_act_number": { "const": false },
+        "announced": { "const": false, "$comment": "Laws 2, 3, 6" }
+      },
+      "additionalProperties": true
+    },
+    "additive": { "const": true, "$comment": "may only ever be true — introducing a domain never replaces, weakens or special-cases an existing one. If a later domain requires changing an early rule, the later domain is modelled wrong." }
+  },
+  "additionalProperties": true
+}

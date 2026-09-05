@@ -62,7 +62,7 @@ finding:
     physics.schema.json        physical + structural, one resolution
     persistence.schema.json    the world delta (Law 7)
     generator.schema.json      what a generator is asked for and bound by
-    world.schema.json          the anchor invariant, scale ladder, domain states
+    world-state.schema.json          the anchor invariant, scale ladder, domain states
     biology.schema.json        a species generated from conditions
     ecology.schema.json        climate, biome space, resource network
     culture.schema.json        a society generated from conditions + history

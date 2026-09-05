@@ -1,0 +1,1825 @@
+{
+  "id": "palette-derived",
+  "version": 1,
+  "status": "ACTIVE — a contextual library derived from the anchors by colour theory",
+  "count": 96,
+  "master_palette": null,
+  "master_palette_rule": "There is still no master palette (D3). This file is 96 SEEDS produced by 24 relations over 4 anchors. Every entry records the operation that produced it; running any relation at a different parameter yields a colour that is not here, and that colour is equally canonical.",
+  "anchor_rule": "Law 14. The four anchors are historical and canonical discoveries, not the permitted universe. Nothing here replaces, relocates or improves them. data/palette.json remains authoritative for the anchors themselves.",
+  "namespace": "Derived.*",
+  "generated_by": "tools/derive-palette.mjs — regenerate rather than hand-edit",
+  "relations": [
+    {
+      "id": "tint.1",
+      "family": "monochromatic",
+      "op": {
+        "dL": 0.08
+      }
+    },
+    {
+      "id": "tint.2",
+      "family": "monochromatic",
+      "op": {
+        "dL": 0.17
+      }
+    },
+    {
+      "id": "tint.3",
+      "family": "monochromatic",
+      "op": {
+        "dL": 0.28
+      }
+    },
+    {
+      "id": "shade.1",
+      "family": "monochromatic",
+      "op": {
+        "dL": -0.05
+      }
+    },
+    {
+      "id": "shade.2",
+      "family": "monochromatic",
+      "op": {
+        "dL": -0.1
+      }
+    },
+    {
+      "id": "shade.3",
+      "family": "monochromatic",
+      "op": {
+        "dL": -0.15
+      }
+    },
+    {
+      "id": "muted.1",
+      "family": "chroma",
+      "op": {
+        "cMul": 0.55
+      }
+    },
+    {
+      "id": "muted.2",
+      "family": "chroma",
+      "op": {
+        "cMul": 0.28
+      }
+    },
+    {
+      "id": "charged",
+      "family": "chroma",
+      "op": {
+        "cMul": 1.5
+      }
+    },
+    {
+      "id": "analogous.-30",
+      "family": "analogous",
+      "op": {
+        "dH": -30
+      }
+    },
+    {
+      "id": "analogous.-15",
+      "family": "analogous",
+      "op": {
+        "dH": -15
+      }
+    },
+    {
+      "id": "analogous.+15",
+      "family": "analogous",
+      "op": {
+        "dH": 15
+      }
+    },
+    {
+      "id": "analogous.+30",
+      "family": "analogous",
+      "op": {
+        "dH": 30
+      }
+    },
+    {
+      "id": "complement",
+      "family": "complementary",
+      "op": {
+        "dH": 180
+      }
+    },
+    {
+      "id": "split.150",
+      "family": "split",
+      "op": {
+        "dH": 150
+      }
+    },
+    {
+      "id": "split.210",
+      "family": "split",
+      "op": {
+        "dH": 210
+      }
+    },
+    {
+      "id": "triad.120",
+      "family": "triadic",
+      "op": {
+        "dH": 120
+      }
+    },
+    {
+      "id": "triad.240",
+      "family": "triadic",
+      "op": {
+        "dH": 240
+      }
+    },
+    {
+      "id": "square.90",
+      "family": "tetradic",
+      "op": {
+        "dH": 90
+      }
+    },
+    {
+      "id": "square.270",
+      "family": "tetradic",
+      "op": {
+        "dH": 270
+      }
+    },
+    {
+      "id": "warmed",
+      "family": "temperature",
+      "op": {
+        "dK": 2200
+      }
+    },
+    {
+      "id": "cooled",
+      "family": "temperature",
+      "op": {
+        "dK": -2000
+      }
+    },
+    {
+      "id": "filtered",
+      "family": "interaction",
+      "op": {
+        "filter": true
+      }
+    },
+    {
+      "id": "mixed",
+      "family": "interaction",
+      "op": {
+        "mix": true
+      }
+    }
+  ],
+  "relation_rule": "The relation list is open. Adding a relation adds a family across every anchor at once, which is the difference between a grammar and a chart.",
+  "usage_rule": "These are TOKENS. Gameplay code names a token; it never names a hex (constitution/07). A generated colour enters Procedural.* at runtime and is indistinguishable downstream from anything here.",
+  "tokens": {
+    "Derived.DeepBlue.tint.1": {
+      "hex": "#142264",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "tint.1",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": 0.08,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "the ambient volume of Act 0 and the lower rungs of the blue escalation",
+      "interaction": "the player raises or lowers it by waking structure, never by a setting. Tints read as the room becoming barely more legible; shades push the far end of a corridor and the underside of geometry into unknown vertical extent.",
+      "role": "emitted or environmental"
+    },
+    "Derived.DeepBlue.tint.2": {
+      "hex": "#23367a",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "tint.2",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": 0.17,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "the ambient volume of Act 0 and the lower rungs of the blue escalation",
+      "interaction": "the player raises or lowers it by waking structure, never by a setting. Tints read as the room becoming barely more legible; shades push the far end of a corridor and the underside of geometry into unknown vertical extent.",
+      "role": "emitted or environmental"
+    },
+    "Derived.DeepBlue.tint.3": {
+      "hex": "#384e94",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "tint.3",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": 0.28,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "the ambient volume of Act 0 and the lower rungs of the blue escalation",
+      "interaction": "the player raises or lowers it by waking structure, never by a setting. Tints read as the room becoming barely more legible; shades push the far end of a corridor and the underside of geometry into unknown vertical extent.",
+      "role": "emitted or environmental"
+    },
+    "Derived.DeepBlue.shade.1": {
+      "hex": "#060b4d",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "shade.1",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": -0.05,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "the ambient volume of Act 0 and the lower rungs of the blue escalation",
+      "interaction": "the player raises or lowers it by waking structure, never by a setting. Tints read as the room becoming barely more legible; shades push the far end of a corridor and the underside of geometry into unknown vertical extent.",
+      "role": "emitted or environmental"
+    },
+    "Derived.DeepBlue.shade.2": {
+      "hex": "#050549",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "shade.2",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": -0.1,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "the ambient volume of Act 0 and the lower rungs of the blue escalation",
+      "interaction": "the player raises or lowers it by waking structure, never by a setting. Tints read as the room becoming barely more legible; shades push the far end of a corridor and the underside of geometry into unknown vertical extent.",
+      "role": "emitted or environmental"
+    },
+    "Derived.DeepBlue.shade.3": {
+      "hex": "#040144",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "shade.3",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": -0.15,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "the ambient volume of Act 0 and the lower rungs of the blue escalation",
+      "interaction": "the player raises or lowers it by waking structure, never by a setting. Tints read as the room becoming barely more legible; shades push the far end of a corridor and the underside of geometry into unknown vertical extent.",
+      "role": "emitted or environmental"
+    },
+    "Derived.DeepBlue.muted.1": {
+      "hex": "#101a3a",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "muted.1",
+      "family": "chroma",
+      "derivation": {
+        "space": "oklch",
+        "cMul": 0.55,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "what matte concrete and dust return of the void",
+      "interaction": "muted steps are reflected colour, not a source. The charged step is a region whose atmosphere already carries energy before any fixture is visible.",
+      "role": "reflected / material-dependent"
+    },
+    "Derived.DeepBlue.muted.2": {
+      "hex": "#161c2c",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "muted.2",
+      "family": "chroma",
+      "derivation": {
+        "space": "oklch",
+        "cMul": 0.28,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "what matte concrete and dust return of the void",
+      "interaction": "muted steps are reflected colour, not a source. The charged step is a region whose atmosphere already carries energy before any fixture is visible.",
+      "role": "reflected / material-dependent"
+    },
+    "Derived.DeepBlue.charged": {
+      "hex": "#08035f",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "charged",
+      "family": "chroma",
+      "derivation": {
+        "space": "oklch",
+        "cMul": 1.5,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "what matte concrete and dust return of the void",
+      "interaction": "muted steps are reflected colour, not a source. The charged step is a region whose atmosphere already carries energy before any fixture is visible.",
+      "role": "reflected / material-dependent"
+    },
+    "Derived.DeepBlue.analogous.-30": {
+      "hex": "#001f32",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "analogous.-30",
+      "family": "analogous",
+      "derivation": {
+        "space": "oklch",
+        "dH": -30,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "neighbouring sectors of the complex",
+      "interaction": "adjacent spaces differ by one analogous step, so a player navigating by colour can tell where they are without a map and without being told that is possible.",
+      "role": "emitted or environmental"
+    },
+    "Derived.DeepBlue.analogous.-15": {
+      "hex": "#001c3d",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "analogous.-15",
+      "family": "analogous",
+      "derivation": {
+        "space": "oklch",
+        "dH": -15,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "neighbouring sectors of the complex",
+      "interaction": "adjacent spaces differ by one analogous step, so a player navigating by colour can tell where they are without a map and without being told that is possible.",
+      "role": "emitted or environmental"
+    },
+    "Derived.DeepBlue.analogous.+15": {
+      "hex": "#1a0950",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "analogous.+15",
+      "family": "analogous",
+      "derivation": {
+        "space": "oklch",
+        "dH": 15,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "neighbouring sectors of the complex",
+      "interaction": "adjacent spaces differ by one analogous step, so a player navigating by colour can tell where they are without a map and without being told that is possible.",
+      "role": "emitted or environmental"
+    },
+    "Derived.DeepBlue.analogous.+30": {
+      "hex": "#26034a",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "analogous.+30",
+      "family": "analogous",
+      "derivation": {
+        "space": "oklch",
+        "dH": 30,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "neighbouring sectors of the complex",
+      "interaction": "adjacent spaces differ by one analogous step, so a player navigating by colour can tell where they are without a map and without being told that is possible.",
+      "role": "emitted or environmental"
+    },
+    "Derived.DeepBlue.complement": {
+      "hex": "#261b00",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "complement",
+      "family": "complementary",
+      "derivation": {
+        "space": "oklch",
+        "dH": 180,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "the spill of an amber source the player cannot see",
+      "interaction": "encountered as a wall wash that implies a room off-axis. Reference plate 01 — the warmth is adjacent, never where you stand.",
+      "role": "emitted or environmental"
+    },
+    "Derived.DeepBlue.split.150": {
+      "hex": "#2f1400",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "split.150",
+      "family": "split",
+      "derivation": {
+        "space": "oklch",
+        "dH": 150,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "spaces lit from two off-axis apertures",
+      "interaction": "the two directions warmth can arrive from. Standing between them is how the player learns a space has more than one way in.",
+      "role": "emitted or environmental"
+    },
+    "Derived.DeepBlue.split.210": {
+      "hex": "#1a2000",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "split.210",
+      "family": "split",
+      "derivation": {
+        "space": "oklch",
+        "dH": 210,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "spaces lit from two off-axis apertures",
+      "interaction": "the two directions warmth can arrive from. Standing between them is how the player learns a space has more than one way in.",
+      "role": "emitted or environmental"
+    },
+    "Derived.DeepBlue.triad.120": {
+      "hex": "#3d0101",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "triad.120",
+      "family": "triadic",
+      "derivation": {
+        "space": "oklch",
+        "dH": 120,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "a space receiving a contribution from a source the player has not found",
+      "interaction": "the third temperature is a clue that is never labelled a clue (Law 6).",
+      "role": "emitted or environmental"
+    },
+    "Derived.DeepBlue.triad.240": {
+      "hex": "#002408",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "triad.240",
+      "family": "triadic",
+      "derivation": {
+        "space": "oklch",
+        "dH": 240,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "a space receiving a contribution from a source the player has not found",
+      "interaction": "the third temperature is a clue that is never labelled a clue (Law 6).",
+      "role": "emitted or environmental"
+    },
+    "Derived.DeepBlue.square.90": {
+      "hex": "#3a001c",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "square.90",
+      "family": "tetradic",
+      "derivation": {
+        "space": "oklch",
+        "dH": 90,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "the lattice halls where four contributions meet",
+      "interaction": "the centre is deliberately the least trustworthy region in the game. Reference plate 05.",
+      "role": "emitted or environmental"
+    },
+    "Derived.DeepBlue.square.270": {
+      "hex": "#00231c",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "square.270",
+      "family": "tetradic",
+      "derivation": {
+        "space": "oklch",
+        "dH": 270,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "the lattice halls where four contributions meet",
+      "interaction": "the centre is deliberately the least trustworthy region in the game. Reference plate 05.",
+      "role": "emitted or environmental"
+    },
+    "Derived.DeepBlue.warmed": {
+      "hex": "#060d52",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "warmed",
+      "family": "temperature",
+      "derivation": {
+        "space": "oklch",
+        "dK": 2200,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "the same void under a warmer or colder emitter",
+      "interaction": "the SHIFT is the information, not the hue. It tells the player the source changed while they were elsewhere.",
+      "role": "emitted or environmental"
+    },
+    "Derived.DeepBlue.cooled": {
+      "hex": "#080d3a",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "cooled",
+      "family": "temperature",
+      "derivation": {
+        "space": "oklch",
+        "dK": -2000,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "the same void under a warmer or colder emitter",
+      "interaction": "the SHIFT is the information, not the hue. It tells the player the source changed while they were elsewhere.",
+      "role": "emitted or environmental"
+    },
+    "Derived.DeepBlue.filtered": {
+      "hex": "#080400",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "filtered",
+      "family": "interaction",
+      "derivation": {
+        "space": "oklch",
+        "filter": true,
+        "partner": "Warm.Amber",
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "the void seen through glass, water or a canopy, and where two atmospheres meet at a threshold",
+      "interaction": "a product of absorption and superposition. Nobody authored it; the player made it by putting something between themselves and the light.",
+      "role": "interaction product"
+    },
+    "Derived.DeepBlue.mixed": {
+      "hex": "#ff8b52",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.DeepBlue",
+      "anchor_hex": "#081052",
+      "relation": "mixed",
+      "family": "interaction",
+      "derivation": {
+        "space": "oklch",
+        "mix": true,
+        "partner": "Warm.Amber",
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "UNKNOWN / VOID / atmosphere / concealment / distance",
+      "appears_in": "the void seen through glass, water or a canopy, and where two atmospheres meet at a threshold",
+      "interaction": "a product of absorption and superposition. Nobody authored it; the player made it by putting something between themselves and the light.",
+      "role": "interaction product"
+    },
+    "Derived.NeonGreen.tint.1": {
+      "hex": "#86ff4f",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "tint.1",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": 0.08,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "the switch and everything the switch family becomes",
+      "interaction": "tints are the emissive core at close range; shades are the same signal seen at distance through the ambient. Both are the same object.",
+      "role": "emitted or environmental"
+    },
+    "Derived.NeonGreen.tint.2": {
+      "hex": "#96ff6b",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "tint.2",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": 0.17,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "the switch and everything the switch family becomes",
+      "interaction": "tints are the emissive core at close range; shades are the same signal seen at distance through the ambient. Both are the same object.",
+      "role": "emitted or environmental"
+    },
+    "Derived.NeonGreen.tint.3": {
+      "hex": "#a9ff89",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "tint.3",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": 0.28,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "the switch and everything the switch family becomes",
+      "interaction": "tints are the emissive core at close range; shades are the same signal seen at distance through the ambient. Both are the same object.",
+      "role": "emitted or environmental"
+    },
+    "Derived.NeonGreen.shade.1": {
+      "hex": "#65e80a",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "shade.1",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": -0.05,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "the switch and everything the switch family becomes",
+      "interaction": "tints are the emissive core at close range; shades are the same signal seen at distance through the ambient. Both are the same object.",
+      "role": "emitted or environmental"
+    },
+    "Derived.NeonGreen.shade.2": {
+      "hex": "#60d023",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "shade.2",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": -0.1,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "the switch and everything the switch family becomes",
+      "interaction": "tints are the emissive core at close range; shades are the same signal seen at distance through the ambient. Both are the same object.",
+      "role": "emitted or environmental"
+    },
+    "Derived.NeonGreen.shade.3": {
+      "hex": "#53ba15",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "shade.3",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": -0.15,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "the switch and everything the switch family becomes",
+      "interaction": "tints are the emissive core at close range; shades are the same signal seen at distance through the ambient. Both are the same object.",
+      "role": "emitted or environmental"
+    },
+    "Derived.NeonGreen.muted.1": {
+      "hex": "#a9f08e",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "muted.1",
+      "family": "chroma",
+      "derivation": {
+        "space": "oklch",
+        "cMul": 0.55,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "signal degradation",
+      "interaction": "a muted step is a dying, dirty or partially occluded indicator. The charged step is a system running harder than it should. The player learns to read condition from saturation without being told.",
+      "role": "reflected / material-dependent"
+    },
+    "Derived.NeonGreen.muted.2": {
+      "hex": "#c2e6b6",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "muted.2",
+      "family": "chroma",
+      "derivation": {
+        "space": "oklch",
+        "cMul": 0.28,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "signal degradation",
+      "interaction": "a muted step is a dying, dirty or partially occluded indicator. The charged step is a system running harder than it should. The player learns to read condition from saturation without being told.",
+      "role": "reflected / material-dependent"
+    },
+    "Derived.NeonGreen.charged": {
+      "hex": "#76fe2a",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "charged",
+      "family": "chroma",
+      "derivation": {
+        "space": "oklch",
+        "cMul": 1.5,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "signal degradation",
+      "interaction": "a muted step is a dying, dirty or partially occluded indicator. The charged step is a system running harder than it should. The player learns to read condition from saturation without being told.",
+      "role": "reflected / material-dependent"
+    },
+    "Derived.NeonGreen.analogous.-30": {
+      "hex": "#e7e123",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "analogous.-30",
+      "family": "analogous",
+      "derivation": {
+        "space": "oklch",
+        "dH": -30,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "other artificial infrastructure",
+      "interaction": "sibling systems sit one analogous step away, so a network reads as a network. The player infers a family (Law 12: they may not).",
+      "role": "emitted or environmental"
+    },
+    "Derived.NeonGreen.analogous.-15": {
+      "hex": "#c1ee25",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "analogous.-15",
+      "family": "analogous",
+      "derivation": {
+        "space": "oklch",
+        "dH": -15,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "other artificial infrastructure",
+      "interaction": "sibling systems sit one analogous step away, so a network reads as a network. The player infers a family (Law 12: they may not).",
+      "role": "emitted or environmental"
+    },
+    "Derived.NeonGreen.analogous.+15": {
+      "hex": "#57fd98",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "analogous.+15",
+      "family": "analogous",
+      "derivation": {
+        "space": "oklch",
+        "dH": 15,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "other artificial infrastructure",
+      "interaction": "sibling systems sit one analogous step away, so a network reads as a network. The player infers a family (Law 12: they may not).",
+      "role": "emitted or environmental"
+    },
+    "Derived.NeonGreen.analogous.+30": {
+      "hex": "#2cfdc3",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "analogous.+30",
+      "family": "analogous",
+      "derivation": {
+        "space": "oklch",
+        "dH": 30,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "other artificial infrastructure",
+      "interaction": "sibling systems sit one analogous step away, so a network reads as a network. The player infers a family (Law 12: they may not).",
+      "role": "emitted or environmental"
+    },
+    "Derived.NeonGreen.complement": {
+      "hex": "#f0c9fd",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "complement",
+      "family": "complementary",
+      "derivation": {
+        "space": "oklch",
+        "dH": 180,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "the magenta-red that appears where the green signal meets its opposite",
+      "interaction": "produced, not placed — a green source through a material that absorbs green. The result is the strongest available legibility contrast in the room.",
+      "role": "emitted or environmental"
+    },
+    "Derived.NeonGreen.split.150": {
+      "hex": "#d7d4fe",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "split.150",
+      "family": "split",
+      "derivation": {
+        "space": "oklch",
+        "dH": 150,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "a signal reflected off two different surfaces",
+      "interaction": "the two returns differ, and the difference is a material fingerprint the player can learn to read.",
+      "role": "emitted or environmental"
+    },
+    "Derived.NeonGreen.split.210": {
+      "hex": "#ffc6e2",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "split.210",
+      "family": "split",
+      "derivation": {
+        "space": "oklch",
+        "dH": 210,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "a signal reflected off two different surfaces",
+      "interaction": "the two returns differ, and the difference is a material fingerprint the player can learn to read.",
+      "role": "emitted or environmental"
+    },
+    "Derived.NeonGreen.triad.120": {
+      "hex": "#c4dbfd",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "triad.120",
+      "family": "triadic",
+      "derivation": {
+        "space": "oklch",
+        "dH": 120,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "three-source infrastructure spaces",
+      "interaction": "the triad is the visual proof that the world runs more than one kind of system, long before the player can interact with any of them.",
+      "role": "emitted or environmental"
+    },
+    "Derived.NeonGreen.triad.240": {
+      "hex": "#fdcbcb",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "triad.240",
+      "family": "triadic",
+      "derivation": {
+        "space": "oklch",
+        "dH": 240,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "three-source infrastructure spaces",
+      "interaction": "the triad is the visual proof that the world runs more than one kind of system, long before the player can interact with any of them.",
+      "role": "emitted or environmental"
+    },
+    "Derived.NeonGreen.square.90": {
+      "hex": "#aae3fd",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "square.90",
+      "family": "tetradic",
+      "derivation": {
+        "space": "oklch",
+        "dH": 90,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "dense machine rooms",
+      "interaction": "four separated hues is the only permitted way to keep a dense space legible without adding light (constitution/11).",
+      "role": "emitted or environmental"
+    },
+    "Derived.NeonGreen.square.270": {
+      "hex": "#fecdb5",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "square.270",
+      "family": "tetradic",
+      "derivation": {
+        "space": "oklch",
+        "dH": 270,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "dense machine rooms",
+      "interaction": "four separated hues is the only permitted way to keep a dense space legible without adding light (constitution/11).",
+      "role": "emitted or environmental"
+    },
+    "Derived.NeonGreen.warmed": {
+      "hex": "#60e718",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "warmed",
+      "family": "temperature",
+      "derivation": {
+        "space": "oklch",
+        "dK": 2200,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "the signal under thermal stress",
+      "interaction": "warmed is a system overheating; cooled is one starved of energy. Temperature is a physical state here, not a palette choice.",
+      "role": "emitted or environmental"
+    },
+    "Derived.NeonGreen.cooled": {
+      "hex": "#72e30f",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "cooled",
+      "family": "temperature",
+      "derivation": {
+        "space": "oklch",
+        "dK": -2000,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "the signal under thermal stress",
+      "interaction": "warmed is a system overheating; cooled is one starved of energy. Temperature is a physical state here, not a palette choice.",
+      "role": "emitted or environmental"
+    },
+    "Derived.NeonGreen.filtered": {
+      "hex": "#170018",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "filtered",
+      "family": "interaction",
+      "derivation": {
+        "space": "oklch",
+        "filter": true,
+        "partner": "Ambient.RoyalBlue",
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "green through blue infrastructure, and green superposed on the high-state blue",
+      "interaction": "the interaction products are the first colours the player encounters that they cannot find anywhere else in the world.",
+      "role": "interaction product"
+    },
+    "Derived.NeonGreen.mixed": {
+      "hex": "#80feff",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Discovery.NeonGreen",
+      "anchor_hex": "#72FF18",
+      "relation": "mixed",
+      "family": "interaction",
+      "derivation": {
+        "space": "oklch",
+        "mix": true,
+        "partner": "Ambient.RoyalBlue",
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "DISCOVERY / SYSTEM SIGNAL / artificial infrastructure",
+      "appears_in": "green through blue infrastructure, and green superposed on the high-state blue",
+      "interaction": "the interaction products are the first colours the player encounters that they cannot find anywhere else in the world.",
+      "role": "interaction product"
+    },
+    "Derived.RoyalBlue.tint.1": {
+      "hex": "#463efb",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "tint.1",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": 0.08,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "the Act I atmosphere — the world awake",
+      "interaction": "the top of the blue escalation. Tints are the atmosphere at full energy; shades are the same identity holding in a space the player has not yet powered.",
+      "role": "emitted or environmental"
+    },
+    "Derived.RoyalBlue.tint.2": {
+      "hex": "#525afb",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "tint.2",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": 0.17,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "the Act I atmosphere — the world awake",
+      "interaction": "the top of the blue escalation. Tints are the atmosphere at full energy; shades are the same identity holding in a space the player has not yet powered.",
+      "role": "emitted or environmental"
+    },
+    "Derived.RoyalBlue.tint.3": {
+      "hex": "#6576f9",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "tint.3",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": 0.28,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "the Act I atmosphere — the world awake",
+      "interaction": "the top of the blue escalation. Tints are the atmosphere at full energy; shades are the same identity holding in a space the player has not yet powered.",
+      "role": "emitted or environmental"
+    },
+    "Derived.RoyalBlue.shade.1": {
+      "hex": "#3817e0",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "shade.1",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": -0.05,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "the Act I atmosphere — the world awake",
+      "interaction": "the top of the blue escalation. Tints are the atmosphere at full energy; shades are the same identity holding in a space the player has not yet powered.",
+      "role": "emitted or environmental"
+    },
+    "Derived.RoyalBlue.shade.2": {
+      "hex": "#320fcc",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "shade.2",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": -0.1,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "the Act I atmosphere — the world awake",
+      "interaction": "the top of the blue escalation. Tints are the atmosphere at full energy; shades are the same identity holding in a space the player has not yet powered.",
+      "role": "emitted or environmental"
+    },
+    "Derived.RoyalBlue.shade.3": {
+      "hex": "#2c04b9",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "shade.3",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": -0.15,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "the Act I atmosphere — the world awake",
+      "interaction": "the top of the blue escalation. Tints are the atmosphere at full energy; shades are the same identity holding in a space the player has not yet powered.",
+      "role": "emitted or environmental"
+    },
+    "Derived.RoyalBlue.muted.1": {
+      "hex": "#424db7",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "muted.1",
+      "family": "chroma",
+      "derivation": {
+        "space": "oklch",
+        "cMul": 0.55,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "atmospheric density",
+      "interaction": "muted steps are the high-state blue at distance or through dust. Charged is a region at the limit of what its infrastructure can carry.",
+      "role": "reflected / material-dependent"
+    },
+    "Derived.RoyalBlue.muted.2": {
+      "hex": "#4d588b",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "muted.2",
+      "family": "chroma",
+      "derivation": {
+        "space": "oklch",
+        "cMul": 0.28,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "atmospheric density",
+      "interaction": "muted steps are the high-state blue at distance or through dust. Charged is a region at the limit of what its infrastructure can carry.",
+      "role": "reflected / material-dependent"
+    },
+    "Derived.RoyalBlue.charged": {
+      "hex": "#3f12fb",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "charged",
+      "family": "chroma",
+      "derivation": {
+        "space": "oklch",
+        "cMul": 1.5,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "atmospheric density",
+      "interaction": "muted steps are the high-state blue at distance or through dust. Charged is a region at the limit of what its infrastructure can carry.",
+      "role": "reflected / material-dependent"
+    },
+    "Derived.RoyalBlue.analogous.-30": {
+      "hex": "#0c6195",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "analogous.-30",
+      "family": "analogous",
+      "derivation": {
+        "space": "oklch",
+        "dH": -30,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "the Blue Works and its neighbouring sectors",
+      "interaction": "a long region reads as one place because its variation stays analogous. Crossing out of it is legible before any sign says so.",
+      "role": "emitted or environmental"
+    },
+    "Derived.RoyalBlue.analogous.-15": {
+      "hex": "#0054c0",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "analogous.-15",
+      "family": "analogous",
+      "derivation": {
+        "space": "oklch",
+        "dH": -15,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "the Blue Works and its neighbouring sectors",
+      "interaction": "a long region reads as one place because its variation stays analogous. Crossing out of it is legible before any sign says so.",
+      "role": "emitted or environmental"
+    },
+    "Derived.RoyalBlue.analogous.+15": {
+      "hex": "#640ae3",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "analogous.+15",
+      "family": "analogous",
+      "derivation": {
+        "space": "oklch",
+        "dH": 15,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "the Blue Works and its neighbouring sectors",
+      "interaction": "a long region reads as one place because its variation stays analogous. Crossing out of it is legible before any sign says so.",
+      "role": "emitted or environmental"
+    },
+    "Derived.RoyalBlue.analogous.+30": {
+      "hex": "#7a15c3",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "analogous.+30",
+      "family": "analogous",
+      "derivation": {
+        "space": "oklch",
+        "dH": 30,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "the Blue Works and its neighbouring sectors",
+      "interaction": "a long region reads as one place because its variation stays analogous. Crossing out of it is legible before any sign says so.",
+      "role": "emitted or environmental"
+    },
+    "Derived.RoyalBlue.complement": {
+      "hex": "#6d5a0b",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "complement",
+      "family": "complementary",
+      "derivation": {
+        "space": "oklch",
+        "dH": 180,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "the amber district seen from inside the blue",
+      "interaction": "this is the identity pairing of reference plate 08, encountered rather than stated: maximum perceptual contrast at a boundary the player walks up to.",
+      "role": "emitted or environmental"
+    },
+    "Derived.RoyalBlue.split.150": {
+      "hex": "#844d05",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "split.150",
+      "family": "split",
+      "derivation": {
+        "space": "oklch",
+        "dH": 150,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "thresholds between a cold region and two warm ones",
+      "interaction": "the split tells the player there are two ways out, which is a fact about the world and never a marker.",
+      "role": "emitted or environmental"
+    },
+    "Derived.RoyalBlue.split.210": {
+      "hex": "#4f660d",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "split.210",
+      "family": "split",
+      "derivation": {
+        "space": "oklch",
+        "dH": 210,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "thresholds between a cold region and two warm ones",
+      "interaction": "the split tells the player there are two ways out, which is a fact about the world and never a marker.",
+      "role": "emitted or environmental"
+    },
+    "Derived.RoyalBlue.triad.120": {
+      "hex": "#a72300",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "triad.120",
+      "family": "triadic",
+      "derivation": {
+        "space": "oklch",
+        "dH": 120,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "sectors running incompatible systems",
+      "interaction": "a triad in one frame means the player is somewhere that three infrastructures overlap, which is where the most unexpected interactions occur.",
+      "role": "emitted or environmental"
+    },
+    "Derived.RoyalBlue.triad.240": {
+      "hex": "#036e3b",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "triad.240",
+      "family": "triadic",
+      "derivation": {
+        "space": "oklch",
+        "dH": 240,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "sectors running incompatible systems",
+      "interaction": "a triad in one frame means the player is somewhere that three infrastructures overlap, which is where the most unexpected interactions occur.",
+      "role": "emitted or environmental"
+    },
+    "Derived.RoyalBlue.square.90": {
+      "hex": "#a70f50",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "square.90",
+      "family": "tetradic",
+      "derivation": {
+        "space": "oklch",
+        "dH": 90,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "the largest interior volumes",
+      "interaction": "four separated hues across an enormous space is how scale is stated without a wall (reference plate 06).",
+      "role": "emitted or environmental"
+    },
+    "Derived.RoyalBlue.square.270": {
+      "hex": "#086b61",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "square.270",
+      "family": "tetradic",
+      "derivation": {
+        "space": "oklch",
+        "dH": 270,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "the largest interior volumes",
+      "interaction": "four separated hues across an enormous space is how scale is stated without a wall (reference plate 06).",
+      "role": "emitted or environmental"
+    },
+    "Derived.RoyalBlue.warmed": {
+      "hex": "#341ef6",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "warmed",
+      "family": "temperature",
+      "derivation": {
+        "space": "oklch",
+        "dK": 2200,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "the high-state blue under a warm or cold dominant source",
+      "interaction": "the same atmosphere, two readings. Which one a player is seeing tells them what is running nearby.",
+      "role": "emitted or environmental"
+    },
+    "Derived.RoyalBlue.cooled": {
+      "hex": "#4000bd",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "cooled",
+      "family": "temperature",
+      "derivation": {
+        "space": "oklch",
+        "dK": -2000,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "the high-state blue under a warm or cold dominant source",
+      "interaction": "the same atmosphere, two readings. Which one a player is seeing tells them what is running nearby.",
+      "role": "emitted or environmental"
+    },
+    "Derived.RoyalBlue.filtered": {
+      "hex": "#0500ff",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "filtered",
+      "family": "interaction",
+      "derivation": {
+        "space": "oklch",
+        "filter": true,
+        "partner": "Ambient.DeepBlue",
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "royal blue through amber-absorbing glass, and royal blue superposed with amber",
+      "interaction": "the superposition is the near-white the reference plates reserve for a beam-facing plane. It is a product, never a paint.",
+      "role": "interaction product"
+    },
+    "Derived.RoyalBlue.mixed": {
+      "hex": "#3f0fff",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Ambient.RoyalBlue",
+      "anchor_hex": "#4000FF",
+      "relation": "mixed",
+      "family": "interaction",
+      "derivation": {
+        "space": "oklch",
+        "mix": true,
+        "partner": "Ambient.DeepBlue",
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "HIGH-STATE BLUE / atmospheric energy / the world awake",
+      "appears_in": "royal blue through amber-absorbing glass, and royal blue superposed with amber",
+      "interaction": "the superposition is the near-white the reference plates reserve for a beam-facing plane. It is a product, never a paint.",
+      "role": "interaction product"
+    },
+    "Derived.Amber.tint.1": {
+      "hex": "#fe963d",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "tint.1",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": 0.08,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "the carried emitter and every warm reveal",
+      "interaction": "tints are the core of the beam and a beam-facing plane blowing out; shades are the falloff and the reflected return off a wet floor. One source, a whole family.",
+      "role": "emitted or environmental"
+    },
+    "Derived.Amber.tint.2": {
+      "hex": "#fea258",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "tint.2",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": 0.17,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "the carried emitter and every warm reveal",
+      "interaction": "tints are the core of the beam and a beam-facing plane blowing out; shades are the falloff and the reflected return off a wet floor. One source, a whole family.",
+      "role": "emitted or environmental"
+    },
+    "Derived.Amber.tint.3": {
+      "hex": "#fdb076",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "tint.3",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": 0.28,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "the carried emitter and every warm reveal",
+      "interaction": "tints are the core of the beam and a beam-facing plane blowing out; shades are the falloff and the reflected return off a wet floor. One source, a whole family.",
+      "role": "emitted or environmental"
+    },
+    "Derived.Amber.shade.1": {
+      "hex": "#e47f1c",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "shade.1",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": -0.05,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "the carried emitter and every warm reveal",
+      "interaction": "tints are the core of the beam and a beam-facing plane blowing out; shades are the falloff and the reflected return off a wet floor. One source, a whole family.",
+      "role": "emitted or environmental"
+    },
+    "Derived.Amber.shade.2": {
+      "hex": "#cf7113",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "shade.2",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": -0.1,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "the carried emitter and every warm reveal",
+      "interaction": "tints are the core of the beam and a beam-facing plane blowing out; shades are the falloff and the reflected return off a wet floor. One source, a whole family.",
+      "role": "emitted or environmental"
+    },
+    "Derived.Amber.shade.3": {
+      "hex": "#ba6405",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "shade.3",
+      "family": "monochromatic",
+      "derivation": {
+        "space": "oklch",
+        "dL": -0.15,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "the carried emitter and every warm reveal",
+      "interaction": "tints are the core of the beam and a beam-facing plane blowing out; shades are the falloff and the reflected return off a wet floor. One source, a whole family.",
+      "role": "emitted or environmental"
+    },
+    "Derived.Amber.muted.1": {
+      "hex": "#dd9d6d",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "muted.1",
+      "family": "chroma",
+      "derivation": {
+        "space": "oklch",
+        "cMul": 0.55,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "the beam through a medium",
+      "interaction": "muted is amber through dust, smoke or distance. Charged is the emitter at the top of its range, which the player can cause and which has consequences.",
+      "role": "reflected / material-dependent"
+    },
+    "Derived.Amber.muted.2": {
+      "hex": "#c6a68e",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "muted.2",
+      "family": "chroma",
+      "derivation": {
+        "space": "oklch",
+        "cMul": 0.28,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "the beam through a medium",
+      "interaction": "muted is amber through dust, smoke or distance. Charged is the emitter at the top of its range, which the player can cause and which has consequences.",
+      "role": "reflected / material-dependent"
+    },
+    "Derived.Amber.charged": {
+      "hex": "#fd8b16",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "charged",
+      "family": "chroma",
+      "derivation": {
+        "space": "oklch",
+        "cMul": 1.5,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "the beam through a medium",
+      "interaction": "muted is amber through dust, smoke or distance. Charged is the emitter at the top of its range, which the player can cause and which has consequences.",
+      "role": "reflected / material-dependent"
+    },
+    "Derived.Amber.analogous.-30": {
+      "hex": "#fe8478",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "analogous.-30",
+      "family": "analogous",
+      "derivation": {
+        "space": "oklch",
+        "dH": -30,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "a run of warm fixtures down a corridor",
+      "interaction": "reference plate 03 — repeated warm points as a leading line. Each fixture sits one analogous step from its neighbours so the run reads as a run and not as copies.",
+      "role": "emitted or environmental"
+    },
+    "Derived.Amber.analogous.-15": {
+      "hex": "#ff8756",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "analogous.-15",
+      "family": "analogous",
+      "derivation": {
+        "space": "oklch",
+        "dH": -15,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "a run of warm fixtures down a corridor",
+      "interaction": "reference plate 03 — repeated warm points as a leading line. Each fixture sits one analogous step from its neighbours so the run reads as a run and not as copies.",
+      "role": "emitted or environmental"
+    },
+    "Derived.Amber.analogous.+15": {
+      "hex": "#e99a03",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "analogous.+15",
+      "family": "analogous",
+      "derivation": {
+        "space": "oklch",
+        "dH": 15,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "a run of warm fixtures down a corridor",
+      "interaction": "reference plate 03 — repeated warm points as a leading line. Each fixture sits one analogous step from its neighbours so the run reads as a run and not as copies.",
+      "role": "emitted or environmental"
+    },
+    "Derived.Amber.analogous.+30": {
+      "hex": "#d5a612",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "analogous.+30",
+      "family": "analogous",
+      "derivation": {
+        "space": "oklch",
+        "dH": 30,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "a run of warm fixtures down a corridor",
+      "interaction": "reference plate 03 — repeated warm points as a leading line. Each fixture sits one analogous step from its neighbours so the run reads as a run and not as copies.",
+      "role": "emitted or environmental"
+    },
+    "Derived.Amber.complement": {
+      "hex": "#41b9fb",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "complement",
+      "family": "complementary",
+      "derivation": {
+        "space": "oklch",
+        "dH": 180,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "the cold destination at the end of the warm path",
+      "interaction": "amber is the path; the destination is cold. The complement is where the player is going, and they can see it from where they are.",
+      "role": "emitted or environmental"
+    },
+    "Derived.Amber.split.150": {
+      "hex": "#1dc3d5",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "split.150",
+      "family": "split",
+      "derivation": {
+        "space": "oklch",
+        "dH": 150,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "a warm source flanked by two cold volumes",
+      "interaction": "the composition of reference plate 01 inverted. Both are valid; what is fixed is that warm and cold never occupy the same plane.",
+      "role": "emitted or environmental"
+    },
+    "Derived.Amber.split.210": {
+      "hex": "#8aaafc",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "split.210",
+      "family": "split",
+      "derivation": {
+        "space": "oklch",
+        "dH": 210,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "a warm source flanked by two cold volumes",
+      "interaction": "the composition of reference plate 01 inverted. Both are valid; what is fixed is that warm and cold never occupy the same plane.",
+      "role": "emitted or environmental"
+    },
+    "Derived.Amber.triad.120": {
+      "hex": "#23c8ac",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "triad.120",
+      "family": "triadic",
+      "derivation": {
+        "space": "oklch",
+        "dH": 120,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "spaces where a third system contributes",
+      "interaction": "the triad marks a room whose lighting the player did not fully cause, which is a standing invitation to work out who did.",
+      "role": "emitted or environmental"
+    },
+    "Derived.Amber.triad.240": {
+      "hex": "#b799fa",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "triad.240",
+      "family": "triadic",
+      "derivation": {
+        "space": "oklch",
+        "dH": 240,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "spaces where a third system contributes",
+      "interaction": "the triad marks a room whose lighting the player did not fully cause, which is a standing invitation to work out who did.",
+      "role": "emitted or environmental"
+    },
+    "Derived.Amber.square.90": {
+      "hex": "#4ccb65",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "square.90",
+      "family": "tetradic",
+      "derivation": {
+        "space": "oklch",
+        "dH": 90,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "reflection chains across a large volume",
+      "interaction": "four hues from one source means the player built a chain. This is the palette of a space someone made rather than found.",
+      "role": "emitted or environmental"
+    },
+    "Derived.Amber.square.270": {
+      "hex": "#e77fe7",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "square.270",
+      "family": "tetradic",
+      "derivation": {
+        "space": "oklch",
+        "dH": 270,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "reflection chains across a large volume",
+      "interaction": "four hues from one source means the player built a chain. This is the palette of a space someone made rather than found.",
+      "role": "emitted or environmental"
+    },
+    "Derived.Amber.warmed": {
+      "hex": "#da7d00",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "warmed",
+      "family": "temperature",
+      "derivation": {
+        "space": "oklch",
+        "dK": 2200,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "the emitter at different energies",
+      "interaction": "warmed and cooled are the SAME LIGHT at different temperatures — a physical state the player alters by physical means, never with a colour picker.",
+      "role": "emitted or environmental"
+    },
+    "Derived.Amber.cooled": {
+      "hex": "#ff7a00",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "cooled",
+      "family": "temperature",
+      "derivation": {
+        "space": "oklch",
+        "dK": -2000,
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "the emitter at different energies",
+      "interaction": "warmed and cooled are the SAME LIGHT at different temperatures — a physical state the player alters by physical means, never with a colour picker.",
+      "role": "emitted or environmental"
+    },
+    "Derived.Amber.filtered": {
+      "hex": "#728a00",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "filtered",
+      "family": "interaction",
+      "derivation": {
+        "space": "oklch",
+        "filter": true,
+        "partner": "Discovery.NeonGreen",
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "amber through blue-absorbing material, and amber superposed on the high-state blue",
+      "interaction": "the filtered product is how a player discovers that a material can take a colour away. That discovery is the doorway to the whole optics layer.",
+      "role": "interaction product"
+    },
+    "Derived.Amber.mixed": {
+      "hex": "#f7ff15",
+      "status": "DERIVED — a seed, not a limit. Not an anchor. Not part of a master palette.",
+      "derived_from": "Warm.Amber",
+      "anchor_hex": "#FF8A00",
+      "relation": "mixed",
+      "family": "interaction",
+      "derivation": {
+        "space": "oklch",
+        "mix": true,
+        "partner": "Discovery.NeonGreen",
+        "note": "Re-run this operation at any other parameter value to obtain colours that are not in this file. The relation is the grammar; the entry is one sample of it."
+      },
+      "semantic": "WARM ILLUMINATION / revelation / local certainty",
+      "appears_in": "amber through blue-absorbing material, and amber superposed on the high-state blue",
+      "interaction": "the filtered product is how a player discovers that a material can take a colour away. That discovery is the doorway to the whole optics layer.",
+      "role": "interaction product"
+    }
+  }
+}

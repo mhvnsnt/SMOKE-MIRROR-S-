@@ -47,7 +47,9 @@
       "additionalProperties": true
     },
     "negative_space_ratio": { "type": "number", "minimum": 0, "maximum": 1 },
-    "anchor_ref": { "type": "string", "$comment": "for spaces outside the complex: the persistent connection back to it. See world.schema.json." },
+    "completed": { "not": {}, "$comment": "LAW 17 — FORBIDDEN" },
+    "holds_history": { "const": true, "$comment": "may only ever be true — surfaces take marks, volumes take structures, materials record damage, places can be made private" },
+    "anchor_ref": { "type": "string", "$comment": "for spaces outside the complex: the persistent connection back to it. See world-state.schema.json." },
     "budget": { "type": "object", "additionalProperties": true }
   },
   "additionalProperties": true

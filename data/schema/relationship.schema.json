@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoke-and-mirrors/schema/relationship.schema.json",
+  "title": "Relationship",
+  "version": 1,
+  "$comment": "One shape for every relationship in the universe: species to species, species to society, society to society, actor to place, player to anything. Directed, historical and asymmetric by construction. `kind` and the participant types are free strings — there is no ERelationshipType and no ranking of participants.",
+  "type": "object",
+  "required": ["kind", "from", "to", "directed"],
+  "properties": {
+    "kind": { "type": "string", "minLength": 1, "$comment": "predation | mutualism | competition | alliance | rivalry | trade | tribute | kinship | war | truce | refuge | debt | obligation | hybridisation | hunted | revered | avoided | displaced | commodified | inhabited | memorialised | ... OPEN" },
+    "from": { "type": "string", "$comment": "any entity id — a species, a society, a faction, a place, an object, the player. Entities are not typed into castes." },
+    "to": { "type": "string" },
+    "directed": { "const": true, "$comment": "may only ever be true. A's edge to B is a SEPARATE RECORD from B's edge to A and the two may disagree. Storing one scalar for a pair is forbidden." },
+    "strength": { "type": "number" },
+    "valence": { "type": "number", "$comment": "optional; NEVER a morality score and never surfaced to the player as one" },
+    "history_refs": { "type": "array", "items": { "type": "string" }, "$comment": "the events that produced this edge. An edge with no history is an assertion, not a relationship." },
+    "established": {}, "changed": {},
+    "contested_by": { "type": "array", "items": { "type": "string" }, "$comment": "internal factions that disagree with their own society's stance. Relationships are held by distributions, not by monoliths." },
+    "known_to": { "type": "array", "items": { "type": "string" }, "$comment": "who is aware this edge exists. The player may hold a relationship they do not know about." },
+    "announced_to_player": { "const": false, "$comment": "Law 6. No REPUTATION INCREASED, no faction meter, no standing bar." },
+    "reputation_scalar": { "not": {}, "$comment": "FORBIDDEN. The player is one more actor with directed, historical, asymmetric edges — never a slider." },
+    "participant_rank": { "not": {}, "$comment": "FORBIDDEN. No participant in a relationship is ranked above another." }
+  },
+  "additionalProperties": true
+}

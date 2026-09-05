@@ -19,7 +19,7 @@
       "description": "Deltas propagate across the scale ladder. A change outside affects the complex and a change in the complex affects outside — the same edges running with a larger participant set, not a special feature.",
       "properties": {
         "propagates_to": { "type": "array", "items": { "type": "string" } },
-        "anchor_ref": { "type": "string", "$comment": "reference to the complex. See world.schema.json anchor invariant." }
+        "anchor_ref": { "type": "string", "$comment": "reference to the complex. See world-state.schema.json anchor invariant." }
       },
       "additionalProperties": true
     },

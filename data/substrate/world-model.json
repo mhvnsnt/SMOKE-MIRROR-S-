@@ -14,6 +14,14 @@
 
   "prime_rule": "The brutalist complex is the player's INITIAL COSMOLOGICAL PRISON, not the universe. Around 75-90% of the first arc it breaks open into a world whose scale and biological/cultural complexity dwarf everything the player previously understood. The outer world is not a handcrafted biome bolted on at the end — it is the SAME SUBSTRATE producing a different manifestation.",
 
+  "nothing_is_a_phase": {
+    "status": "HARD RULE — LAW 17",
+    "invariant": "Progression is not the completion of worlds. Progression is the accumulation of access, knowledge, capability, consequence and memory within a world that persists.",
+    "consequence_for_this_file": "The layers below are DESCRIPTIONS OF WHAT THE PLAYER HAS ACCESS TO, never containers that open and close. No layer is entered, exited, finished or left behind. A player in layer.outer_world is still in layer.complex; they simply have more world.",
+    "the_player_does_not_know": "Nothing tells the player there is an outside. No objective, marker, hint or dialogue points at escape. One player finds a way out in hour three; another spends four hundred hours inside and never does. Both are correct.",
+    "model": "data/substrate/history-model.json"
+  },
+
   "the_lie_at_world_scale": "The player believes they have been exploring a brutalist prison. They have actually been learning how to interact with a much larger universe. Every skill learned inside the complex — optics, materials, geometry, destruction, spatial reading — is the vocabulary the outer world is also written in.",
 
   "layers": {

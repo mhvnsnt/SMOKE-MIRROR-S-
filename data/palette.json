@@ -6,7 +6,14 @@
 
   "token_namespace": {
     "note": "Nothing in gameplay code names a hex. Colors resolve through these tokens. Procedural colors are generated into the same namespace at runtime.",
-    "roots": ["Ambient.*", "Discovery.*", "Warm.*", "Optical.Target.*", "Procedural.*"]
+    "roots": ["Ambient.*", "Discovery.*", "Warm.*", "Optical.Target.*", "Derived.*", "Procedural.*"],
+    "derived_namespace": {
+      "root": "Derived.*",
+      "file": "data/palette-derived.json",
+      "generated_by": "tools/derive-palette.mjs",
+      "what": "96 contextual colours derived from the four anchors by colour-theory relation, each recording the operation that produced it and where it appears in the world.",
+      "rule": "STILL NOT A MASTER PALETTE. They are seeds produced by 24 relations over 4 anchors; running any relation at a different parameter yields a colour that is not in the file and is equally canonical. The anchors below remain authoritative and untouched."
+    }
   },
 
   "opening_palette": {

@@ -1,6 +1,6 @@
 # 02 — THE IMMUTABLE LAWS
 
-Sixteen laws. Every one of them is a *never*. They bind designers, engineers,
+Seventeen laws. Every one of them is a *never*. They bind designers, engineers,
 content agents, and procedural generators equally.
 
 ---
@@ -242,6 +242,66 @@ The operational form of this law is the **Lyra Baseline Verification Rule**
 (D7): the complete Lyra Starter Game is the development starting state, never a
 player-facing shipping state, and its purpose is to provide a known-good
 substrate — not to define what players are shown.
+
+## LAW 17 — NOTHING IS COMPLETED
+
+> Progression is not the completion of worlds. Progression is the accumulation
+> of access, knowledge, capability, consequence and memory within a world that
+> persists.
+
+A mission can be completed. A discovery can happen. A structure can be
+destroyed. A route can be escaped. A mystery can be understood.
+
+**The place cannot be completed.** Places, consequences, memories, artifacts,
+relationships and possibilities remain. The player can return, alter them, build
+on them, destroy them, memorialise them, or leave them alone.
+
+Forbidden, in data and in code:
+
+- a `completed` flag on any place, region, sector, space or world
+- a phase, chapter or level identifier that gates whether a place is simulated
+- unloading a region from the canonical world model because the player moved on
+- content that becomes unreachable because progression advanced
+- a "return to previous area" feature — returning is not a feature, it is the
+  default condition of every place
+
+### The complex is an anchor, not a phase
+
+The brutalist complex remains a persistent, physically meaningful location for
+the entire life of the world. On reaching the outer world it becomes safehouse,
+headquarters, workshop, storage, experimentation space and return point. It is
+never deleted, never unloaded from the canonical world model, never replaced,
+and never rendered obsolete merely because the player discovered a larger world.
+
+### The player authors meaning; the world never names it
+
+A player arranges objects and decides that arrangement is a shrine. Another
+player walks past the same location and sees nothing. Both are correct.
+
+Never `You have created a shrine.` Never a landmark notification, never an
+achievement for a player-authored arrangement, never a UI that classifies what
+a player made. The world simulates it exactly as it simulates anything else.
+
+### The player does not begin knowing there is an outside
+
+No objective, marker, hint or line of dialogue points at escape. The complex
+must be rich enough to be a whole world for a player who never leaves it, and
+one player may find a way out in hour three while another spends four hundred
+hours inside. Both are correct. When someone does emerge, the world changes
+around them — no title card, no act announcement. The revelation is theirs.
+
+This law is the reason the substrate generates **the conditions for history**
+rather than terrain:
+
+    WORLD → SPACE → MATERIAL → OBJECT → INTERACTION → PLAYER ACTION
+      → CONSEQUENCE → PERSISTENCE → MEMORY / MEANING → WORLD CHANGES
+      → FUTURE INTERACTIONS
+
+A wall is never `Wall(position, material)`. It becomes wall + damage + paint +
+lighting + objects placed nearby + player history + environmental changes +
+other actors' reactions — and none of those states is a completed phase.
+
+Machine-readable form: `/data/substrate/history-model.json`.
 
 ---
 

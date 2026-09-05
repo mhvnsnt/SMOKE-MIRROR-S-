@@ -15,11 +15,11 @@
     "category": { "type": "string" },
     "optical_profile": {
       "type": "string",
-      "enum": ["Matte", "Mirror", "Chrome", "ColoredGlass", "Prism", "Absorber", "Phosphor", "Void"]
+      "$comment": "OPENED. Was a closed enum of eight profiles, which was exactly the ceiling data/schema forbids. Known profiles — Matte, Mirror, Chrome, ColoredGlass, Prism, Absorber, Phosphor, Void — are EXAMPLES of optical parameter combinations resolved through data/substrate/material-model.json. A new profile is a data change."
     },
     "material_family": { "type": "string" },
     "mass": { "type": "number", "exclusiveMinimum": 0 },
-    "collision_type": { "type": "string", "enum": ["simple", "complex", "convex_decomposition", "none"] },
+    "collision_type": { "type": "string", "$comment": "OPENED. Known: simple, complex, convex_decomposition, none. A new representation must not require a schema change." },
     "fragility": { "type": "number", "minimum": 0, "maximum": 1 },
     "scale_limits": {
       "type": "object",
@@ -38,7 +38,7 @@
     "source": {
       "type": "object",
       "properties": {
-        "format": { "type": "string", "enum": ["glb", "gltf", "uasset", "procedural"] },
+        "format": { "type": "string", "$comment": "OPENED. Known: glb, gltf, uasset, procedural. The loader sits behind IProceduralAssetProvider (D4); adding a format is an implementation, not a redesign." },
         "path": { "type": "string" },
         "runtime_loaded": { "type": "boolean" }
       },

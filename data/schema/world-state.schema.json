@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://smoke-and-mirrors/schema/world.schema.json",
+  "$id": "https://smoke-and-mirrors/schema/world-state.schema.json",
   "title": "World Model",
   "version": 1,
   "$comment": "The canonical world. Contains the anchor invariant, the scale ladder and the domain states. Progression is a CAPABILITY AND REVELATION CURVE; nothing here may be gated on an act number or a completion percentage.",
@@ -60,6 +60,10 @@
           "id": { "type": "string" },
           "scale": { "type": "string" },
           "space": { "$ref": "space.schema.json" },
+          "completed": { "not": {}, "$comment": "LAW 17 — FORBIDDEN. Nothing in the world is truly completed." },
+          "phase": { "not": {}, "$comment": "LAW 17 — FORBIDDEN. Nothing is a phase." },
+          "unloaded_when_inactive": { "const": false, "$comment": "may only ever be false — a region is never removed from the canonical model because the player moved on" },
+          "continues_while_player_elsewhere": { "const": true, "$comment": "may only ever be true" },
           "anchor_ref": { "type": "string", "$comment": "REQUIRED for any region outside the complex: the persistent reference back to the anchor. A region with no path home is a schema error." },
           "domains_bound": { "type": "array", "items": { "type": "string" } },
           "climate": { "$ref": "ecology.schema.json" },
@@ -93,7 +97,24 @@
         "capability_ref": { "type": "string", "$comment": "data/capability-ladder.json" },
         "revelation_ref": { "type": "string", "$comment": "data/revelation-curve.json" },
         "gated_on_act_number": { "const": false },
-        "gated_on_percentage": { "const": false }
+        "gated_on_percentage": { "const": false },
+        "definition": { "const": "Progression is not the completion of worlds. Progression is the accumulation of access, knowledge, capability, consequence and memory within a world that persists." },
+        "state": {
+          "type": "object",
+          "description": "LAW 17. Progression state describes what the player KNOWS, CAN DO and CAN REACH. It never marks a location or a world as completed.",
+          "properties": {
+            "knows": { "type": "array", "items": { "type": "string" }, "$comment": "understandings the player has arrived at. Never displayed as a checklist (Laws 2, 3)." },
+            "can_do": { "type": "array", "items": { "type": "string" }, "$comment": "capabilities, held because they were acquired in the world — never granted by a level" },
+            "can_reach": { "type": "array", "items": { "type": "string" }, "$comment": "access. Access is gained; it is never revoked by progressing." },
+            "consequences": { "type": "array", "items": { "type": "string" } },
+            "memory": { "type": "array", "items": { "type": "string" }, "$comment": "the player's accumulated history in the world, which is part of the universe" },
+            "completed_locations": { "not": {}, "$comment": "FORBIDDEN" },
+            "completed_worlds": { "not": {}, "$comment": "FORBIDDEN" },
+            "percent_complete": { "not": {}, "$comment": "FORBIDDEN" }
+          },
+          "additionalProperties": true
+        },
+        "escape_is_a_mission": { "const": false, "$comment": "LAW 17 — there is no escape mission, objective, tutorial or hint. The player may never learn there is an outside." }
       },
       "additionalProperties": true
     },
