@@ -42,12 +42,13 @@ if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdenti
 
 # ── Detect installed Unreal Engine versions ─────────────────────────────────
 Say "`nDetecting Unreal Engine installations..."
-$engines = @()
+$engines = @()   # array-forced; a single match must not unwrap to a scalar
 foreach ($root in @("C:\Program Files\Epic Games", "D:\Program Files\Epic Games", "C:\Epic Games", "D:\Epic Games")) {
     if (Test-Path $root) {
-        Get-ChildItem $root -Directory -Filter "UE_*" -ErrorAction SilentlyContinue | ForEach-Object {
-            if (Test-Path (Join-Path $_.FullName "Engine\Build\BatchFiles\RunUAT.bat")) {
-                $engines += [pscustomobject]@{ Version = $_.Name -replace '^UE_',''; Path = $_.FullName }
+        $dirs = @(Get-ChildItem $root -Directory -Filter "UE_*" -ErrorAction SilentlyContinue)
+        foreach ($d in $dirs) {
+            if (Test-Path (Join-Path $d.FullName "Engine\Build\BatchFiles\RunUAT.bat")) {
+                $engines += [pscustomobject]@{ Version = $d.Name -replace '^UE_',''; Path = $d.FullName }
             }
         }
     }
@@ -131,7 +132,7 @@ Start-Service "actions.runner.*"
 
 # ── Verify. Never just claim success. ───────────────────────────────────────
 Say "`n=== VERIFICATION ==="
-$svc = Get-Service "actions.runner.*" -ErrorAction SilentlyContinue
+$svc = @(Get-Service "actions.runner.*" -ErrorAction SilentlyContinue) | Select-Object -First 1
 if ($svc -and $svc.Status -eq "Running") { Good "service Running ($($svc.Name))" } else { Bad "service not Running: $($svc.Status)"; exit 1 }
 
 $uat = Join-Path $UnrealEngineRoot "Engine\Build\BatchFiles\RunUAT.bat"
