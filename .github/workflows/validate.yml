@@ -1,0 +1,134 @@
+name: Validate
+
+# Runs on GitHub-hosted runners. Requires NO self-hosted machine and no human
+# action. This cannot produce an APK — only the Unreal runner can — but it
+# catches the regressions that would otherwise waste an Unreal build cycle,
+# and it runs the Act 0 harness on every push.
+#
+# Deliberately does NOT pull LFS content: it verifies pointers are well-formed
+# instead. Downloading 2.2 GB per run would burn LFS bandwidth for no gain.
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repository:
+    name: Repository integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false   # pointers only — see note above
+
+      - name: Unreal project structure
+        run: |
+          fail=0
+          check() { if [ -e "$1" ]; then echo "  OK    $1"; else echo "  FAIL  $1"; fail=1; fi; }
+          echo "== project structure (D8: .uproject at repository root) =="
+          check Lyra.uproject
+          check Config
+          check Content
+          check Plugins
+          check Source
+          check Plugins/GameFeatures/ShooterCore
+          check Plugins/GameFeatures/ShooterMaps
+          check Plugins/GameFeatures/TopDownArena
+          check Plugins/GameFeatures/ShooterExplorer
+          check Plugins/GameFeatures/ShooterTests
+          exit $fail
+
+      - name: Engine version is pinned at 5.3 (D2)
+        run: |
+          v=$(python3 -c "import json;print(json.load(open('Lyra.uproject'))['EngineAssociation'])")
+          echo "  EngineAssociation = $v"
+          [ "$v" = "5.3" ] || { echo "  FAIL  D2 pins the engine at 5.3"; exit 1; }
+          echo "  OK    matches D2"
+
+      - name: Git LFS is engaged
+        run: |
+          echo "== .gitattributes rules =="
+          grep -c "filter=lfs" .gitattributes
+          echo "== sampled .uasset files must be well-formed LFS pointers =="
+          n=0; bad=0
+          while IFS= read -r f; do
+            n=$((n+1))
+            head -1 "$f" | grep -q "^version https://git-lfs" || { echo "  FAIL  not a pointer: $f"; bad=$((bad+1)); }
+          done < <(find Content Plugins -name '*.uasset' 2>/dev/null | head -50)
+          echo "  checked $n assets, $bad bad"
+          [ "$n" -gt 0 ] || { echo "  FAIL  no .uasset found — did the transplant land?"; exit 1; }
+          [ "$bad" -eq 0 ] || exit 1
+          echo "  OK    LFS engaged"
+
+      - name: No build artifacts committed
+        run: |
+          if git ls-files | grep -E '(^|/)(Binaries|Intermediate|Saved|DerivedDataCache)/|_BuiltData\.uasset$' | head -5; then
+            echo "  FAIL  regenerable build output is tracked"; exit 1
+          fi
+          echo "  OK    no Binaries/Intermediate/Saved/DerivedDataCache tracked"
+
+  spec:
+    name: Canonical spec (/data)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: false }
+
+      - name: Every /data file is valid JSON
+        run: |
+          python3 - <<'PY'
+          import json, glob, sys
+          bad = 0
+          for f in sorted(glob.glob('data/**/*.json', recursive=True)):
+              try:
+                  json.load(open(f)); print('  OK   ', f)
+              except Exception as e:
+                  print('  FAIL ', f, e); bad += 1
+          sys.exit(1 if bad else 0)
+          PY
+
+      - name: Identity colours present and anchors intact (D3, Law 14)
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          p = json.load(open('data/palette.json'))
+          tk = p['opening_palette']['tokens']
+          expect = {
+              'Ambient.DeepBlue':     '#081052',
+              'Discovery.NeonGreen':  '#72FF18',
+              'Ambient.RoyalBlue':    '#4000FF',   # ESTABLISHED ANCHOR — never replaced
+              'Warm.Amber':           '#FF8A00',   # ESTABLISHED ANCHOR
+          }
+          bad = 0
+          for k, v in expect.items():
+              got = tk.get(k, {}).get('hex')
+              ok = got == v
+              print(f"  {'OK  ' if ok else 'FAIL'}  {k} = {got}")
+              if not ok: bad += 1
+          assert p.get('master_palette') is None, 'D3: there is no fixed master palette'
+          print('  OK    master_palette is null (D3)')
+          sys.exit(1 if bad else 0)
+          PY
+
+  preview:
+    name: Act 0 harness
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+
+      - name: Install Playwright
+        run: npm i -D playwright && npx playwright install --with-deps chromium
+
+      - name: Run the Act 0 regression test
+        run: |
+          node server.js &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/ >/dev/null && break; sleep 1; done
+          node app/preview/test/act0.spec.mjs
