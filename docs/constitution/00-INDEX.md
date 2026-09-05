@@ -11,7 +11,7 @@ implementation is wrong.
 | Section | Status |
 | --- | --- |
 | 01 Identity | Frozen |
-| 02 Immutable Laws | Frozen — fifteen laws |
+| 02 Immutable Laws | Frozen — seventeen laws |
 | 03 The Systems Lie | Frozen |
 | 04 Act 0 | Frozen in structure, open in tuning |
 | 05 World Substrate | Frozen — 9 components, 10 domains |
@@ -31,6 +31,9 @@ implementation is wrong.
 | 19 Act Structure & Pacing | Frozen |
 | 20 Capability Ladder | Frozen in principle, deliberately uncommitted in detail |
 | 21 The Revelation Curve | Frozen |
+| 22 The Visual Substrate | Frozen in rule (open by construction), open in vocabulary |
+| 23 World Layers and the Anchor | Frozen — the anchor invariant is not negotiable |
+| 24 Life, Ecology and Culture | Frozen in rule; dormant until the outer world |
 
 "Frozen" means: do not change without a deliberate constitutional amendment.
 "Open" means: expected to be tuned during production, within the frozen rules.
@@ -48,6 +51,9 @@ implementation is wrong.
 9. `17-WORLD-DIRECTOR.md` — how content is proposed rather than scripted
 10. `18-OPEN-WORLD.md` — regions, missions, contracts, events, freedom
 11. `19-ACT-STRUCTURE.md` — Act 0 → IV, the pacing hierarchy, the first hour
+12. `22-VISUAL-SUBSTRATE.md` — open by construction: how the universe is represented
+13. `23-WORLD-LAYERS.md` — the complex as anchor, and the world beyond it
+14. `24-LIFE-AND-CULTURE.md` — species and societies generated from conditions
 12. `20-CAPABILITY-LADDER.md` — tools, destruction, the late arrival of conflict
 13. `21-REVELATION-CURVE.md` — the 30–40 hour crack and the unknown-unknown layer
 

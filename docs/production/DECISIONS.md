@@ -375,3 +375,53 @@ a new game at all.
 - Never require the player to understand the underlying system.
 - Never reset the world simply because a new progression layer appears.
 - Never hard-code the future narrative into today's mechanics.
+
+---
+
+## D15 — THE LIFE AND CULTURE DOMAINS ARE DESIGNED, AT OWNER DIRECTION
+
+**Decided.** `BIOLOGY`, `SPECIES`, `CLIMATE`, `ECOLOGY`, `CULTURE`, `SOCIETY`,
+`LANGUAGE`, `TECHNOLOGY`, `FACTION`, `RELATIONSHIPS` and `HISTORY` are modelled
+now, dormant until the outer world.
+
+`05-WORLD-SUBSTRATE.md` records `Entity` as *deliberately not designed* —
+reserved room, on the grounds that designing it early would convert the game's
+best future surprises into today's checklist. The owner has now specified its
+content directly, and Law 14 makes the owner's specification the anchor.
+
+The scope that makes both true: the **reserved slot stays open** for categories
+nobody has thought of, the registry that holds it is not a finite enum, and
+`Time` remains dormant and undesigned. What was designed is what the owner
+specified, and no more.
+
+The reason it is designed now rather than later: the schema must be *capable of
+representing* the outer world from the beginning so nothing has to be torn out
+when it arrives. Content is not being built. `23-WORLD-LAYERS.md` and
+`24-LIFE-AND-CULTURE.md` are the design; the generators are dormant.
+
+## D16 — OPEN BY CONSTRUCTION IS A TEST, NOT A POLICY
+
+**Decided.** The prohibition on finite universe enums is enforced by
+`tests/substrate.test.mjs` and by a CI job, not by review.
+
+A closed `enum` anywhere in `/data/schema/` fails the build. Identifiers for
+universe concepts are free strings resolved through registries. The
+open-construction test generates identifiers at run time, asserts they exist
+nowhere in the repository, drives them through generation → runtime →
+interaction → persistence → reload, and then verifies by sha256 that no schema
+file and no substrate module changed.
+
+Consequence, applied immediately: `data/schemas/asset-metadata.schema.json`
+predates this decision and contained a closed eight-value optical-profile enum.
+That was exactly the ceiling the decision forbids, so it was opened. The known
+values survive as documented examples. Nothing was deleted.
+
+## D17 — GENERATED DATA IS REGENERABLE OR IT IS NOT CANONICAL
+
+**Decided.** `data/palette-derived.json` and `data/palette-families.json` are
+**outputs**. CI regenerates both and fails if the result differs by a byte.
+
+They may not be hand-edited. To change a colour, change the anchor, the
+relation, or the parameter — never the output. This is what keeps the 96
+derived colours a *sample of a family* rather than quietly becoming the master
+palette that D3 forbids.

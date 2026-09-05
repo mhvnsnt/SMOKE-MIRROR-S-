@@ -30,10 +30,21 @@ pipeline in `constitution/10`. **The architecture is not committed to it** — i
 sits behind `IProceduralAssetProvider` alongside a future loader and a native UE
 path, so a failed verification costs an implementation, not a redesign.
 
-### Everything else — gaps to survey
+### Everything else — SURVEYED
 
-Surveyed only after the constitution is frozen and existing repos are
-inventoried. Capabilities still needing a decision:
+The survey is done: **`OPEN-SOURCE-SURVEY.md`** (2026-09-05) covers material
+authoring, procedural geometry, runtime procedural generation, glass and
+transmission, mirrors and reflections, decals, volumetrics, atmospheric
+rendering, Niagara, procedural textures, terrain, runtime asset loading, mesh
+generation and shader utilities — with repository, licence, UE compatibility,
+dependencies, what each actually contributes, integrate-or-reference, and what
+it overlaps in UE or Lyra.
+
+Result: one dependency proposed (glTFRuntime, behind the D4 wrapper).
+Everything else is engine-native or ours. Nothing is VERIFIED, because
+verification needs a UE 5.3 build machine.
+
+The original list of capabilities needing a decision, now answered there:
 
 - mobile input helpers (likely: none needed, Enhanced Input suffices)
 - controller glyph asset sets and licensing
