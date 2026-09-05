@@ -11,7 +11,9 @@
 param (
     [Parameter(Mandatory=$true)][string]$RepositoryUrl,
     [Parameter(Mandatory=$true)][string]$RunnerToken,
-    [string]$UnrealEngineRoot = "C:\Program Files\Epic Games\UE_5.4",
+    # D2: the engine is PINNED at 5.3. Lyra.uproject declares EngineAssociation 5.3.
+    # Building with 5.4 against a 5.3 project is a version mismatch, not an upgrade.
+    [string]$UnrealEngineRoot = "C:\Program Files\Epic Games\UE_5.3",
     [string]$RunnerName = "Unreal-Local-Builder"
 )
 
@@ -40,4 +42,36 @@ Write-Host "Configuring GitHub Actions Runner with tags 'self-hosted', 'unreal'.
 Write-Host "Starting runner service..."
 Start-Service "actions.runner.*"
 
-Write-Host "Bootstrap Complete. Runner is active and listening for Unreal build jobs."
+# Verify rather than assume. A silent failure here is what leaves a job
+# queued forever with no signal.
+Write-Host ""
+Write-Host "=== VERIFICATION ==="
+
+$svc = Get-Service "actions.runner.*" -ErrorAction SilentlyContinue
+if ($svc -and $svc.Status -eq "Running") {
+    Write-Host "  OK    runner service is Running ($($svc.Name))"
+} else {
+    Write-Error "  FAIL  runner service is not Running. Status: $($svc.Status)"
+}
+
+if (Test-Path $UnrealEngineRoot) {
+    Write-Host "  OK    UNREAL_ENGINE_ROOT exists: $UnrealEngineRoot"
+} else {
+    Write-Error "  FAIL  UNREAL_ENGINE_ROOT does not exist: $UnrealEngineRoot"
+    Write-Host "        D2 pins the engine at 5.3. Install UE 5.3 or pass -UnrealEngineRoot."
+}
+
+$uat = Join-Path $UnrealEngineRoot "Engine\Build\BatchFiles\RunUAT.bat"
+if (Test-Path $uat) { Write-Host "  OK    RunUAT.bat found" }
+else { Write-Error "  FAIL  RunUAT.bat missing at $uat" }
+
+if (Get-Command git-lfs -ErrorAction SilentlyContinue) {
+    Write-Host "  OK    git-lfs present"
+} else {
+    Write-Error "  FAIL  git-lfs NOT installed. The checkout will yield pointer files and the cook will fail."
+}
+
+Write-Host ""
+Write-Host "Bootstrap complete. Labels: self-hosted, unreal"
+Write-Host "A queued job matching those labels will be claimed automatically."
+Write-Host "Confirm at: $RepositoryUrl/settings/actions/runners"
