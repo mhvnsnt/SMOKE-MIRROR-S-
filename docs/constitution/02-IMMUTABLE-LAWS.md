@@ -1,6 +1,6 @@
 # 02 — THE IMMUTABLE LAWS
 
-Fifteen laws. Every one of them is a *never*. They bind designers, engineers,
+Sixteen laws. Every one of them is a *never*. They bind designers, engineers,
 content agents, and procedural generators equally.
 
 ---
@@ -192,6 +192,43 @@ Both halves are required and they are in tension on purpose.
 
 This is the strictest form of the Four Questions (Law 9) and it is the test that
 decides whether a proposed feature belongs in Smoke & Mirrors at all.
+
+## LAW 16 — THE LYRA COMPLETENESS PRINCIPLE
+
+> Smoke & Mirrors begins from the complete Lyra Starter Game experience and
+> architecture. Systems are not removed merely because Smoke & Mirrors does not
+> expose them initially. Lyra functionality may remain dormant, be extended, be
+> progressively replaced, or become the implementation substrate for Smoke &
+> Mirrors capabilities. Visible Lyra identity is progressively replaced by
+> Smoke & Mirrors identity without sacrificing the completeness of the
+> underlying game framework.
+
+We are not building a small prototype that borrows Lyra pieces. We start with a
+complete game and transform it until the player eventually realises the game
+they thought they were playing was only the first layer.
+
+**If Lyra already solved something, we inherit the solution.** A system may sit
+dormant for forty hours — that is not waste, it is precisely what this game
+requires.
+
+### Retained is not activated
+
+This law does not conflict with Laws 2 and 3, because Lyra's own architecture
+separates the two concepts. A Game Feature plugin shipping as
+`EnabledByDefault: false` / `ExplicitlyLoaded: true` is compiled, complete and
+present while contributing no actors, no input, and no UI until an Experience
+names it.
+
+    Retained ≠ activated.
+
+An inactive Game Feature is genuinely absent from the player's game and
+completely present in ours. The absence the player experiences is real (Law 3),
+and no ceiling is visible (Law 2), while nothing has been amputated.
+
+**Where the two would genuinely conflict — a shipped build whose front end
+displays game modes, an inventory, or a weapon HUD before the player has taken a
+step in the dark — Laws 2 and 3 win.** Completeness governs what we keep, never
+what the player is shown.
 
 ---
 

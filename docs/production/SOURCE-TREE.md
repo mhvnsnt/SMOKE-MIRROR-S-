@@ -1,12 +1,31 @@
 # PLANNED SOURCE TREE
 
-The Unreal project. Names are the intended shape; the module and content root
-naming decision is in `LYRA-INTEGRATION.md` and must be made **once, early**.
+> **Reshaped by D1a / Law 16.** The project *is* the complete Lyra Starter Game,
+> renamed. Smoke & Mirrors is added as a Game Feature plugin plus additive
+> components on the core module — it does not replace Lyra's tree. See
+> `LYRA-RECONSTRUCTION-AUDIT.md`.
 
-    SmokeAndMirrors/
+    <RenamedLyraProject>/
+    ├── Source/<Game>/            ← the full Lyra runtime + editor modules, kept
+    ├── Plugins/                  ← all 13 Lyra plugins, kept
+    ├── Plugins/GameFeatures/
+    │   ├── ShooterCore/          ← registered, INACTIVE
+    │   ├── ShooterMaps/          ← registered, INACTIVE
+    │   ├── TopDownArena/         ← registered, INACTIVE
+    │   ├── ShooterExplorer/      ← registered, INACTIVE
+    │   ├── ShooterTests/         ← kept, used
+    │   └── SmokeMirrors/         ← NEW — the only feature Act 0's Experience enables
+    ├── Config/                   ← full Lyra config incl. Android, kept
+    └── Content/                  ← full Lyra content, progressively re-skinned
+
+The layout below describes the **SmokeMirrors** feature plugin and the additive
+components, not a replacement project. Names are the intended shape; the
+project/module rename happens once, early (audit step 2).
+
+    Plugins/GameFeatures/SmokeMirrors/
     │
     ├── Source/
-    │   └── SmokeAndMirrors/
+    │   └── SmokeMirrorsRuntime/
     │
     │       ├── Core/
     │       │   ├── SAMGameMode
@@ -56,9 +75,6 @@ naming decision is in `LYRA-INTEGRATION.md` and must be made **once, early**.
     │           ├── LightInteractionComponent
     │           └── CameraComponent            ← modular, one mode exposed (08)
     │
-    ├── Plugins/
-    │   └── glTFRuntime/                       ← candidate, pending verification
-    │
     └── Content/
         ├── Materials/
         ├── Optics/
@@ -68,6 +84,13 @@ naming decision is in `LYRA-INTEGRATION.md` and must be made **once, early**.
 ## Notes
 
 - **No Bannon namespace, dependency, or shared character assumption anywhere.**
+- Smoke & Mirrors is a Game Feature plugin so that Act 0's Experience can enable
+  it and nothing else. That single fact is what makes the opening's emptiness
+  genuine rather than stripped-out (Law 16).
+- `CameraMode_FirstPerson` extends Lyra's existing `ULyraCameraMode` stack; it
+  does not replace the camera system.
+- The nine substrate components attach through `ModularGameplay`, already a
+  Lyra dependency — additive, no Lyra class modified.
 - `Substrate/` is built in full during V1 even though V1 exposes a fraction of
   it. This is the one thing that cannot be retrofitted (`constitution/05`).
 - `OpticalRaySubsystem` is deterministic C++ and is the authority on gameplay.
@@ -79,11 +102,17 @@ naming decision is in `LYRA-INTEGRATION.md` and must be made **once, early**.
 
 ## V1 build order
 
-1. `Player/` + `Core/` + input layer — walk in the dark on a real phone
-2. Act 0 level, hand-authored, no generation
-3. `Substrate/` components, exercised even where unexposed
-4. `Optics/` deterministic simulation — the carried amber emitter
-5. `World/PersistentActorSystem` — the switch state survives an app kill
-6. Polish Act 0 until it is extraordinary
+Superseded by the audit's dependency order — transplant everything unchanged and
+get a green build **first**, before any Smoke & Mirrors code exists:
+
+1. Transplant Lyra whole; green build on the self-hosted runner; launch to the
+   front end
+2. Rename project/module; replace `EpicSampleNameHash`
+3. Add the `SmokeMirrors` feature + its Experience; enable nothing else;
+   confirm the HUD comes up empty
+4. `CameraMode_FirstPerson`; grant only it
+5. The nine substrate components via `ModularGameplay`
+6. Act 0 map + the emergent-joystick touch layout
+7. Re-skin the front end; remove Lyra branding before any player build
 
 `Procedural/` and `Contracts/` are not V1.

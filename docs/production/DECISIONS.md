@@ -6,7 +6,8 @@ explicitly, in a commit that records what broke.
 
 | # | Decision | Status |
 | --- | --- | --- |
-| D1 | Clean project; port selected Lyra infrastructure | LOCKED |
+| D1 | ~~Clean project; port selected Lyra infrastructure~~ | **SUPERSEDED by D1a** |
+| D1a | Full Lyra Starter Game as the chassis; Smoke & Mirrors layers on top | LOCKED |
 | D2 | Pin UE 5.3 | LOCKED |
 | D3 | No fixed master palette; Act 0 palette is provisional; established colors are anchors | LOCKED |
 | D4 | Asset loading is plugin-agnostic; glTFRuntime unverified | LOCKED |
@@ -15,12 +16,48 @@ explicitly, in a commit that records what broke.
 
 ---
 
-## D1 — Clean project, port selected Lyra infrastructure
+## D1 — SUPERSEDED BY D1a
 
-Smoke & Mirrors is **not** a renamed Lyra project. Lyra stays a
-source/reference/infrastructure repository.
+*Original decision, retained for the record (Law 14 — anchors are not deleted):*
 
-**Port — steal the boring, solved engineering:**
+> Smoke & Mirrors is not a renamed Lyra project. Lyra stays a
+> source/reference/infrastructure repository. Port Enhanced Input, CommonUI,
+> GameSettings, platform abstraction, persistence, mobile config and CI; do not
+> inherit the shooter assumptions.
+
+**Reversed by the owner.** Reason: filtering Lyra down to selected
+infrastructure means spending months rebuilding menus, settings, input,
+character frameworks and inventory architecture before there is a game at all —
+and it discards solved engineering for no gain. The port/reject lists below
+survive as the *eventual* migration intent, not as a transplant filter.
+
+## D1a — Full Lyra Starter Game as the chassis
+
+**Start from the complete Lyra Starter Game and layer Smoke & Mirrors on top.**
+Nothing is amputated because Smoke & Mirrors does not need it on day one.
+
+    LYRA STARTER GAME  (complete: framework, experiences, front end, menus,
+    settings, input, characters, cameras, animation, abilities, equipment,
+    inventory, weapons, AI, multiplayer, maps, audio, VFX, platform support)
+            ↓
+    SMOKE & MIRRORS  (world object substrate: light, colour, matter, material,
+    geometry, physics, space, perception, persistence, time*, entity*)
+
+Constitutional form: **Law 16**. Full source audit:
+`LYRA-RECONSTRUCTION-AUDIT.md`. Machine-readable matrix:
+`data/lyra-migration-matrix.json`.
+
+The audit's headline finding is that Lyra's Experience + Game Feature system
+**already implements the Great Systems Lie** — a registered-but-inactive Game
+Feature is complete in the codebase and genuinely absent from the player's
+game. We inherit the mechanism rather than building it.
+
+Migration proceeds by `KEEP → EXTEND → RE-SKIN → REPLACE → DEFER`, and nothing
+is marked REMOVE.
+
+### What was originally listed to port *(now: what we extend first)*
+
+**Highest-value inherited systems:**
 
 - Enhanced Input
 - CommonUI
@@ -30,7 +67,7 @@ source/reference/infrastructure repository.
 - proven UE mobile configuration
 - useful build / CI infrastructure
 
-**Do not inherit — shooter assumptions carried in because they were already there:**
+**Deferred — kept intact and dormant, never built upon in V1:**
 
 - weapon-centric gameplay
 - shooter inventory architecture
@@ -38,7 +75,9 @@ source/reference/infrastructure repository.
 - shooter equipment assumptions
 - combat-first player architecture
 
-This keeps the project independent while still taking what is genuinely solved.
+These are not removed. `GameplayAbilities` in particular is a *public*
+dependency of the entire `LyraGame` module — "defer GAS" means do not build
+Smoke & Mirrors gameplay on it, never delete it.
 
 ## D2 — Pin UE 5.3
 

@@ -1,5 +1,13 @@
 # LYRA INTEGRATION
 
+> **This document's port/reject strategy is SUPERSEDED by D1a / Law 16.**
+> Smoke & Mirrors now starts from the *complete* Lyra Starter Game. The
+> authoritative source analysis is
+> [`LYRA-RECONSTRUCTION-AUDIT.md`](LYRA-RECONSTRUCTION-AUDIT.md); the
+> disposition table below survives as *eventual migration intent*, not as a
+> transplant filter. Nothing listed "do not take" is deleted — it is deferred,
+> intact and dormant.
+
 ## What Lyra actually is, here
 
 Verified in this session against `mhvnsnt/Lyra`:
@@ -18,11 +26,10 @@ Verified in this session against `mhvnsnt/Lyra`:
 
 It is a real, complete Unreal project. It is a legitimate 3D foundation.
 
-## What we take
+## Eventual migration intent
 
-Lyra is a **reference and a starting scaffold**, not a template to inherit
-wholesale. Take the parts that are infrastructure; leave the parts that are a
-different game.
+*(Superseded as a transplant filter — read as KEEP/EXTEND/DEFER instead. The
+full matrix is in the audit and in `data/lyra-migration-matrix.json`.)*
 
 | Lyra area | Disposition |
 | --- | --- |
@@ -48,9 +55,10 @@ to Smoke & Mirrors at the start, or start a clean project and port the
 infrastructure listed above. Do not defer this — renaming a UE module after a
 year of content is a multi-week hazard.
 
-**DECIDED — D1: clean project, port selected infrastructure.** Lyra stays a
-source/reference/infrastructure repository; Smoke & Mirrors is its own UE
-project. See `DECISIONS.md`.
+**SUPERSEDED — D1a: full Lyra Starter Game as the chassis.** The rename problem
+below is still real and still must be solved once, early: see step 2 of the
+audit's dependency order. `EpicSampleNameHash` (`451731683`) is replaced at the
+same time.
 
 **DECIDED — D2: engine pinned at UE 5.3.** It matches the Lyra source, avoids an
 engine migration running concurrently with everything else, and is a locked

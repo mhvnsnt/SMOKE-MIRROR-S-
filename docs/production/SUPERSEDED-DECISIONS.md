@@ -125,7 +125,30 @@ build briefs. See `constitution/07`.
 
 ---
 
-## 8. Combat-forward or weapon-forward framing — NEVER ADOPTED
+## 8. Clean project, filtered Lyra port — REVERSED (owner amendment, D1 → D1a)
+
+**Superseded:** Build Smoke & Mirrors as its own UE project and port only
+selected Lyra infrastructure — Enhanced Input, CommonUI, GameSettings, platform
+abstraction, persistence, mobile config, CI — while leaving Lyra's shooter
+architecture behind.
+
+**Now:** Start from the **complete** Lyra Starter Game as the chassis and layer
+Smoke & Mirrors on top. Nothing is amputated because Smoke & Mirrors does not
+expose it on day one. See Law 16 and `DECISIONS.md` D1a.
+
+**Why:** Filtering Lyra down means months rebuilding menus, settings, input,
+character frameworks and inventory architecture before there is a game at all,
+and throws away solved engineering for no gain. The source audit then found the
+decisive argument: Lyra's Experience + Game Feature system already implements
+the Great Systems Lie, so completeness and concealment are not in tension.
+
+**Note on the reversal itself:** D1 was a locked decision. It changed because
+the owner changed it, recorded here and in `DECISIONS.md` with the original text
+retained. That is the Law 14 procedure working, not an exception to it.
+
+---
+
+## 9. Combat-forward or weapon-forward framing — NEVER ADOPTED
 
 Recorded because it will keep suggesting itself: comparisons to GTA, Skyrim and
 Borderlands apply to **freedom, discovery, world structure, emergent events and

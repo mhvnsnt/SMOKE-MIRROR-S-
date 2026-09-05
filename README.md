@@ -41,6 +41,7 @@ the illusion.**
 | [`docs/constitution/04-ACT-0.md`](docs/constitution/04-ACT-0.md) | the first three minutes, beat by beat |
 | [`docs/constitution/05-WORLD-SUBSTRATE.md`](docs/constitution/05-WORLD-SUBSTRATE.md) | the architecture that makes the lie technically real |
 | [`docs/production/DECISIONS.md`](docs/production/DECISIONS.md) | **locked owner decisions — an agent may not change these** |
+| [`docs/production/LYRA-RECONSTRUCTION-AUDIT.md`](docs/production/LYRA-RECONSTRUCTION-AUDIT.md) | the Lyra chassis: what we inherit and how |
 | [`docs/production/ROADMAP.md`](docs/production/ROADMAP.md) | build order |
 | [`docs/production/SUPERSEDED-DECISIONS.md`](docs/production/SUPERSEDED-DECISIONS.md) | **decisions already reversed — do not resurrect them** |
 
@@ -82,6 +83,15 @@ Build the smallest visible game. Build the largest invisible foundation.
 - There is no fixed master palette. Established colors are anchors and are never
   replaced — only added to.
 - Engine is pinned at **UE 5.3**. Not an agent's call to change.
+
+## The chassis
+
+Smoke & Mirrors starts from the **complete** Lyra Starter Game (UE 5.3) and
+layers itself on top. Nothing is amputated because V1 does not expose it.
+
+Lyra's Experience + Game Feature system already implements this game's central
+idea: a plugin shipping `EnabledByDefault: false` is compiled and complete while
+contributing no actors, no input and no UI. **Retained is not activated.**
 
 ## Independence
 

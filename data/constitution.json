@@ -1,6 +1,6 @@
 {
   "project": "Smoke & Mirrors",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "status": "frozen",
   "authority": "docs/constitution/",
   "one_sentence": "The player is allowed to misunderstand the universe. The universe must never simplify itself merely because the player has misunderstood it.",
@@ -91,6 +91,12 @@
       "id": 15,
       "name": "Independent And World-Affecting",
       "rule": "Every system added from this point forward must be capable of existing independently while remaining capable of affecting the entire world. Fails the first half: it is a chore. Fails the second: it is a minigame, and the lie becomes a real separation."
+    },
+    {
+      "id": 16,
+      "name": "The Lyra Completeness Principle",
+      "rule": "Smoke & Mirrors begins from the complete Lyra Starter Game experience and architecture. Systems are not removed merely because S&M does not expose them initially. Lyra functionality may remain dormant, be extended, be progressively replaced, or become the implementation substrate for S&M capabilities. Visible Lyra identity is progressively replaced without sacrificing the completeness of the underlying framework.",
+      "reconciliation": "Retained is not activated. A registered-but-inactive Game Feature is genuinely absent from the player's game and completely present in ours. Where the two would genuinely conflict \u2014 a shipped front end showing game modes, inventory or a weapon HUD \u2014 Laws 2 and 3 win. Completeness governs what we keep, never what the player is shown."
     }
   ],
   "four_questions": [

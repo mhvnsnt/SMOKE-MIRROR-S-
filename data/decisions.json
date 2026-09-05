@@ -3,34 +3,91 @@
   "record": "docs/production/DECISIONS.md",
   "decisions": [
     {
-      "id": "D1", "status": "LOCKED", "title": "Clean project; port selected Lyra infrastructure",
-      "port": ["Enhanced Input", "CommonUI", "GameSettings / configuration patterns", "platform abstraction", "save / persistence infrastructure where appropriate", "proven UE mobile configuration", "build / CI infrastructure"],
-      "do_not_inherit": ["weapon-centric gameplay", "shooter inventory architecture", "unnecessary GAS dependencies", "shooter equipment assumptions", "combat-first player architecture"],
-      "rationale": "Independent project; still steal the boring, solved engineering."
+      "id": "D1",
+      "status": "SUPERSEDED by D1a",
+      "title": "Clean project; port selected Lyra infrastructure",
+      "port": [
+        "Enhanced Input",
+        "CommonUI",
+        "GameSettings / configuration patterns",
+        "platform abstraction",
+        "save / persistence infrastructure where appropriate",
+        "proven UE mobile configuration",
+        "build / CI infrastructure"
+      ],
+      "do_not_inherit": [
+        "weapon-centric gameplay",
+        "shooter inventory architecture",
+        "unnecessary GAS dependencies",
+        "shooter equipment assumptions",
+        "combat-first player architecture"
+      ],
+      "rationale": "Independent project; still steal the boring, solved engineering.",
+      "retained_for_record": true,
+      "reversal_reason": "Filtering Lyra to selected infrastructure means months rebuilding solved systems before there is a game, and discards working engineering for no gain."
     },
     {
-      "id": "D2", "status": "LOCKED", "title": "Pin UE 5.3",
+      "id": "D1a",
+      "status": "LOCKED",
+      "title": "Full Lyra Starter Game as the chassis",
+      "principle": "Lyra Completeness Principle (Law 16)",
+      "rule": "Start from the complete Lyra Starter Game and layer Smoke & Mirrors on top. Nothing is amputated because S&M does not need it on day one.",
+      "migration_actions": [
+        "KEEP",
+        "EXTEND",
+        "RE_SKIN",
+        "REPLACE",
+        "DEFER",
+        "REMOVE_ONLY_WHEN_SAFE"
+      ],
+      "removed_count": 0,
+      "audit": "docs/production/LYRA-RECONSTRUCTION-AUDIT.md",
+      "matrix": "data/lyra-migration-matrix.json",
+      "headline_finding": "Lyra's Experience + Game Feature system already implements the Great Systems Lie. Retained is not activated."
+    },
+    {
+      "id": "D2",
+      "status": "LOCKED",
+      "title": "Pin UE 5.3",
       "rationale": "Matches the Lyra source; avoids an engine migration concurrent with everything else.",
       "constraint": "A locked production dependency. Deliberate upgrade later, after automated tests and compatibility checks."
     },
     {
-      "id": "D3", "status": "LOCKED", "title": "No fixed master palette",
+      "id": "D3",
+      "status": "LOCKED",
+      "title": "No fixed master palette",
       "opening_palette_status": "PROVISIONAL",
-      "established_anchors": ["#4000FF (Act I)", "#FF8A00"],
-      "rule": "Colors are data, not scattered literals. #4000FF was never superseded — only its placement in Act 0 was corrected."
+      "established_anchors": [
+        "#4000FF (Act I)",
+        "#FF8A00"
+      ],
+      "rule": "Colors are data, not scattered literals. #4000FF was never superseded \u2014 only its placement in Act 0 was corrected."
     },
     {
-      "id": "D4", "status": "LOCKED", "title": "Plugin-agnostic asset loading",
+      "id": "D4",
+      "status": "LOCKED",
+      "title": "Plugin-agnostic asset loading",
       "interface": "IProceduralAssetProvider",
-      "implementations": ["glTFRuntime (CANDIDATE — NOT VERIFIED)", "future loader", "native UE"],
+      "implementations": [
+        "glTFRuntime (CANDIDATE \u2014 NOT VERIFIED)",
+        "future loader",
+        "native UE"
+      ],
       "rule": "Not architecturally married to one plugin."
     },
     {
-      "id": "D5", "status": "LOCKED", "title": "Substrate is 9 object components + 10 world domains",
-      "dormant": ["Time", "Entity"]
+      "id": "D5",
+      "status": "LOCKED",
+      "title": "Substrate is 9 object components + 10 world domains",
+      "dormant": [
+        "Time",
+        "Entity"
+      ]
     },
     {
-      "id": "D6", "status": "LOCKED", "title": "Continuation is a discovery layer, not an architectural branch",
+      "id": "D6",
+      "status": "LOCKED",
+      "title": "Continuation is a discovery layer, not an architectural branch",
       "rule": "No reset, no branch, no assumption of a final numbered layer."
     }
   ],
