@@ -17,6 +17,7 @@ explicitly, in a commit that records what broke.
 | D8 | `Lyra.uproject` at the repository root | LOCKED |
 | D9 | Mobile size targets; reduce by cook exclusion, never by deleting systems | LOCKED |
 | D10 | Distribution: small base package, optional downloadable/generated content, never arbitrary asset streaming | LOCKED |
+| D11 | Verification hierarchy; `main` is canonical; every environment identifies the build by commit SHA | LOCKED |
 
 ---
 
@@ -234,6 +235,52 @@ Procedural generation compresses legitimately — but is never adopted *because*
 it compresses. See `constitution/10`.
 
 Detail: `MOBILE-SIZE-STRATEGY.md`.
+
+## D11 — Verification hierarchy and canonical source
+
+### The four roles
+
+    GitHub SMOKE-MIRROR-S-      canonical source of truth
+    AI Studio                   synced development environment
+    Claude / self-hosted runner  build and test authority
+    Android phone                final real-device verification
+
+### The hierarchy
+
+| Level | What it proves |
+| --- | --- |
+| **1 — Source sync** | every environment reports the same commit SHA |
+| **2 — Editor/runtime preview** | environments can open and run that revision |
+| **3 — Packaged build** | the self-hosted runner produced an Android APK from it |
+| **4 — Real device** | the phone installs *that exact APK* and it plays |
+
+**A higher level overrules a lower one.** If AI Studio says "works" and the
+Android package crashes, **Android wins**. An editor preview and a real device
+build are not equivalent and must never be treated as interchangeable.
+
+### One game, one commit
+
+`main` is the integration branch. Both environments pull from it. **Do not
+create divergent copies of the project.**
+
+Every environment identifies the project by **commit SHA** before previewing or
+building. The workflow emits `build-manifest.env` for exactly this:
+
+    BUILD_COMMIT · BUILD_REF · BUILD_RUN · BUILD_TIME
+    PROJECT · ENGINE · PLATFORM · COOK_FLAVOR · APK · APK_SIZE
+
+This exists to prevent the failure where AI Studio previews commit A, the runner
+builds commit B, the phone has commit C, and everyone believes they are testing
+the same game.
+
+### Branch model — deliberately minimal for now
+
+    main      canonical Smoke & Mirrors
+    dev/*     individual development work
+    build/*   validated build candidates
+
+**Do not over-engineer this yet.** Get to the first APK. Structure comes after
+there is something to structure.
 
 ---
 

@@ -121,22 +121,63 @@ jobs:
             exit $LASTEXITCODE
           }
 
-      - name: Report package location and size
-        if: success()
+      - name: Emit build manifest
+        if: always()
         shell: powershell
         run: |
-          $Archive = Join-Path $env:GITHUB_WORKSPACE "ArchivedBuilds"
+          # Machine-readable identity for this build. Every environment —
+          # AI Studio, Claude, the runner, the phone — identifies the game by
+          # BUILD_COMMIT. This is what prevents the nightmare where three
+          # places each think they are testing the same revision and are not.
+          $Archive  = Join-Path $env:GITHUB_WORKSPACE "ArchivedBuilds"
+          $Manifest = Join-Path $env:GITHUB_WORKSPACE "build-manifest.env"
+
+          $proj = "${{ steps.preflight.outputs.project_path }}"
+          $projName = if ($proj) { [System.IO.Path]::GetFileNameWithoutExtension($proj) } else { "unknown" }
+
+          $engine = "unknown"
+          if ($proj -and (Test-Path $proj)) {
+            try { $engine = (Get-Content $proj -Raw | ConvertFrom-Json).EngineAssociation } catch {}
+          }
+
+          $pkg = Get-ChildItem -Path $Archive -Recurse -Include *.apk,*.aab -ErrorAction SilentlyContinue |
+                 Sort-Object Length -Descending | Select-Object -First 1
+
+          $lines = @(
+            "BUILD_COMMIT=$env:GITHUB_SHA",
+            "BUILD_REF=${{ github.event.inputs.branch }}",
+            "BUILD_RUN=$env:GITHUB_RUN_ID",
+            "BUILD_TIME=$((Get-Date).ToUniversalTime().ToString('o'))",
+            "PROJECT=$projName",
+            "ENGINE=$engine",
+            "PLATFORM=${{ github.event.inputs.build_target }}",
+            "COOK_FLAVOR=${{ github.event.inputs.cook_flavor }}",
+            "APK=$(if ($pkg) { $pkg.FullName } else { '' })",
+            "APK_SIZE=$(if ($pkg) { $pkg.Length } else { 0 })",
+            "APK_SIZE_MB=$(if ($pkg) { '{0:N1}' -f ($pkg.Length / 1MB) } else { '0' })"
+          )
+          $lines | Out-File -FilePath $Manifest -Encoding utf8
+
           Write-Host "=============================================="
-          Write-Host "Package is on THIS machine at:"
-          Write-Host "  $Archive"
-          Write-Host ""
-          Write-Host "Install directly, no download round-trip needed:"
-          Write-Host "  adb install -r <path-to-apk>"
+          Write-Host "BUILD MANIFEST"
           Write-Host "=============================================="
-          Get-ChildItem -Path $Archive -Recurse -Include *.apk,*.aab -ErrorAction SilentlyContinue |
-            ForEach-Object {
-              "{0}  =  {1:N1} MB" -f $_.Name, ($_.Length / 1MB) | Write-Host
-            }
+          $lines | ForEach-Object { Write-Host $_ }
+          Write-Host "=============================================="
+          if ($pkg) {
+            Write-Host ""
+            Write-Host "Package is on THIS machine. No download round-trip needed:"
+            Write-Host "  adb install -r `"$($pkg.FullName)`""
+            Write-Host ""
+          }
+
+      - name: Upload build manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-manifest-${{ github.event.inputs.build_target }}
+          path: build-manifest.env
+          retention-days: 30
+          if-no-files-found: warn
 
       - name: Archive build logs
         if: always()

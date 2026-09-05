@@ -145,6 +145,65 @@
         "initial playable content"
       ],
       "procedural_caveat": "Generation compresses legitimately but is never adopted BECAUSE it compresses. If the argument for generating something is package size rather than variety, emergence or surprise, it is the wrong argument."
+    },
+    {
+      "id": "D11",
+      "status": "LOCKED",
+      "title": "Verification hierarchy and canonical source",
+      "roles": {
+        "github": "canonical source of truth",
+        "ai_studio": "synced development environment",
+        "claude_runner": "build and test authority",
+        "phone": "final real-device verification"
+      },
+      "hierarchy": [
+        {
+          "level": 1,
+          "name": "source sync",
+          "proves": "every environment reports the same commit SHA"
+        },
+        {
+          "level": 2,
+          "name": "editor/runtime preview",
+          "proves": "environments can open and run that revision"
+        },
+        {
+          "level": 3,
+          "name": "packaged build",
+          "proves": "the runner produced an Android APK from it"
+        },
+        {
+          "level": 4,
+          "name": "real device",
+          "proves": "the phone installs that exact APK and it plays"
+        }
+      ],
+      "authority_rule": "A higher level overrules a lower one. If AI Studio says 'works' and the Android package crashes, Android wins. An editor preview and a real device build are not equivalent.",
+      "one_game_one_commit": "main is the integration branch. Both environments pull from it. Do not create divergent copies. Every environment identifies the project by commit SHA before previewing or building.",
+      "manifest": {
+        "file": "build-manifest.env",
+        "emitted_by": ".github/workflows/unreal-builder.yml",
+        "fields": [
+          "BUILD_COMMIT",
+          "BUILD_REF",
+          "BUILD_RUN",
+          "BUILD_TIME",
+          "PROJECT",
+          "ENGINE",
+          "PLATFORM",
+          "COOK_FLAVOR",
+          "APK",
+          "APK_SIZE",
+          "APK_SIZE_MB"
+        ],
+        "purpose": "prevents AI Studio previewing commit A while the runner builds commit B and the phone has commit C"
+      },
+      "branch_model": {
+        "main": "canonical",
+        "dev/*": "individual work",
+        "build/*": "validated candidates",
+        "warning": "Do not over-engineer this yet. Get to the first APK."
+      }
     }
   ],
   "governing_rule": "Every system added from this point forward must be capable of existing independently while remaining capable of affecting the entire world."
