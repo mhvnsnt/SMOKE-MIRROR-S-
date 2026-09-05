@@ -1,0 +1,153 @@
+{
+  "id": "shape-language",
+  "version": 1,
+  "status": "ACTIVE",
+  "governs": ["docs/reference/VISUAL-REFERENCE.md", "docs/constitution/22-VISUAL-SUBSTRATE.md"],
+  "closed": false,
+
+  "prime_rule": "The shape language is the set of MOVES a composition may make, with the parameters that make each move a range instead of a decision. A composition is a seed plus a sequence of moves. The chrome cluster of the primary target plate is ONE OUTPUT of this grammar, not a sculpture someone typed in.",
+
+  "moves": {
+    "closed": false,
+    "note": "Each move maps to operators in geometry-grammar.json. The parameters are what a generator searches over.",
+    "entries": [
+      {
+        "id": "repetition",
+        "operators": ["array", "array_grid", "array_radial"],
+        "params": { "count": [2, 64], "step": "vector", "rhythm": ["even", "accelerating", "decelerating", "fibonacci", "seeded"] },
+        "rule": "Repetition establishes a system. It is what makes the world feel built rather than placed."
+      },
+      {
+        "id": "interruption",
+        "operators": ["interrupt", "cull"],
+        "params": { "ratio": [0.05, 0.6], "run_length": [1, 8], "seed": "int" },
+        "rule": "Repetition without interruption is wallpaper. A broken run is the difference between architecture and a texture. Reference image 03: the fixture line is regular until it is not.",
+        "requires": ["repetition"]
+      },
+      {
+        "id": "asymmetry",
+        "operators": ["mirror", "lean", "shear", "transform"],
+        "params": { "bias": [0.05, 0.5], "axis": "vector", "lean_angle_deg": [2, 35] },
+        "rule": "Perfect symmetry is a deliberate statement, never a default. The primary target plate has no plumb line in the cluster."
+      },
+      {
+        "id": "nesting",
+        "operators": ["nest", "hollow", "shell"],
+        "params": { "depth": [1, 5], "clearance": [0.02, 2.0], "shrink_ratio": [0.3, 0.85] },
+        "rule": "Forms inside forms produce depth with no texture work. This is how a low-tier composition still reads as deep."
+      },
+      {
+        "id": "intersection",
+        "operators": ["intersect_cross", "boolean_union", "boolean_intersect"],
+        "params": { "angle_deg": [10, 90], "density": [1, 12], "penetration": [0.1, 1.0] },
+        "rule": "Crossing forms create the plane opposition the whole look rests on: one face toward the beam, one face away, on the SAME object."
+      },
+      {
+        "id": "scale_shift",
+        "operators": ["scale_shift", "transform"],
+        "params": { "ratio": [2, 40], "instances": [2, 5] },
+        "rule": "The same form at two scales in one frame states the size of the space more cheaply than any wall. Reference image 06: the figure is the scale."
+      },
+      {
+        "id": "negative_space",
+        "operators": ["cull", "cavity", "void"],
+        "params": { "target_ratio": [0.6, 0.85], "tolerance": 0.08 },
+        "rule": "Emptiness is budgeted content (Law 11). A composition that misses its negative-space band is REJECTED, not decorated."
+      },
+      {
+        "id": "occlusion",
+        "operators": ["occlude", "transform"],
+        "params": { "layers": [1, 4], "coverage": [0.1, 0.7] },
+        "rule": "Something in front of something else. Layered occlusion is most of perceived depth, and it is also how a space hides what it contains until the light moves."
+      },
+      {
+        "id": "recursion",
+        "operators": ["recurse", "fracture_op"],
+        "params": { "depth": [1, 6], "scale_ratio": [0.35, 0.8], "branch": [1, 4], "seed": "int" },
+        "rule": "Self-similarity at decreasing scale. Explicit depth cap, identical on every tier."
+      },
+      {
+        "id": "controlled_randomness",
+        "operators": ["scatter", "displace", "erode", "suspend"],
+        "params": { "jitter": [0, 1], "density": [0, 1], "seed": "int" },
+        "rule": "Seeded, bounded, reproducible. FORBIDDEN: random object at random position (constitution/10). Randomness perturbs a structure; it never substitutes for one."
+      },
+      {
+        "id": "leading_line",
+        "operators": ["array", "sweep"],
+        "params": { "axis": "vector", "convergence": [0, 1] },
+        "rule": "Repeated elements pointing at the destination. Reference image 03: amber is the path, the destination is cold."
+      },
+      {
+        "id": "suspension",
+        "operators": ["suspend", "scatter"],
+        "params": { "count": [1, 24], "height": [1, 30], "spread": [0.5, 12], "seed": "int" },
+        "rule": "Fragments held above the mass. They imply an event the player did not witness."
+      }
+    ]
+  },
+
+  "composition_constraints": {
+    "note": "Extracted from the reference plates. These are the generator's acceptance criteria, not style advice. A composition failing any of them is reseeded.",
+    "cold_and_warm_same_plane": { "value": false, "hard": true, "source": "VISUAL-REFERENCE consolidated table" },
+    "warm_sources": { "min": 1, "max": 2, "hard": true, "note": "never a field of them" },
+    "negative_space_ratio": { "min": 0.6, "max": 0.85, "hard": true },
+    "perspective": { "prefer": "strong single point where the space allows" },
+    "floor": { "reflective_by_default": true, "note": "treat as a second luminaire" },
+    "ceiling": { "vanishes": true, "note": "vertical extent deliberately unknown" },
+    "texture_detail": { "max": "minimal", "note": "form and temperature carry the image" },
+    "neon_fill": { "allowed": false, "hard": true },
+    "player_stands": "the cold side",
+    "player_travels_toward": "the warm side",
+    "plane_opposition": { "required": true, "note": "at least one object must present a beam-facing face and an away-facing face simultaneously. This single requirement is what separates lit metal from a silhouette." }
+  },
+
+  "derivations": {
+    "note": "Named compositions that this grammar produces. Each is a SEED plus a move sequence — never coordinates. Add one by adding data.",
+    "closed": false,
+    "entries": [
+      {
+        "id": "chrome_cluster",
+        "provenance": "docs/reference/images/07-PRIMARY-TARGET-chrome-cluster-amber-blade.png; first expressed as hardcoded meshes in 699da44 and replaced by this derivation",
+        "seed": 70714,
+        "moves": [
+          { "move": "intersection", "form": "monolith", "role": "core", "params": { "count": 1, "size": [1.6, 7.5, 1.6] } },
+          { "move": "asymmetry",    "form": "slab", "role": "leaning_verticals", "params": { "count": [3, 6], "lean_angle_deg": [12, 26], "yaw_deg": [-60, 60], "height": [6.5, 10.0], "width": [0.4, 0.7], "depth": [1.4, 2.6], "radius": [0.8, 2.4] } },
+          { "move": "intersection", "form": "blade", "role": "horizontal_blades", "params": { "count": [2, 4], "length": [3.8, 6.0], "thickness": [0.28, 0.45], "height": [2.4, 6.2], "angle_deg": [-22, 22] } },
+          { "move": "suspension",   "form": "shard", "role": "suspended_shards", "params": { "count": [3, 7], "height": [7.4, 9.6], "spread": [0.8, 2.2], "thickness": [0.08, 0.16] } },
+          { "move": "controlled_randomness", "params": { "jitter": 0.35 } },
+          { "move": "negative_space", "params": { "target_ratio": 0.74 } }
+        ],
+        "material": "sample.chrome",
+        "acceptance": ["plane_opposition", "negative_space_ratio", "collision", "budget"],
+        "note": "Reseeding produces a different cluster that is still on-model. That is the test that this is a grammar and not a copy."
+      },
+      {
+        "id": "corridor_run",
+        "provenance": "images/01, images/03",
+        "seed": 10301,
+        "moves": [
+          { "move": "repetition",   "form": "frame", "role": "ribs", "params": { "count": [8, 20], "step": [0, 0, -4.5] } },
+          { "move": "interruption", "params": { "ratio": 0.18, "run_length": 3 } },
+          { "move": "leading_line", "role": "fixtures", "params": { "axis": [0, 0, -1], "convergence": 0.9 } },
+          { "move": "scale_shift",  "params": { "ratio": 3.5, "instances": 2 } }
+        ],
+        "acceptance": ["traversal", "negative_space_ratio", "cold_and_warm_same_plane"]
+      },
+      {
+        "id": "lattice_field",
+        "provenance": "images/05",
+        "seed": 50511,
+        "moves": [
+          { "move": "repetition", "form": "lattice", "params": { "counts": [6, 4, 10] } },
+          { "move": "interruption", "params": { "ratio": 0.32 } },
+          { "move": "occlusion",  "params": { "layers": 3, "coverage": 0.45 } },
+          { "move": "recursion",  "params": { "depth": 2, "scale_ratio": 0.5 } }
+        ],
+        "note": "Dense structure is permitted ONLY when the lighting does the separating work — two opposing temperatures at opposite ends."
+      }
+    ]
+  },
+
+  "reference_use_rule": "Reference images teach the generator HOW TO BEHAVE. They are never converted into hardcoded scene coordinates and they are never consulted at runtime. Their rules live in data/visual-rules.json and in this file."
+}

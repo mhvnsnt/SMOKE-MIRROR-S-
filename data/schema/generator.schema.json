@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoke-and-mirrors/schema/generator.schema.json",
+  "title": "Generator Constraint and Request",
+  "version": 1,
+  "$comment": "What a generator is ASKED for and what it is BOUND by. The product is taken over whichever domains are bound; binding a new domain must require no change to any existing domain's model.",
+  "type": "object",
+  "required": ["id", "seed"],
+  "properties": {
+    "id": { "type": "string" },
+    "seed": { "type": "integer", "$comment": "one seed reproduces the composition identically on every tier (Law 8)" },
+    "domains": { "type": "array", "items": { "type": "string" }, "$comment": "free strings; the product is over these" },
+    "archetype": { "type": "string" },
+    "scale": { "type": "string" },
+    "anchor_ref": { "type": "string", "$comment": "required when generating outside the complex" },
+    "bands": {
+      "type": "object",
+      "description": "Parameter bands the generator samples INSIDE. Never fixed values, never a preset.",
+      "additionalProperties": {
+        "oneOf": [
+          { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } },
+          { "type": "number" },
+          { "type": "string" },
+          { "type": "object" }
+        ]
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string" },
+          "hard": { "type": "boolean", "default": true },
+          "source": { "type": "string", "$comment": "which visual rule, law or model imposes it" },
+          "params": { "type": "object", "additionalProperties": true }
+        },
+        "additionalProperties": true
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": { "type": "string" },
+      "$comment": "traversal | collision | budget | optical | spawn | events | negative_space | plane_opposition | law_4 | determinism | ... OPEN. On failure: RESEED. Never widen a gate."
+    },
+    "on_failure": { "const": "reseed", "$comment": "may only ever be reseed. A generator never ships a broken composition and never fixes one by deleting the constraint." },
+    "authorship": {
+      "type": "object",
+      "properties": {
+        "authored_identity_required": { "type": "boolean", "$comment": "major locations require identity; the generator varies them, it does not invent them" },
+        "anchors_are_inputs_not_outputs": { "const": true, "$comment": "Law 14" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

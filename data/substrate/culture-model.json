@@ -1,0 +1,137 @@
+{
+  "id": "culture-model",
+  "version": 1,
+  "status": "ACTIVE — dormant until layer.outer_world; schema present from the beginning",
+  "governs": ["docs/constitution/24-LIFE-AND-CULTURE.md"],
+  "closed": false,
+
+  "prime_rule": "A society is generated from MATERIAL CONDITIONS, HISTORY and RELATIONSHIPS — subsistence, ecology, geography, resources, contact, conflict and its own past decisions. It is never generated from an ethnicity trait table. There is no culture enum, no 'tribe type', and no trait that a group has because of who they are rather than because of what happened to them and what they chose.",
+
+  "anti_stereotype_law": {
+    "status": "HARD RULE — a generated society failing any clause is REJECTED, and the clause is never relaxed",
+    "clauses": [
+      "NO REAL GROUP. No real-world people, nation, ethnicity, language, religion or living culture is named, depicted, or mapped onto a generated society. The visual and ecological register of the outer world is inspired by the ancient monumental and rainforest REGISTER; the peoples in it are fictional and generated.",
+      "NO TRAIT BY IDENTITY. No behavioural, moral, intellectual or aesthetic trait may be assigned because of what a society IS. Every trait must trace to a condition, a history or a choice, and the trace must be inspectable in the society's record.",
+      "NO MONOLITHS. A society is a DISTRIBUTION, not an opinion. Internal factions, dissent, generational difference, regional variation and individuals who disagree with their own society are required, not optional.",
+      "NO LADDER. Technologies are ADAPTATIONS TO CONDITIONS, never rungs. A society without firearms is not behind one with them; it solved different problems with different materials. Ranking societies by technology is forbidden in data, in UI and in generation.",
+      "NO NOBLE SAVAGE AND NO SAVAGE. Indigenous societies are not morally purer, closer to nature, simpler, or more violent by construction. They have politics, disagreements, ambitions, industries, art, cruelty and kindness in the same distributions available to every other society.",
+      "NO SCENERY. Every society has PROJECTS OF ITS OWN that proceed whether or not the player participates. A society that exists only to be encountered is rejected.",
+      "AGENCY ON ALL SIDES. In any contact or conflict, every society generates strategy, adapts, negotiates, allies, resists, exploits and errs. No side is scripted to lose, to win, or to wait."
+    ]
+  },
+
+  "generation_direction": {
+    "chain": [
+      "ECOLOGY + CLIMATE + SUBSTRATE      ->  what subsistence is possible here",
+      "SUBSISTENCE + PRODUCTIVITY         ->  population density, settlement pattern, mobility",
+      "AVAILABLE MATERIALS                ->  material culture, architecture, tools, weapons",
+      "DENSITY + SURPLUS + GEOGRAPHY      ->  social organisation, specialisation, hierarchy or its absence",
+      "ISOLATION + CONTACT + TIME         ->  language divergence, belief, custom, art",
+      "NEIGHBOURS + RESOURCES + HISTORY   ->  alliances, rivalries, trade, war, exchange",
+      "ASYMMETRIC CONTACT                 ->  colonisation dynamics, resistance, accommodation, hybridisation",
+      "OWN DECISIONS, ACCUMULATED         ->  the identity the society itself would name"
+    ],
+    "rule": "Reverse the arrow and you have written a stereotype. Conditions and choices first; identity is what those produce."
+  },
+
+  "society": {
+    "identity": {
+      "id":            { "type": "stable id", "note": "persistent for the life of the world" },
+      "endonym":       { "type": "generated from the society's own language", "note": "what they call themselves" },
+      "exonyms":       { "type": "map other_society -> name", "note": "what others call them, which is frequently not the same and frequently not neutral" },
+      "self_narrative":{ "type": "generated history summary", "note": "the story the society tells about itself, which may disagree with the world's record. That disagreement is content." }
+    },
+    "subsistence":   { "type": "weighted set over the ecology resource_network", "closed": false },
+    "settlement":    { "params": ["pattern", "permanence", "density", "size_distribution", "defensive_posture", "relationship_to_water"] },
+    "territory":     { "type": "region set + claim strength + contested edges", "note": "territory is claimed, contested and historical, never a painted map colour" },
+    "population":    { "params": ["size", "age_structure", "growth", "mobility"] },
+    "organisation":  { "params": ["decision_making", "specialisation", "stratification", "kinship_structure", "succession", "dispute_resolution"], "note": "all continuous or structural. No 'government type' enum." },
+    "factions":      { "type": "list of internal factions with their own goals, support and disagreements", "required": true },
+    "beliefs_and_customs": {
+      "note": "Generated from the society's environment, history and social structure. Beliefs explain what the society actually experiences.",
+      "params": ["cosmology", "ritual_calendar", "taboos", "obligations", "art_forms", "burial", "hospitality_norms", "exchange_norms"],
+      "rule": "A belief must be traceable to something the society lived through. Beliefs are also CONTESTED internally."
+    },
+    "material_culture": {
+      "note": "The joint with the material and geometry models. What a society makes is a function of what it has and what it needs.",
+      "params": ["architecture_grammar", "textile", "ceramic", "metallurgy", "lithic", "fibre", "pigment", "adornment", "watercraft", "instruments"],
+      "architecture": { "maps_to": "geometry-grammar derivations + material-model vectors", "note": "a society's buildings are a SHAPE LANGUAGE it owns, generated from its materials, climate and social structure — the same machinery that produces the brutalist complex" },
+      "pigment_and_dye": { "maps_to": "color-model Procedural.* tokens", "note": "a society's colours come from the minerals, plants and insects in its actual territory. Nobody assigns a palette." }
+    },
+    "technology": {
+      "note": "A CAPABILITY GRAPH, not a tier. Nodes are things the society can do; edges are what each requires.",
+      "params": ["capabilities", "prerequisites", "materials_required", "transmission", "loss"],
+      "rule": "Technologies can be LOST as well as gained, can be adopted selectively, and can be adapted into something their originators would not recognise. Firearms in one society's hands are not the same technology as in another's.",
+      "forbidden": ["a tech level integer", "a research tree", "a 'primitive/advanced' flag"]
+    },
+    "language": {
+      "note": "Generated, not sampled from any real language.",
+      "params": ["phonology", "syllable_structure", "morphology", "word_order", "lexicon_seeded_from_environment", "registers", "writing_system_or_absence"],
+      "divergence": "languages split when populations split, and the tree matches the migration history — which is how a player can infer a history nobody told them",
+      "contact_effects": ["loanwords", "pidgin", "creole", "lingua_franca", "suppression", "revival"],
+      "player_interface": "the player learns a language the way they learn optics: by exposure, pattern and consequence. Never a translation unlock, never a skill bar (Laws 3, 6)."
+    },
+    "relationships": {
+      "note": "The edge set that makes this a world system rather than a set of profiles. Relationships are directed, weighted and historical.",
+      "kinds": { "closed": false, "entries": ["alliance", "rivalry", "trade", "tribute", "kinship", "war", "truce", "vassalage", "refuge", "exchange", "avoidance", "hostility", "debt", "obligation", "hybridisation"] },
+      "asymmetry": "A holds a different relationship to B than B holds to A. Storing one number for a pair is forbidden.",
+      "with_species": "societies hold edges to species (biology-model.relationships.with_societies), and the two sides must agree",
+      "with_player": "the player is one more actor with directed, historical, asymmetric relationships — never a reputation slider"
+    },
+    "history": {
+      "type": "event log with causes",
+      "note": "Migrations, founding, splits, wars, famines, floods, epidemics, contacts, betrayals, treaties, constructions and collapses. The ruins the player walks through are entries in this log.",
+      "rule": "History is generated BEFORE the present state and the present state is derived from it. Generating a present and inventing a backstory for it produces stereotypes; generating a history and letting it produce a present does not."
+    }
+  },
+
+  "contact_and_colonisation": {
+    "status": "A WORLD SYSTEM, not an endgame mission theme",
+    "note": "Asymmetric contact is modelled as a set of processes with agency on every side. It runs whether or not the player is present, and the player is not its protagonist by default.",
+    "processes": {
+      "closed": false,
+      "entries": [
+        { "id": "extraction",    "drivers": ["resource value", "accessibility", "external demand"], "effects": ["ecology depletion", "extraction_scar biome", "labour coercion", "settlement growth"] },
+        { "id": "displacement",  "effects": ["territory loss", "migration", "refuge formation", "resource competition among the displaced"] },
+        { "id": "disease",       "note": "modelled as an epidemiological process with real demographic consequences, never as a plot device or a moral judgement" },
+        { "id": "coercion",      "effects": ["tribute", "forced labour", "hostage-taking", "mission settlement"] },
+        { "id": "resistance",    "note": "generated strategy: armed, legal, evasive, economic, diplomatic, sabotage, withdrawal, and combinations that change over time as they succeed or fail" },
+        { "id": "negotiation",   "effects": ["treaty", "boundary", "trade terms", "alliance against a third party"], "note": "treaties are kept, broken and reinterpreted by both sides" },
+        { "id": "alliance",      "note": "colonising powers ally with some societies against others, and those societies have their own reasons that are not naivety" },
+        { "id": "adoption",      "note": "technologies, materials, animals, crops, words and beliefs move in BOTH directions, and are transformed in transit" },
+        { "id": "hybridisation", "note": "new societies form at contact zones with their own identities and their own grievances against both parents" },
+        { "id": "internal_conflict", "note": "colonising powers are also not monoliths: their factions disagree about extraction, violence, law and profit, and those disagreements are exploitable" }
+      ]
+    },
+    "technology_asymmetry": {
+      "rule": "Industrial firearms and extractive machinery are a REAL and CONSEQUENTIAL asymmetry in specific dimensions — range, logistics, industrial reproduction. They are not a general superiority. Local knowledge, terrain, ecology, alliance networks, agriculture, medicine, watercraft, metallurgy, construction and the ability to actually live in the environment are counterweights the model must represent with equal fidelity.",
+      "forbidden": "any code path where one society's technology makes its members better at being people"
+    },
+    "player_position": {
+      "rule": "The player arrives as an outsider from a place nobody here has heard of. They hold no default standing, no default language, and no default moral authority. Every relationship they get, they get by acting.",
+      "forbidden": ["a saviour role", "a faction-choice menu", "a morality meter", "a quest that resolves colonisation", "any UI that scores the player's conduct toward a society"]
+    }
+  },
+
+  "validation_gates": {
+    "gates": [
+      "anti_stereotype_law: all clauses",
+      "trait_traceability: every society trait resolves to a condition, a historical event or a recorded choice",
+      "internal_plurality: at least two internal factions with genuinely conflicting goals",
+      "history_before_present: the present state was derived from a generated history, not annotated after the fact",
+      "material_coherence: material culture uses only materials actually present in or reachable from the territory",
+      "linguistic_coherence: the language tree matches the migration history",
+      "relationship_asymmetry: no relationship pair stored as a single scalar",
+      "own_projects: the society has at least one goal that proceeds without the player",
+      "no_real_group_mapping: no name, symbol, belief, language or practice reproduces an identifiable real-world culture"
+    ],
+    "on_failure": "reseed. The gates are not tunable."
+  },
+
+  "law_alignment": {
+    "law_5": "There is no UCultureSystem. Societies are components and a resolution pass, read by the same subsystems that read everything else.",
+    "law_6": "The world never announces a relationship change. No 'REPUTATION INCREASED'. The player notices, or does not.",
+    "law_12": "A player may finish without ever understanding a society's politics. That is a correct outcome.",
+    "law_15": "The culture domain must be independently enjoyable — a player can spend a session doing nothing but living among one society — while propagating consequences into ecology, geography, materials and the complex itself."
+  }
+}

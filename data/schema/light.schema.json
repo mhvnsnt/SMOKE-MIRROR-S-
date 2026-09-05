@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoke-and-mirrors/schema/light.schema.json",
+  "title": "Light Composition",
+  "version": 1,
+  "$comment": "OPEN BY CONSTRUCTION. A light is a COMPOSITION of independent properties, never ELightType and never one of three coloured point lights. `distribution.kind` and `temporal.profile` are free strings.",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string" },
+    "emission": {
+      "type": "object",
+      "properties": {
+        "color": { "$ref": "color.schema.json" },
+        "spectrum": { "type": "array", "items": { "type": "object" } },
+        "intensity": { "type": "number", "minimum": 0 },
+        "unit": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "distribution": {
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "$comment": "point | sphere | spot | rect | disc | line | directional | emissive_surface | aperture | volume | reflected | ... OPEN" },
+        "size": { "type": "array", "items": { "type": "number" } },
+        "direction": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } },
+        "aim": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" }, "$comment": "an aim point. Adapters MUST bind this to a real target object — see visual-rules VR-019." },
+        "cone_angle_deg": { "type": "number", "minimum": 0, "maximum": 180 },
+        "penumbra": { "type": "number", "minimum": 0, "maximum": 1 },
+        "profile": {}
+      },
+      "additionalProperties": true
+    },
+    "falloff": {
+      "type": "object",
+      "properties": {
+        "model": { "type": "string" },
+        "exponent": { "type": "number", "minimum": 0 },
+        "range": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": true
+    },
+    "medium": {
+      "type": "object",
+      "properties": {
+        "scattering_density": { "type": "number", "minimum": 0, "maximum": 1 },
+        "phase_g": { "type": "number", "minimum": -1, "maximum": 1 },
+        "absorption": { "$ref": "color.schema.json" },
+        "shaft_visibility": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": true
+    },
+    "temporal": {
+      "type": "object",
+      "properties": {
+        "profile": { "type": "string", "$comment": "steady | flicker | pulse | ramp | sequence | decay | reactive | ... OPEN" },
+        "period_s": { "type": "number", "exclusiveMinimum": 0 },
+        "phase": { "type": "number" },
+        "seed": { "type": "integer", "$comment": "flicker must be reproducible on every device" }
+      },
+      "additionalProperties": true
+    },
+    "gameplay_optics": { "$ref": "optics.schema.json" },
+    "physical_host": {
+      "type": "object",
+      "properties": {
+        "attached_to": { "type": "string" },
+        "carriable": { "type": "boolean" },
+        "breakable": { "type": "boolean" }
+      },
+      "additionalProperties": true,
+      "$comment": "a light is usually a PROPERTY OF AN OBJECT, not a free-floating actor"
+    }
+  },
+  "additionalProperties": true
+}

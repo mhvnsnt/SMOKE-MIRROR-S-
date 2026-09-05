@@ -1,0 +1,74 @@
+{
+  "id": "domain-registry",
+  "version": 1,
+  "status": "ACTIVE",
+  "governs": ["docs/constitution/05-WORLD-SUBSTRATE.md", "docs/constitution/23-WORLD-LAYERS.md"],
+  "closed": false,
+
+  "prime_rule": "THE UNIVERSE DOES NOT ACQUIRE DOMAINS. Every domain in this registry is present in the world model from the first frame of Act 0. What changes over a playthrough is the PLAYER'S MODEL OF REALITY, never the world's inventory of systems. A domain that becomes visible at 80% was there at 0%.",
+
+  "anti_enum_rule": {
+    "status": "HARD RULE",
+    "statement": "This registry is not a second finite universe enum. Domains may be introduced, composed, made dormant, revealed, or remain unknown. Code may never switch on the set of domains, assume the set is complete, count them, or enumerate them in UI.",
+    "forbidden": ["EWorldDomain", "an array whose length is assumed", "a UI listing domains", "a save format that breaks when a domain is added", "any assertion that this file is exhaustive"],
+    "required": "String identifiers plus property bags. An unrecognised domain id is a registration gap, never a validation failure."
+  },
+
+  "states": {
+    "note": "A domain's state is per-world and per-observer. The world's state and the player's knowledge of it are different records (Law 4's principle applied at domain scale).",
+    "entries": [
+      { "id": "active",   "meaning": "simulated and perceivable by the player now" },
+      { "id": "dormant",  "meaning": "simulated or accumulating, present in the world model, contributing nothing the player can perceive. NOT greyed out, NOT listed anywhere (Laws 2, 3)." },
+      { "id": "revealed", "meaning": "a transition, not a state the world enters — the PLAYER entered it. The domain did not change." },
+      { "id": "composed", "meaning": "expressed only through other domains. Ecology composed through material and light before it is ever active in its own right." },
+      { "id": "unknown",  "meaning": "reserved room. Present as a slot, deliberately undesigned. The architecture must ADMIT it without ASSUMING it." }
+    ]
+  },
+
+  "domains": {
+    "closed": false,
+    "note": "The registry as of this version. It will grow. Nothing may depend on this list being complete.",
+    "entries": [
+      { "id": "LIGHT",         "state": "active",  "since": "act 0", "model": "data/substrate/light-model.json" },
+      { "id": "COLOUR",        "state": "active",  "since": "act 0", "model": "data/substrate/color-model.json" },
+      { "id": "MATTER",        "state": "active",  "since": "act 0", "model": "data/substrate/material-model.json" },
+      { "id": "MATERIAL",      "state": "active",  "since": "act 0", "model": "data/substrate/material-model.json" },
+      { "id": "GEOMETRY",      "state": "active",  "since": "act 0", "model": "data/substrate/geometry-grammar.json" },
+      { "id": "PHYSICS",       "state": "active",  "since": "act 0", "model": "docs/constitution/09-MATTER-AND-PHYSICS.md" },
+      { "id": "SPACE",         "state": "active",  "since": "act 0", "model": "data/substrate/space-model.json" },
+      { "id": "PERCEPTION",    "state": "active",  "since": "act 0", "model": "docs/constitution/05-WORLD-SUBSTRATE.md" },
+      { "id": "PERSISTENCE",   "state": "active",  "since": "act 0", "model": "docs/constitution/14-PERSISTENCE.md" },
+
+      { "id": "CLIMATE",       "state": "dormant", "composed_through": ["SPACE", "MATERIAL"], "model": "data/substrate/ecology-model.json" },
+      { "id": "ECOLOGY",       "state": "dormant", "composed_through": ["MATERIAL", "LIGHT"], "model": "data/substrate/ecology-model.json" },
+      { "id": "BIOLOGY",       "state": "dormant", "model": "data/substrate/biology-model.json" },
+      { "id": "SPECIES",       "state": "dormant", "model": "data/substrate/biology-model.json" },
+      { "id": "CULTURE",       "state": "dormant", "model": "data/substrate/culture-model.json" },
+      { "id": "SOCIETY",       "state": "dormant", "model": "data/substrate/culture-model.json" },
+      { "id": "LANGUAGE",      "state": "dormant", "model": "data/substrate/culture-model.json" },
+      { "id": "TECHNOLOGY",    "state": "dormant", "model": "data/substrate/culture-model.json" },
+      { "id": "FACTION",       "state": "dormant", "model": "data/substrate/culture-model.json" },
+      { "id": "RELATIONSHIPS", "state": "dormant", "model": "data/substrate/culture-model.json" },
+      { "id": "HISTORY",       "state": "dormant", "composed_through": ["PERSISTENCE"], "model": "data/substrate/culture-model.json" },
+
+      { "id": "TIME",          "state": "unknown", "note": "reserved, deliberately undesigned (constitution/05). Not activated by the world-scale expansion." },
+      { "id": "ENTITY",        "state": "unknown", "note": "partially given content by BIOLOGY and CULTURE at owner direction (D15); the reserved slot itself remains open for categories nobody has thought of." }
+    ]
+  },
+
+  "dormancy_is_real": {
+    "mechanism": "Lyra Game Feature plugins: EnabledByDefault:false, ExplicitlyLoaded:true, BuiltInInitialFeatureState:Registered. Compiled, complete and present; contributing no actors, no input, no UI until an Experience names them.",
+    "statement": "Retained is not activated (Law 16). The absence the player experiences is genuine (Law 3) and no ceiling is visible (Law 2), while nothing has been amputated.",
+    "forbidden_activation_triggers": ["a menu", "an unlock", "an achievement", "an announcement", "reaching an act number"],
+    "permitted_activation_triggers": ["world state the player caused or discovered", "physical traversal into a region where the domain is expressed", "an event the simulation produced"]
+  },
+
+  "composition": {
+    "rule": "Domains compose. A generated thing is a product across whichever domains are bound for that composition, and binding a new domain must not require changing any existing domain's model.",
+    "example_early": "COLOUR x MATERIAL x GEOMETRY x LIGHT x SPACE x PERCEPTION x PHYSICS x PERSISTENCE",
+    "example_later": "the same product with BIOLOGY x CLIMATE x ECOLOGY x CULTURE x LANGUAGE x TECHNOLOGY x FACTION x RELATIONSHIPS x HISTORY additionally bound",
+    "additive_requirement": "The expansion is ADDITIVE. No early-game rule is replaced, weakened or special-cased to make the later domains fit. If a later domain requires changing an early rule, the later domain is modelled wrong."
+  },
+
+  "the_lie_restated": "The player believes they are exploring a brutalist prison and learning a lighting game. They are learning the vocabulary of a universe that already contained everything else. Their model of reality was incomplete; the reality was not."
+}

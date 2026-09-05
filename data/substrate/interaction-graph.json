@@ -1,0 +1,138 @@
+{
+  "id": "interaction-graph",
+  "version": 1,
+  "status": "ACTIVE",
+  "governs": ["docs/constitution/05-WORLD-SUBSTRATE.md", "docs/constitution/22-VISUAL-SUBSTRATE.md"],
+  "closed": false,
+
+  "prime_rule": "This file is the MACHINERY. Not a list of pretty materials — the directed couplings by which a colour alters a material, a material alters light, light reveals geometry, geometry changes perceived space, and the resulting state persists. Every edge names what it READS and what it WRITES. No edge is an event named after a pair of features (Law 5).",
+
+  "domains": ["COLOUR", "MATERIAL", "GEOMETRY", "LIGHT", "SPACE", "PERCEPTION", "PHYSICS", "PERSISTENCE", "TIME", "ENTITY"],
+  "dormant_domains": {
+    "TIME": "reserved, deliberately undesigned",
+    "ENTITY": "reserved, deliberately undesigned",
+    "rule": "The architecture must ADMIT them without ASSUMING them. No edge below may be written in a way that would have to be torn out for them to arrive."
+  },
+
+  "edges": [
+    {
+      "id": "colour_alters_material",
+      "from": "COLOUR", "to": "MATERIAL",
+      "reads": ["light.spectrum", "material.absorption", "material.absorption_distance", "material.spectral_response"],
+      "writes": ["material.state.energy_stored", "material.state.temperature_k", "material.resolved.base_color"],
+      "mechanism": "Beer-Lambert absorption over path length. A material that absorbs strongly at the incident wavelength heats; a phosphor stores instead. The absorbed spectrum, not the light's name, decides.",
+      "consequence": "A blue light and a green light of equal intensity do different things to the same surface. Nobody wrote a rule for either colour."
+    },
+    {
+      "id": "material_alters_light",
+      "from": "MATERIAL", "to": "LIGHT",
+      "reads": ["material.transmission", "material.absorption", "material.reflectivity", "material.metalness", "material.roughness", "material.ior", "material.scattering"],
+      "writes": ["ray.color", "ray.energy", "ray.direction", "ray.beam_width", "ray.wavelength_representation"],
+      "mechanism": "The optical interaction of constitution/06. Dielectric reflection preserves the incident colour; metallic reflection tints by the metal; transmission multiplies by the transmission spectrum; roughness widens the beam; scattering redistributes energy.",
+      "consequence": "SURFACES TRANSFORM LIGHT. This edge is the reason the game does not need a coloured point light per effect — the colour of a reflected beam is computed, not placed."
+    },
+    {
+      "id": "light_reveals_geometry",
+      "from": "LIGHT", "to": "PERCEPTION",
+      "reads": ["illumination", "geometry.normals", "geometry.occlusion", "material.reflectivity", "observer.exposure"],
+      "writes": ["perception.legibility"],
+      "mechanism": "Legibility per observer, per surface. A plane facing the beam is legible; the same object's away-facing plane is not.",
+      "law_4": "WRITES PERCEPTION ONLY. It may not write collision, navigation, existence or physical state. An object at legibility 0.0 is exactly as solid as at 1.0.",
+      "consequence": "The plate's whole effect: one object, two faces, two legibilities, one solid mass."
+    },
+    {
+      "id": "geometry_shapes_light",
+      "from": "GEOMETRY", "to": "LIGHT",
+      "reads": ["geometry.apertures", "geometry.occluders", "geometry.curvature", "geometry.normals"],
+      "writes": ["light.shape", "light.shaft_visibility", "shadow_volumes"],
+      "mechanism": "An aperture makes a shaft. A barn door makes a hard edge. Curved specular geometry turns two sources into a dozen legible highlights (reference image 02).",
+      "consequence": "You author the hole, not the beam."
+    },
+    {
+      "id": "geometry_changes_space",
+      "from": "GEOMETRY", "to": "SPACE",
+      "reads": ["geometry.bounds", "geometry.occupancy", "geometry.connectivity"],
+      "writes": ["space.traversable_edges", "space.sightline_edges", "space.optical_edges", "space.acoustic_edges"],
+      "mechanism": "Spatial graph invalidation. New geometry -> new traversal, new sightlines, new light paths.",
+      "consequence": "Construction and destruction both end at NEW GEOMETRY, which is why they are one system read in two directions."
+    },
+    {
+      "id": "space_changes_perception",
+      "from": "SPACE", "to": "PERCEPTION",
+      "reads": ["space.sightline_edges", "space.occlusion", "observer.position"],
+      "writes": ["perception.known", "perception.legibility", "perception.scale_impression"],
+      "mechanism": "What is reachable by a sightline from where the observer actually is.",
+      "consequence": "A space can be revealed by walking, without any light changing."
+    },
+    {
+      "id": "physics_changes_geometry",
+      "from": "PHYSICS", "to": "GEOMETRY",
+      "reads": ["structural.stress", "structural.connections", "material.structural_strength", "material.fragility", "material.state.integrity"],
+      "writes": ["geometry.nodes", "geometry.connectivity"],
+      "mechanism": "One structural resolution pass. Exceeding a threshold produces new solids via the fracture operator of the geometry grammar.",
+      "consequence": "A collapse is a consequence, never a punishment (Law 13)."
+    },
+    {
+      "id": "material_changes_physics",
+      "from": "MATERIAL", "to": "PHYSICS",
+      "reads": ["material.density", "material.friction", "material.restitution", "material.structural_strength", "material.state.temperature_k", "material.conditions"],
+      "writes": ["body.mass", "body.friction", "structural.strength"],
+      "mechanism": "Conditions move the vector, and the vector is what the physics reads. Heat weakens; corrosion weakens; wetness reduces friction.",
+      "consequence": "Wetting a floor changes how it reflects AND how the player slides on it, from one number."
+    },
+    {
+      "id": "light_changes_material",
+      "from": "LIGHT", "to": "MATERIAL",
+      "reads": ["incident.energy", "incident.spectrum", "exposure_duration", "material.energy_retention", "material.absorption"],
+      "writes": ["material.state.energy_stored", "material.state.temperature_k", "material.emissive_color"],
+      "mechanism": "Absorbed energy accumulates. A phosphor releases it at energy_release_rate; an absorber turns it to heat; a heated material emits by temperature.",
+      "consequence": "A light can make a surface become a light. No feature was added for that."
+    },
+    {
+      "id": "colour_of_a_light_is_a_product",
+      "from": "MATERIAL", "to": "COLOUR",
+      "reads": ["material.absorption", "material.transmission", "material.thickness", "incident.spectrum"],
+      "writes": ["Procedural.* colour tokens"],
+      "mechanism": "The colour that only exists because THIS light met THIS material at THIS angle and path length. Written into the procedural namespace, indistinguishable downstream from an authored colour.",
+      "consequence": "The reachable colour set is unbounded without anyone adding a colour."
+    },
+    {
+      "id": "perception_informs_the_player_only",
+      "from": "PERCEPTION", "to": "PLAYER",
+      "reads": ["perception.legibility", "perception.known"],
+      "writes": [],
+      "mechanism": "Perception is a read-only report about legibility. It is never an input to the world's own state.",
+      "law_6": "The world never announces a connection. No codex entry fires because two systems touched."
+    },
+    {
+      "id": "everything_persists",
+      "from": "*", "to": "PERSISTENCE",
+      "reads": ["any component delta"],
+      "writes": ["world_delta"],
+      "mechanism": "Every write above produces a delta with a stable identity and an author (player / world event / generator).",
+      "consequence": "The state a player produced by aiming a light through a piece of glass at a phosphor is still there when they return. Law 7: the world does not reset."
+    }
+  ],
+
+  "propagation_chain": {
+    "note": "The order the passes run. From constitution/05. A deferred pass is deferred, never cancelled.",
+    "order": [
+      "ACTION",
+      "physics tick -> PHYSICAL CHANGE",
+      "material response pass -> MATERIAL RESPONSE",
+      "optical propagation pass -> OPTICAL RESPONSE",
+      "spatial graph invalidation -> SPATIAL CHANGE",
+      "perception update -> PERCEPTION CHANGE",
+      "PLAYER DECISION",
+      "persistence delta write -> PERSISTENT WORLD CHANGE"
+    ]
+  },
+
+  "acceptance_test": "Could a player produce a consequence no one on the team explicitly authored? If every consequence traces to an authored event rather than to a composition of these edges, the substrate has been built as a system pile and must be rebuilt.",
+
+  "forbidden_shape": {
+    "note": "The anti-pattern this file replaces.",
+    "example": "ULightingSystem --event--> UBuildingSystem --event--> UDestructionSystem",
+    "why": "Every new interaction costs a new event, and emergence becomes impossible because every consequence must have been anticipated by whoever wrote the event."
+  }
+}

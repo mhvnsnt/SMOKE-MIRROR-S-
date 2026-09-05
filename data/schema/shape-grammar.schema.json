@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoke-and-mirrors/schema/shape-grammar.schema.json",
+  "title": "Shape Grammar Derivation",
+  "version": 1,
+  "$comment": "A composition is a SEED plus a sequence of MOVES, never coordinates. The chrome cluster of the primary target plate is one derivation under this schema. Moves are free strings; adding a move requires no schema change.",
+  "type": "object",
+  "required": ["id", "seed", "moves"],
+  "properties": {
+    "id": { "type": "string" },
+    "provenance": { "type": "string", "$comment": "which reference plate or rule taught this. Reference images teach the generator HOW TO BEHAVE; they are never converted to hardcoded coordinates." },
+    "seed": { "type": "integer", "$comment": "one seed reproduces the composition identically on every tier (Law 8)" },
+    "moves": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["move"],
+        "properties": {
+          "move": { "type": "string", "$comment": "repetition | interruption | asymmetry | nesting | intersection | scale_shift | negative_space | occlusion | alignment | misalignment | recursion | controlled_randomness | structural_rhythm | anomaly | ... OPEN" },
+          "form": { "type": "string" },
+          "role": { "type": "string" },
+          "params": { "type": "object", "additionalProperties": true }
+        },
+        "additionalProperties": true
+      }
+    },
+    "material": { "type": "string" },
+    "acceptance": { "type": "array", "items": { "type": "string" }, "$comment": "gate ids that must pass or the composition is reseeded" },
+    "note": { "type": "string" }
+  },
+  "additionalProperties": true
+}

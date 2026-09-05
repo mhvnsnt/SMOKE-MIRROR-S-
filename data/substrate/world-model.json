@@ -1,0 +1,136 @@
+{
+  "id": "world-model",
+  "version": 1,
+  "status": "ACTIVE",
+  "governs": ["docs/constitution/23-WORLD-LAYERS.md", "docs/constitution/15-CONTINUATION-STATES.md", "docs/constitution/16-COSMOLOGICAL-LOOP.md", "docs/constitution/18-OPEN-WORLD.md", "docs/constitution/19-ACT-STRUCTURE.md"],
+  "closed": false,
+
+  "progression_mechanism": {
+    "status": "HARD RULE",
+    "statement": "Progression is a CAPABILITY AND REVELATION CURVE, never a hardcoded biome level. The percentage bands below are DESCRIPTIVE ONLY — they say roughly where a playthrough tends to be, and nothing in code may gate on them.",
+    "gates_on": ["docs/constitution/20-CAPABILITY-LADDER.md via data/capability-ladder.json", "docs/constitution/21-REVELATION-CURVE.md via data/revelation-curve.json", "world state the player caused or discovered", "physical traversal"],
+    "forbidden_gates": ["an act number", "a completion percentage", "a quest flag named after a layer", "a menu selection", "elapsed play time"]
+  },
+
+  "prime_rule": "The brutalist complex is the player's INITIAL COSMOLOGICAL PRISON, not the universe. Around 75-90% of the first arc it breaks open into a world whose scale and biological/cultural complexity dwarf everything the player previously understood. The outer world is not a handcrafted biome bolted on at the end — it is the SAME SUBSTRATE producing a different manifestation.",
+
+  "the_lie_at_world_scale": "The player believes they have been exploring a brutalist prison. They have actually been learning how to interact with a much larger universe. Every skill learned inside the complex — optics, materials, geometry, destruction, spatial reading — is the vocabulary the outer world is also written in.",
+
+  "layers": {
+    "closed": false,
+    "note": "Progression bands, not levels. A band is a set of capabilities and revealed domains, never a map region the game announces.",
+    "entries": [
+      {
+        "id": "layer.complex",
+        "band": [0.0, 0.75],
+        "identity": "BRUTALIST / INDUSTRIAL / LIMINAL",
+        "vocabulary": ["darkness", "concrete", "chrome", "pipes", "impossible geometry"],
+        "domains_active": ["COLOUR", "MATERIAL", "GEOMETRY", "LIGHT", "SPACE", "PERCEPTION", "PHYSICS", "PERSISTENCE"],
+        "domains_dormant": ["BIOLOGY", "CLIMATE", "ECOLOGY", "CULTURE", "LANGUAGE", "TECHNOLOGY", "FACTIONS", "RELATIONSHIPS", "TIME"],
+        "teaches": ["discovery", "tools", "optics", "materials", "destruction", "spatial anomalies", "increasingly large hidden spaces"],
+        "law_2_note": "The dormant domains are genuinely absent from the player's game: no UI category, no codex, no achievement, no setting. Dormant is not greyed out (Law 3)."
+      },
+      {
+        "id": "layer.break",
+        "band": [0.75, 0.80],
+        "identity": "THE PRISON BREAKS OPEN",
+        "event": "the complex stops being the boundary of the known universe",
+        "rule": "Not a cutscene, not a loading screen, not a title card. The world changes around the player (constitution/19). The moment is: 'You finally escaped the thing you thought was the entire universe.'",
+        "forbidden": ["ACT IV UNLOCKED", "a new-region notification", "a map that suddenly grows", "an NPC explaining what happened"]
+      },
+      {
+        "id": "layer.outer_world",
+        "band": [0.80, 1.0],
+        "identity": "PROCEDURAL OUTER WORLD",
+        "scale": "enormous, interconnected, unbounded by construction",
+        "contains": ["multiple biomes", "jungles", "rivers", "mountains", "ruins", "settlements", "civilisations", "wildlife", "factions", "unexplored regions"],
+        "domains_active": ["COLOUR", "MATERIAL", "GEOMETRY", "LIGHT", "SPACE", "BIOLOGY", "CLIMATE", "ECOLOGY", "CULTURE", "LANGUAGE", "TECHNOLOGY", "FACTIONS", "RELATIONSHIPS", "PHYSICS", "PERCEPTION", "PERSISTENCE"],
+        "manifestation": {
+          "id": "ancient_neon_ecology",
+          "note": "ONE MANIFESTATION of the substrate, not a handcrafted biome and not the only possible outer world. It is what this substrate produces under this climate, this ecology, these material conditions and this history.",
+          "character": [
+            "dark, dense, humid ecology at continental scale",
+            "ancient monumental architecture predating everything the player knows",
+            "neon and multicoloured NATURAL phenomena — bioluminescence, mineral fluorescence, refractive canopy, spectral water",
+            "indigenous civilisations with their own histories, languages, technologies and territories",
+            "colonising powers with industrial firearms and extractive technology",
+            "enormous procedural biodiversity"
+          ],
+          "continuity_with_act_0": "The optical vocabulary does not change. Bioluminescence is an emissive_surface. A refractive canopy is transmission plus absorption. A river is a medium with scattering. The player's Act 0 lessons still apply — that continuity IS the revelation."
+        }
+      },
+      {
+        "id": "layer.continuation",
+        "band": [1.0, null],
+        "identity": "ENDGAME / WORLD CONTINUATION",
+        "rule": "NOT a normal 'you beat the game'. See constitution/15 — internally never called New Game+. The same persistent reality continues; accumulated capabilities and discoveries change what is possible to PERCEIVE, ACCESS, CREATE, DESTROY and UNDERSTAND.",
+        "forbidden": ["loading a clean save", "replaying the same progression", "a reset of any kind", "an assumption that a final layer exists"],
+        "note": "And even the outer world is not necessarily the final boundary (constitution/16)."
+      }
+    ]
+  },
+
+  "the_complex_is_an_anchor_not_a_phase": {
+    "status": "HARD RULE — locked into the schema at owner instruction",
+    "invariant": "THE COMPLEX IS AN ANCHOR, NOT A PHASE. The brutalist complex remains a persistent, physically meaningful location throughout the game. When the player reaches the outer world, the complex becomes safehouse + headquarters + workshop + storage + experimentation space + return point. It never gets deleted, unloaded from the canonical world model, replaced, or rendered obsolete merely because the player discovers a larger world.",
+    "rule": "When the prison breaks open, the brutalist complex becomes the player's SAFEHOUSE, HEADQUARTERS, WORKSHOP and ANCHOR to the world they originally understood. It is never deprecated, never sealed, never replaced by a new hub, and never converted into a backdrop.",
+    "requirements": [
+      "the complex remains fully traversable, fully simulated and fully persistent for the entire life of the world",
+      "every structure, route, optical network and alteration the player made inside it survives the transition unchanged",
+      "the complex gains functions rather than losing them: storage, fabrication, optical infrastructure, staging, return point",
+      "travel between the complex and the outer world is physical and bidirectional; it is never a menu",
+      "the complex must remain a place the player has a reason to be in at 100% progression"
+    ],
+    "bidirectional_persistence": {
+      "rule": "What the player does OUTSIDE affects what happens INSIDE, and what they do inside affects outside.",
+      "examples_of_the_mechanism_not_of_the_content": [
+        "power or material drawn from the outer world changes what the complex's systems can do",
+        "a faction's relationship with the player changes who or what arrives at the complex's perimeter",
+        "an ecological change outside alters what grows, corrodes, floods or infests inside",
+        "optical infrastructure built inside can be aimed, extended or exported outward",
+        "damage or collapse caused inside changes the complex's usefulness as a base and is never repaired for free"
+      ],
+      "implementation": "This is not a special-case feature. It is the interaction-graph edges running across a region boundary, which is the scale ladder (OBJECT -> ROOM -> SECTOR -> REGION -> WORLD) doing exactly what it was built to do."
+    },
+    "why": "Making the complex obsolete would turn the transition into 'Act IV = jungle level'. Keeping it turns the transition into 'you escaped the thing you thought was the entire universe, and you can still go home.'"
+  },
+
+  "domain_activation": {
+    "note": "Dormancy is a Game Feature state, not a missing implementation. The schemas, generators and persistence for every domain exist from the beginning; activation is what changes.",
+    "mechanism": "Lyra Game Feature plugins shipping EnabledByDefault:false / ExplicitlyLoaded:true / BuiltInInitialFeatureState:Registered. Retained is not activated (Law 16). An inactive domain contributes no actors, no input and no UI while being compiled, complete and present.",
+    "rule": "A domain may be activated by world state. It is never activated by a menu, an unlock, an achievement or an announcement (Laws 2, 3, 6)."
+  },
+
+  "generation_scope": {
+    "rule": "The outer world is generated by the same pipeline as an Act 0 chamber, with more domains bound. There is no second generator, no 'open world system', and no jungle-specific code path (Law 5).",
+    "product": "COLOUR x MATERIAL x GEOMETRY x LIGHT x SPACE x BIOLOGY x CLIMATE x ECOLOGY x CULTURE x LANGUAGE x TECHNOLOGY x FACTIONS x RELATIONSHIPS x PHYSICS x PERCEPTION x PERSISTENCE",
+    "constraint": "Constrained by physical plausibility, ecological coherence, historical coherence and the design laws — never by noise."
+  },
+
+  "scale_ladder": {
+    "note": "The scale ladder of constitution/05 (OBJECT -> ROOM -> SECTOR -> REGION -> WORLD) extended to world scale. The SAME RULES run at every rung; there is no separate open-world system.",
+    "rungs": [
+      { "id": "object" },
+      { "id": "local_rooms" },
+      { "id": "complex", "note": "the anchor. Never leaves the canonical world model." },
+      { "id": "hidden_complex_infrastructure", "note": "the spaces the complex always contained and the player had no way to reach or perceive" },
+      { "id": "external_regions" },
+      { "id": "continental_procedural_world" },
+      { "id": "multiple_ecological_and_cultural_systems" },
+      { "id": "unknown_larger_domains", "state": "unknown", "note": "reserved room. The outer world is not necessarily the final boundary (constitution/16). Nothing may be written that assumes this rung is empty or that assumes what fills it." }
+    ],
+    "rule": "A rung is a participant count, not a code path. Adding a rung must not require a new system."
+  },
+
+  "act_alignment": {
+    "note": "This model expands ACT IV of constitution/19; it does not replace the act structure.",
+    "mapping": {
+      "ACT 0": "layer.complex, opening",
+      "ACT I-III": "layer.complex, deepening",
+      "ACT IV — THE COMPLEX OPENS": "layer.break into layer.outer_world",
+      "PERSISTENT OPEN-WORLD SANDBOX": "layer.outer_world with the complex as base",
+      "CONTINUATION STATE N": "layer.continuation"
+    },
+    "anchor_note": "Law 14. 'ACT IV — THE COMPLEX OPENS' was already the anchor. The owner's world-scale direction gave it its content; it did not replace it."
+  }
+}

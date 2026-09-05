@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoke-and-mirrors/schema/perception.schema.json",
+  "title": "Perception State",
+  "version": 1,
+  "$comment": "LAW 4. Perception records how LEGIBLE a thing currently is, to whom, and by what means. It is a first-class property so that 'invisible but solid' is a modelled fact rather than a rendering accident. NOTHING in this schema may be read by collision, navigation, or existence.",
+  "type": "object",
+  "properties": {
+    "legibility": { "type": "number", "minimum": 0, "maximum": 1, "$comment": "0 = imperceptible. Solidity is unchanged at 0." },
+    "observer": { "type": "string", "$comment": "perception is per-observer; a creature with different sensory channels perceives differently" },
+    "channels": { "type": "object", "additionalProperties": true, "$comment": "vision | thermal | chemical | acoustic | mechanical | electric | magnetic | ... OPEN" },
+    "known": { "type": "boolean", "$comment": "whether this observer has ever perceived it. Discovery may be missed (Law 12)." },
+    "scale_impression": { "type": "number" },
+    "affects_collision": { "const": false, "$comment": "may only ever be false" },
+    "affects_existence": { "const": false, "$comment": "may only ever be false" }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoke-and-mirrors/schema/space.schema.json",
+  "title": "Space Composition",
+  "version": 1,
+  "$comment": "A space is a COMPOSITION of volumes, boundaries, apertures and connections — never a room prefab. The same rules run at every rung of the scale ladder; a world-scale space is this resolution with more participants.",
+  "type": "object",
+  "required": ["id"],
+  "properties": {
+    "id": { "type": "string" },
+    "scale": { "type": "string", "$comment": "object | local_room | complex | hidden_complex_infrastructure | external_region | continental | ecological_cultural_system | unknown_larger — OPEN. A rung is a participant count, not a code path." },
+    "elements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["element"],
+        "properties": {
+          "element": { "type": "string", "$comment": "chamber | corridor | shaft | void | threshold | aperture | recess | gallery | plenum | cavity_space | junction | overlook | ... OPEN" },
+          "params": { "type": "object", "additionalProperties": true },
+          "geometry": { "$ref": "geometry.schema.json" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "connections": {
+      "type": "array",
+      "description": "FOUR INDEPENDENT EDGE SETS over the same nodes. traversable and sightline are not the same graph and neither derives from the other (Law 4).",
+      "items": {
+        "type": "object",
+        "required": ["kind", "from", "to"],
+        "properties": {
+          "kind": { "type": "string", "$comment": "traversable | sightline | optical | acoustic | ... OPEN" },
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "condition": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "revelation": {
+      "type": "object",
+      "properties": {
+        "mode": { "type": "string", "$comment": "always_visible | revealed_by_illumination | revealed_by_geometry_change | revealed_by_material_change | revealed_by_position | never_revealed — OPEN" },
+        "was_always_present": { "const": true, "$comment": "may only ever be true. A space revealed by illumination was always there and always solid." },
+        "was_always_solid": { "const": true, "$comment": "may only ever be true" }
+      },
+      "additionalProperties": true
+    },
+    "negative_space_ratio": { "type": "number", "minimum": 0, "maximum": 1 },
+    "anchor_ref": { "type": "string", "$comment": "for spaces outside the complex: the persistent connection back to it. See world.schema.json." },
+    "budget": { "type": "object", "additionalProperties": true }
+  },
+  "additionalProperties": true
+}

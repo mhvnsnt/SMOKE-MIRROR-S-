@@ -1,0 +1,119 @@
+{
+  "id": "light-model",
+  "version": 1,
+  "status": "ACTIVE",
+  "governs": ["docs/constitution/06-OPTICS.md", "docs/constitution/22-VISUAL-SUBSTRATE.md"],
+  "closed": false,
+
+  "prime_rule": "A light is a COMPOSITION of independent properties — a distribution, a spectrum, a falloff, a temporal profile, a medium interaction and a gameplay energy budget. It is never 'the blue one, the green one and the orange one'. Three colours of point light is the failure state this file exists to prevent.",
+
+  "extension_contract": {
+    "add_a_light": "compose properties. No new light class, no new renderer path.",
+    "add_a_distribution": "register under distributions[] with its sampling function. The optics simulation and the renderer both read the registry.",
+    "add_a_temporal_profile": "register under temporal[] as a function of time and world state.",
+    "never": ["ELightType", "a fixed set of scene lights", "a light whose colour is chosen by name rather than resolved from a spec"]
+  },
+
+  "composition": {
+    "note": "Every field is optional and independently variable. A light is the subset you specify.",
+    "emission": {
+      "color":     { "type": "colour_spec", "note": "any registered colour kind, including temperature, wavelength and spectrum" },
+      "spectrum":  { "type": "spectrum | null", "note": "present when spectral behaviour is load-bearing — a prism needs one, a work lamp does not" },
+      "intensity": { "range": [0, null], "unit": "candela | lumen | unitless-preview" },
+      "unit":      { "options": ["candela", "lumen", "lux", "ev", "unitless"], "closed": false },
+      "exposure_compensation": { "range": [-8, 8], "default": 0 }
+    },
+    "distribution": {
+      "kind":      { "registry": "distributions", "closed": false },
+      "size":      { "type": "float3", "note": "area, line and volume sources have physical extent; extent is what makes a shadow soft" },
+      "direction": { "type": "float3" },
+      "cone_angle_deg": { "range": [0, 180] },
+      "penumbra":  { "range": [0, 1] },
+      "barn_doors":{ "type": "float4 | null", "note": "how a hard-edged blade of light gets its edge" },
+      "profile":   { "type": "curve | ies | null", "note": "an arbitrary intensity-vs-angle curve. This is how a beam stops being a cone." }
+    },
+    "falloff": {
+      "model":     { "options": ["inverse_square", "exponent", "linear", "constant", "custom_curve"], "closed": false },
+      "exponent":  { "range": [0, 4], "default": 2 },
+      "range":     { "range": [0, null] },
+      "near_clip": { "range": [0, null], "default": 0 }
+    },
+    "medium": {
+      "note": "What the light does to the air between the source and the surface. This is where a shaft becomes visible.",
+      "scattering_density": { "range": [0, 1], "default": 0 },
+      "phase_g":            { "range": [-1, 1], "default": 0 },
+      "absorption":         { "type": "colour_spec | null" },
+      "shaft_visibility":   { "range": [0, 1], "default": 0, "note": "the volumetric falloff that makes the amber blade read as solid" }
+    },
+    "temporal": {
+      "profile":   { "registry": "temporal", "closed": false },
+      "period_s":  { "range": [0.01, 3600] },
+      "phase":     { "range": [0, 1] },
+      "seed":      { "type": "int", "note": "flicker must be reproducible — the same failing fixture fails the same way on every device" }
+    },
+    "occlusion": {
+      "casts_shadow":    { "type": "bool", "default": true },
+      "shadow_bias":     { "range": [0, 1] },
+      "tier_policy":     { "note": "renderer-side only. A shadow may be dropped on a low tier; the gameplay occlusion test never is (Law 8)." }
+    },
+    "gameplay_optics": {
+      "note": "The deterministic half. Present on every light that participates in a puzzle; absent on pure set dressing.",
+      "energy":          { "range": [0, null] },
+      "beam_width":      { "range": [0, 180] },
+      "recursion_budget":{ "range": [0, 8], "note": "explicit cap, identical on all tiers" },
+      "wavelength_representation": { "type": "spectrum | band | scalar" },
+      "scatter_seed":    { "type": "int" }
+    },
+    "physical_host": {
+      "note": "A light is usually a PROPERTY OF AN OBJECT, not a free-floating actor. A fixture can be broken, moved, carried, occluded, or fall.",
+      "attached_to":  { "type": "object_ref | null" },
+      "carriable":    { "type": "bool", "default": false },
+      "breakable":    { "type": "bool", "default": true },
+      "mass":         { "range": [0, null] }
+    }
+  },
+
+  "distributions": {
+    "closed": false,
+    "entries": [
+      { "id": "point",           "note": "the degenerate case; hard shadows, no extent" },
+      { "id": "sphere",          "note": "point with radius; the softness comes free" },
+      { "id": "spot",            "note": "cone with penumbra and optional profile curve" },
+      { "id": "rect",            "note": "an area source; a lit panel" },
+      { "id": "disc" },
+      { "id": "line",            "note": "a tube fixture; the corridor runs of reference image 03" },
+      { "id": "directional",     "note": "parallel rays; the sky, or something very far away" },
+      { "id": "emissive_surface","note": "any geometry whose material has emissive_intensity > 0. The most common light in this game is a SURFACE, not a lamp." },
+      { "id": "aperture",        "note": "light defined by the hole it comes through rather than by a source. A skylight is an aperture; the shaft is what the aperture makes." },
+      { "id": "volume",          "note": "an emissive medium" },
+      { "id": "reflected",       "note": "a surface acting as a source because something else struck it. The wet floor of every reference plate." }
+    ]
+  },
+
+  "temporal": {
+    "closed": false,
+    "entries": [
+      { "id": "steady" },
+      { "id": "flicker",  "params": ["irregularity", "duty", "seed"], "note": "the Act 0 wake sequence" },
+      { "id": "pulse",    "params": ["shape", "period", "depth"] },
+      { "id": "ramp",     "params": ["from", "to", "duration", "curve"] },
+      { "id": "sequence", "params": ["steps"], "note": "fixtures waking down a corridor in order" },
+      { "id": "decay",    "params": ["half_life"], "note": "a phosphor giving back stored energy" },
+      { "id": "reactive", "params": ["source_state"], "note": "driven by world state rather than by a clock" }
+    ]
+  },
+
+  "anchors": {
+    "note": "The lights the plates actually contain, recorded as compositions rather than as three coloured point lights.",
+    "entries": [
+      { "id": "act0.ambient_volume", "distribution": "volume", "color": { "kind": "token", "token": "Ambient.DeepBlue" }, "intensity": "very low", "medium": { "scattering_density": 0.35 }, "role": "the blue is the shadow, not the subject" },
+      { "id": "act0.amber_blade",    "distribution": "spot", "color": { "kind": "token", "token": "Warm.Amber" }, "cone_angle_deg": 12, "penumbra": 0.45, "barn_doors": "narrow", "medium": { "shaft_visibility": 0.7 }, "role": "a hard-edged blade with visible volumetric falloff, raking horizontally" },
+      { "id": "act0.cold_shaft",     "distribution": "aperture", "color": { "kind": "token", "token": "Ambient.RoyalBlue" }, "role": "entering from the skylight above; the aperture is the geometry, not the light" },
+      { "id": "act0.switch",         "distribution": "emissive_surface", "color": { "kind": "token", "token": "Discovery.NeonGreen" }, "role": "the first visual punctuation mark; a surface, not a lamp" },
+      { "id": "act0.floor_return",   "distribution": "reflected", "role": "the floor is the second luminaire; it carries the amber streak back across the room and is most of the perceived depth" }
+    ]
+  },
+
+  "law_8_assertion": "The renderer's illumination is never the authority. Every light that matters to a puzzle carries a gameplay_optics block, and the puzzle resolves identically with every renderer feature disabled.",
+  "law_4_assertion": "No light in this file may change what an object collides with. Illumination changes legibility (perception), never solidity."
+}

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoke-and-mirrors/schema/biology.schema.json",
+  "title": "Species",
+  "version": 1,
+  "$comment": "OPEN BY CONSTRUCTION. A species EXISTS BECAUSE THE WORLD PRODUCED THE CONDITIONS FOR IT. There is no ECreatureType, no bestiary table, and no Jaguar_BP. Every trait must trace to a pressure; `trait_traces` is where that trace lives and a validator checks it is non-empty.",
+  "type": "object",
+  "required": ["id", "generated_from"],
+  "properties": {
+    "id": { "type": "string" },
+    "lineage": { "type": "string", "$comment": "node in the generated ancestry tree. Sibling species share traits because they share a node." },
+    "generated_from": {
+      "type": "object",
+      "description": "The conditions this species is the answer to. Generation runs conditions -> body, never body -> justification.",
+      "required": ["niche"],
+      "properties": {
+        "biome": { "type": "string" },
+        "niche": { "type": "string", "$comment": "the vacancy in the ecology resource network this species occupies" },
+        "light_regime": { "type": "string" },
+        "pressures": { "type": "array", "items": { "type": "string" } },
+        "divergence_event": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "morphology": { "type": "object", "additionalProperties": true },
+    "locomotion": { "type": "object", "additionalProperties": true },
+    "metabolism": { "type": "object", "additionalProperties": true },
+    "habitat": { "type": "object", "additionalProperties": true },
+    "climate_tolerance": { "type": "object", "additionalProperties": true },
+    "sensory": {
+      "type": "object",
+      "description": "A receptor spec. A light the player makes is a light this creature can actually detect, or cannot.",
+      "additionalProperties": true
+    },
+    "coloration": {
+      "type": "object",
+      "properties": {
+        "mechanism": { "type": "string", "$comment": "pigment | structural | bioluminescent | fluorescent | transparent | metallic — OPEN" },
+        "material": { "$ref": "material.schema.json", "$comment": "coloration IS a material, resolved through the same model as a wall" },
+        "function": { "type": "string" },
+        "driver": { "type": "string", "$comment": "the light regime and function it evolved under. Nobody assigns a palette." }
+      },
+      "additionalProperties": true
+    },
+    "reproduction": { "type": "object", "additionalProperties": true },
+    "behaviour": { "type": "object", "additionalProperties": true },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "with"],
+        "properties": {
+          "kind": { "type": "string", "$comment": "predation | competition | mutualism | commensalism | parasitism | symbiosis | host | vector | pollination | dispersal | displacement — OPEN" },
+          "with": { "type": "string", "$comment": "another species id, or a society id" },
+          "strength": { "type": "number" },
+          "directed": { "const": true, "$comment": "A's edge to B is not B's edge to A" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "material_properties": { "$ref": "physics.schema.json", "$comment": "a creature is matter and carries the same physical component as any object" },
+    "perception": { "$ref": "perception.schema.json" },
+    "trait_traces": {
+      "type": "object",
+      "description": "trait id -> the pressure, condition or historical event that produced it. A trait with no trace is decoration, and decoration is what makes a generated bestiary feel generated.",
+      "minProperties": 1,
+      "additionalProperties": { "type": "string" }
+    },
+    "no_real_group_mapping": { "const": true, "$comment": "may only ever be true — no trait, name or behaviour keyed to a real-world human group" }
+  },
+  "additionalProperties": true
+}

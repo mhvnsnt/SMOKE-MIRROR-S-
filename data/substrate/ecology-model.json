@@ -1,0 +1,87 @@
+{
+  "id": "ecology-model",
+  "version": 1,
+  "status": "ACTIVE — dormant until layer.outer_world; schema present from the beginning",
+  "governs": ["docs/constitution/24-LIFE-AND-CULTURE.md", "docs/constitution/18-OPEN-WORLD.md"],
+  "closed": false,
+
+  "prime_rule": "CLIMATE and ECOLOGY are the conditions that produce species, cultures and landscapes. They are generated first and everything living is downstream of them. A biome is not a texture set; it is an energy and water budget with a history.",
+
+  "climate": {
+    "drivers": {
+      "insolation":        { "note": "the light regime. Feeds directly into light-model and into every photosynthetic budget." },
+      "latitude_analogue": { "range": [0, 1] },
+      "elevation_m":       { "range": [-500, 9000] },
+      "distance_to_water_km": { "range": [0, 3000] },
+      "orographic_effect": { "note": "mountains make rain shadows. A desert beside a jungle is a consequence, not a placement." },
+      "circulation":       { "note": "prevailing flow; why one flank is wet and the other is not" }
+    },
+    "derived": {
+      "temperature_c":     { "type": "annual curve" },
+      "precipitation_mm":  { "type": "annual curve" },
+      "humidity":          { "range": [0, 1] },
+      "seasonality":       { "range": [0, 1] },
+      "productivity":      { "derived": true, "note": "grams carbon per m2 per year. THIS is the number that decides how much life a place can hold." }
+    },
+    "events": {
+      "closed": false,
+      "entries": ["flood", "drought", "storm", "fire", "landslide", "ashfall", "bloom", "die_off", "river_capture", "inundation"],
+      "rule": "Events are generated from the climate state, persist their consequences, and are the reason a region's history is legible in its present."
+    }
+  },
+
+  "biomes": {
+    "closed": false,
+    "note": "A biome is a REGION OF THE CLIMATE-SUBSTRATE SPACE, not an entry in a list. The names below label neighbourhoods so humans can talk about them; the generator works in the continuous space.",
+    "axes": ["productivity", "water_availability", "temperature", "seasonality", "substrate", "disturbance_regime", "light_penetration"],
+    "example_neighbourhoods": [
+      { "id": "closed_canopy_humid_forest", "note": "the outer world's dominant manifestation. Light penetration is the defining variable and it is an OPTICS problem: the canopy is a filter stack." },
+      { "id": "river_floodplain" },
+      { "id": "flooded_forest" },
+      { "id": "montane_cloud_forest" },
+      { "id": "karst_cave_system", "note": "zero insolation. Everything living here is downstream of chemical or imported energy, and coloration has no visual pressure." },
+      { "id": "highland_grassland" },
+      { "id": "ruin_succession", "note": "monumental architecture being reclaimed. A biome whose substrate is somebody else's history." },
+      { "id": "extraction_scar", "note": "a biome produced by colonisation. Its ecology is a consequence of a cultural act." }
+    ],
+    "rule": "A generated region blends continuously between neighbourhoods. Hard biome borders are forbidden unless a physical boundary (ridge, river, escarpment, wall) explains them."
+  },
+
+  "light_regime": {
+    "note": "The joint with the whole visual substrate. This is why the outer world is the same game as the complex.",
+    "canopy_filter": { "maps_to": "material.transmission + material.absorption over stacked layers", "consequence": "understorey light is spectrally shifted, not merely dimmer. A green-filtered world is an ABSORPTION result." },
+    "water_column":  { "maps_to": "medium absorption + scattering over depth", "consequence": "colour vanishes with depth in wavelength order, which is a puzzle the player already has the vocabulary for" },
+    "bioluminescence": { "maps_to": "light.distribution=emissive_surface on living material", "consequence": "the neon of the outer world is ALIVE and is a real light source in the deterministic optics simulation" },
+    "mineral_fluorescence": { "maps_to": "material.energy_retention + energy_release_rate", "consequence": "rock that answers the player's lamp" },
+    "night_regime":  { "note": "the outer world at night is the complex's darkness at continental scale. The Act 0 lesson holds: invisible is not nonexistent." }
+  },
+
+  "resource_network": {
+    "note": "The graph species attach to. Generated before any species exists.",
+    "nodes": ["producers", "detritus", "minerals", "water", "prey_biomass", "nectar", "fruit", "wood", "stone", "ore", "fibre", "toxin", "light"],
+    "closed": false,
+    "edges": "who converts what into what, at what efficiency, with what limiting factor",
+    "rule": "A species is generated to occupy a VACANCY in this graph. Species are answers; the graph is the question."
+  },
+
+  "succession_and_history": {
+    "note": "Why a place looks the way it does.",
+    "processes": ["colonisation", "competition", "disturbance", "recovery", "climax", "collapse", "invasion", "extirpation"],
+    "rule": "Every region carries a history record. Ruins, relict species, soil chemistry, altered rivers and clearings are the readable output of that record, and the player can read it without anyone narrating it (Law 6)."
+  },
+
+  "player_coupling": {
+    "note": "Law 15: independent AND world-affecting. The ecology must be enjoyable as its own game and must propagate.",
+    "edges": [
+      "player light changes what is active, what hides and what approaches — through the sensory model, not through an aggro flag",
+      "player construction and destruction change habitat, which changes populations, which changes the resource graph",
+      "player extraction depletes nodes, and depletion propagates through every species attached to them",
+      "a species the player affects carries that as a persistent world delta with the player named as its author"
+    ],
+    "forbidden": ["a wildlife spawner", "creature density as a difficulty setting", "animals that exist only inside an encounter radius"]
+  },
+
+  "budget": {
+    "rule": "Tiered by distance and relevance, like every other domain. Deferred is not cancelled: a population outside the active tier resolves coarsely in place and its state is real when the player returns."
+  }
+}

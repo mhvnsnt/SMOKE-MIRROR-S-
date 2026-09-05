@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoke-and-mirrors/schema/optics.schema.json",
+  "title": "Deterministic Gameplay Optics",
+  "version": 1,
+  "$comment": "LAW 8. This layer is gameplay-authoritative and identical on every device tier. Lumen and the renderer are the VISUAL implementation and are never load-bearing. A puzzle must resolve identically with every advanced renderer feature disabled.",
+  "type": "object",
+  "properties": {
+    "energy": { "type": "number", "minimum": 0 },
+    "beam_width": { "type": "number", "minimum": 0, "maximum": 180 },
+    "recursion_budget": { "type": "integer", "minimum": 0, "maximum": 8, "$comment": "explicit cap, identical on all tiers" },
+    "wavelength_representation": {},
+    "scatter_seed": { "type": "integer", "$comment": "seeded and reproducible" },
+    "ray_state": {
+      "type": "object",
+      "description": "Required state per gameplay ray (constitution/06).",
+      "properties": {
+        "origin": {}, "direction": {}, "color": { "$ref": "color.schema.json" },
+        "energy": { "type": "number" }, "intensity": { "type": "number" },
+        "wavelength_representation": {}, "range": { "type": "number" },
+        "beam_width": { "type": "number" }, "hit_point": {}, "hit_normal": {},
+        "material_optical_properties": {}, "reflected_energy": { "type": "number" },
+        "transmitted_energy": { "type": "number" }, "absorbed_energy": { "type": "number" },
+        "scatter": { "type": "number" }, "recursion_depth": { "type": "integer" }
+      },
+      "additionalProperties": true
+    },
+    "determinism": {
+      "type": "object",
+      "properties": {
+        "fixed_iteration_order": { "const": true },
+        "fixed_step_accumulation": { "const": true },
+        "frame_rate_independent": { "const": true },
+        "identical_across_tiers": { "const": true }
+      },
+      "additionalProperties": true,
+      "$comment": "these may only ever be true. A false is a schema error rather than a review finding."
+    },
+    "interaction": {
+      "type": "object",
+      "description": "How a surface TRANSFORMS a ray. Not how a coloured point light is received.",
+      "properties": {
+        "reflect": {}, "refract": {}, "absorb": {}, "scatter": {},
+        "filter": {}, "split": {}, "store": {}, "emit": {}
+      },
+      "additionalProperties": true
+    },
+    "receptor": {
+      "type": "object",
+      "properties": {
+        "target": { "$ref": "color.schema.json" },
+        "tolerance": { "type": "number", "minimum": 0 },
+        "energy_threshold": { "type": "number", "minimum": 0 },
+        "spectral_sensitivity": {},
+        "$comment": {}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

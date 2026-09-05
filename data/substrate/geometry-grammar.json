@@ -1,0 +1,138 @@
+{
+  "id": "geometry-grammar",
+  "version": 1,
+  "status": "ACTIVE",
+  "governs": ["docs/constitution/05-WORLD-SUBSTRATE.md", "docs/constitution/10-PROCEDURAL-GENERATION.md", "docs/constitution/22-VISUAL-SUBSTRATE.md"],
+  "closed": false,
+
+  "prime_rule": "Geometry is a VOCABULARY, not a catalogue. A procedural object is never Rock_183. It is a derivation: a kernel form, transformed by operators, under constraints. The named forms below are shorthand for derivations that already exist; the grammar is not limited to them.",
+
+  "extension_contract": {
+    "add_a_form": "write a derivation from the kernel, or a parameterisation of an existing form. No new mesh asset, no new class, no renderer change.",
+    "add_an_operator": "register under operators[] and implement the operator id. Operators are closed under composition, so each new one multiplies the reachable set rather than adding to it.",
+    "never": [
+      "EShapeType",
+      "a fixed library of puzzle shapes",
+      "a scene expressed as hardcoded coordinates when a rule would have produced it",
+      "a generator that can only emit forms someone remembered to enumerate"
+    ]
+  },
+
+  "kernel": {
+    "note": "Six operations. Everything in forms[] reduces to these, which is the proof that the vocabulary is convenience rather than ceiling.",
+    "ops": [
+      { "id": "profile",  "meaning": "a 2D closed or open outline in a plane; the seed of almost everything" },
+      { "id": "extrude",  "meaning": "sweep a profile along a straight axis" },
+      { "id": "sweep",    "meaning": "sweep a profile along an arbitrary path, with optional twist and scale along the path" },
+      { "id": "revolve",  "meaning": "rotate a profile about an axis, partial or full" },
+      { "id": "loft",     "meaning": "interpolate between two or more profiles" },
+      { "id": "boolean",  "meaning": "union, subtract, intersect between solids. Subtraction is how cavities, voids and apertures exist without being their own primitive." }
+    ]
+  },
+
+  "forms": {
+    "closed": false,
+    "note": "Shorthand. Each row names its derivation so nothing here is opaque. Parameters are continuous ranges, never presets.",
+    "entries": [
+      { "id": "plane",    "derivation": "profile(rect) [no extrude]",              "params": ["w", "h"] },
+      { "id": "slab",     "derivation": "extrude(profile(rect), t)",               "params": ["w", "h", "t"] },
+      { "id": "box",      "derivation": "extrude(profile(rect), d)",               "params": ["w", "h", "d"] },
+      { "id": "wedge",    "derivation": "extrude(profile(triangle), d)",           "params": ["w", "h", "d", "skew"] },
+      { "id": "beam",     "derivation": "extrude(profile(I | box | tube), length)", "params": ["section", "length", "flange", "web"] },
+      { "id": "pillar",   "derivation": "extrude(profile(any), height) + taper",   "params": ["section", "height", "taper", "entasis"] },
+      { "id": "column",   "derivation": "revolve(profile(silhouette))",            "params": ["radius", "height", "flute_count", "taper"] },
+      { "id": "frame",    "derivation": "boolean(subtract, slab_outer, slab_inner)","params": ["w", "h", "d", "border"] },
+      { "id": "arch",     "derivation": "sweep(profile(rect), path(arc))",         "params": ["span", "rise", "thickness", "order"] },
+      { "id": "vault",    "derivation": "sweep(arch, path(line))",                 "params": ["span", "rise", "length"] },
+      { "id": "tunnel",   "derivation": "boolean(subtract, sweep(outer), sweep(inner))", "params": ["section", "path", "wall_thickness"] },
+      { "id": "shaft",    "derivation": "boolean(subtract, box, box) along vertical", "params": ["section", "depth", "wall_thickness"], "note": "a shaft is a void with walls. It is subtraction, not a primitive." },
+      { "id": "stair",    "derivation": "array(box, step_vector, n)",              "params": ["rise", "run", "width", "count", "curve"] },
+      { "id": "ramp",     "derivation": "extrude(profile(right_triangle), width)", "params": ["run", "rise", "width"] },
+      { "id": "pipe",     "derivation": "boolean(subtract, sweep(disc), sweep(disc_inner))", "params": ["radius", "wall", "path"] },
+      { "id": "conduit",  "derivation": "array(pipe, offset, n) + brackets",       "params": ["radii[]", "spacing", "path"] },
+      { "id": "truss",    "derivation": "graph(nodes, members) -> array(beam)",    "params": ["span", "depth", "bay_count", "pattern"] },
+      { "id": "lattice",  "derivation": "array3(beam, cell, counts) + cull",       "params": ["cell", "counts", "member_section", "cull_ratio"] },
+      { "id": "grate",    "derivation": "boolean(subtract, slab, array(box))",     "params": ["w", "h", "bar", "gap", "angle"] },
+      { "id": "panel",    "derivation": "slab + bevel + microstructure",           "params": ["w", "h", "t", "bevel"] },
+      { "id": "fin",      "derivation": "extrude(profile(tapered_rect), t)",       "params": ["length", "root", "tip", "t"] },
+      { "id": "blade",    "derivation": "loft(profile(a), profile(b)) thin",       "params": ["length", "width", "thickness", "taper", "edge"], "note": "the horizontal cutting element of the primary target plate" },
+      { "id": "shard",    "derivation": "boolean(intersect, convex_hull(points), halfspaces)", "params": ["extent", "irregularity", "facets", "seed"], "note": "irregular by construction. There is no shard mesh." },
+      { "id": "monolith", "derivation": "box + slight taper + edge_wear",          "params": ["w", "h", "d", "taper"] },
+      { "id": "ring",     "derivation": "revolve(profile(rect | disc), 2pi)",      "params": ["radius", "section", "arc"] },
+      { "id": "torus",    "derivation": "revolve(profile(disc), 2pi)",             "params": ["major_r", "minor_r", "arc"] },
+      { "id": "shell",    "derivation": "boolean(subtract, solid, offset(solid, -t))", "params": ["solid", "thickness", "openings"] },
+      { "id": "cavity",   "derivation": "boolean(subtract, host, tool)",           "params": ["host", "tool", "blend"], "note": "a cavity is not an object. It is the absence produced by a subtraction, and it is content (Law 11)." },
+      { "id": "void",     "derivation": "region marked empty; participates in the spatial graph and in occlusion", "params": ["bounds"], "note": "negative space is budgeted and defended like any asset" },
+      { "id": "aperture", "derivation": "boolean(subtract, wall, profile_extrude)", "params": ["profile", "wall", "splay"], "note": "the thing light comes through. A skylight is an aperture, not a light." },
+      { "id": "threshold","derivation": "aperture + frame + floor change",         "params": ["width", "height", "depth"], "note": "reads as a doorway into a different rule set (reference image 06)" },
+      { "id": "fracture", "derivation": "voronoi(seed, density) -> boolean(intersect, solid, cells)", "params": ["density", "seed", "irregularity", "propagation"], "note": "produces N new solids from one. Construction and destruction are the same resolution read in two directions." },
+      { "id": "recursive","derivation": "apply(rule, output, depth)",              "params": ["rule", "depth", "scale_ratio", "branch", "seed"], "note": "the operator that makes the set genuinely unbounded" }
+    ]
+  },
+
+  "operators": {
+    "closed": false,
+    "note": "Operators take geometry and return geometry. They compose in any order. This is where the combinatorics live.",
+    "entries": [
+      { "op": "transform",     "args": ["translate", "rotate", "scale"] },
+      { "op": "array",         "args": ["step", "count", "jitter", "seed"], "note": "linear repetition" },
+      { "op": "array_radial",  "args": ["axis", "count", "radius", "arc", "phase"] },
+      { "op": "array_grid",    "args": ["cell", "counts", "jitter", "seed"] },
+      { "op": "mirror",        "args": ["plane", "asymmetry"], "note": "asymmetry > 0 deliberately breaks the mirror. Perfect symmetry is a choice, not a default." },
+      { "op": "interrupt",     "args": ["ratio", "run_length", "seed"], "note": "removes members from a repetition. Repetition without interruption is wallpaper." },
+      { "op": "cull",          "args": ["predicate", "ratio", "seed"] },
+      { "op": "scale_shift",   "args": ["ratio", "axis", "along"], "note": "the same form at two scales in one composition is the cheapest way to state scale" },
+      { "op": "offset",        "args": ["distance", "mode"] },
+      { "op": "bevel",         "args": ["width", "segments", "edges"] },
+      { "op": "chamfer",       "args": ["width", "edges"] },
+      { "op": "subdivide",     "args": ["levels", "crease"] },
+      { "op": "taper",         "args": ["axis", "start", "end"] },
+      { "op": "bend",          "args": ["axis", "angle", "centre"] },
+      { "op": "twist",         "args": ["axis", "turns"] },
+      { "op": "shear",         "args": ["axis", "amount"] },
+      { "op": "boolean_union", "args": ["a", "b"] },
+      { "op": "boolean_subtract", "args": ["a", "b"] },
+      { "op": "boolean_intersect", "args": ["a", "b"] },
+      { "op": "hollow",        "args": ["thickness", "openings"] },
+      { "op": "nest",          "args": ["inner", "outer", "clearance", "depth"], "note": "forms inside forms; the depth cue that costs no texture work" },
+      { "op": "intersect_cross", "args": ["a", "b", "angle"], "note": "two forms crossing is the core move of the primary target plate" },
+      { "op": "suspend",       "args": ["above", "spread", "count", "seed"], "note": "fragments held in space. Physics may later decide they fall." },
+      { "op": "scatter",       "args": ["region", "density", "seed", "align"] },
+      { "op": "displace",      "args": ["field", "amount"] },
+      { "op": "erode",         "args": ["amount", "field", "seed"] },
+      { "op": "fracture_op",   "args": ["density", "seed", "propagation"] },
+      { "op": "recurse",       "args": ["rule", "depth", "scale_ratio", "branch", "seed"] },
+      { "op": "occlude",       "args": ["blocker", "target"], "note": "geometry placed to HIDE geometry. Occlusion is composition, not an accident." },
+      { "op": "align_to",      "args": ["target", "axis", "mode"] },
+      { "op": "lean",          "args": ["axis", "angle", "pivot"], "note": "leaning verticals; the plate has no plumb lines" }
+    ]
+  },
+
+  "parameters": {
+    "note": "Everything a rule can be tuned by. All continuous, all seeded where random.",
+    "seed":          { "type": "int", "note": "reproducible on every tier (Law 8)" },
+    "scale_range":   { "min": 0.01, "max": 500, "unit": "metres" },
+    "angle_range":   { "min": -180, "max": 180, "unit": "degrees" },
+    "count_range":   { "min": 0, "max": 4096 },
+    "depth_cap":     { "min": 0, "max": 8, "note": "recursion cap, explicit and identical on all tiers" },
+    "irregularity":  { "min": 0, "max": 1 },
+    "jitter":        { "min": 0, "max": 1 }
+  },
+
+  "validation_gates": {
+    "note": "From constitution/10. A generated composition is REJECTED and reseeded, never patched by deleting the constraint.",
+    "gates": [
+      { "id": "traversal",   "test": "the player can get in, through, and out" },
+      { "id": "collision",   "test": "no unreachable pockets, no unintended interpenetration, every solid has a collision representation" },
+      { "id": "budget",      "test": "within the triangle, draw-call and memory budget of the target scalability tier" },
+      { "id": "optical",     "test": "any intended reveal is physically achievable by the lights actually present" },
+      { "id": "spawn",       "test": "the player spawn is safe and inside the traversable set" },
+      { "id": "events",      "test": "the space can host the events assigned to it" },
+      { "id": "law_4",       "test": "no geometry's collision was derived from its visibility, in any code path" },
+      { "id": "law_11",      "test": "negative space ratio is inside the composition's declared band; the space was not filled because it looked empty" }
+    ],
+    "on_failure": "retry with a new seed. Never ship a broken room; never fix one by removing the gate."
+  },
+
+  "law_5_assertion": "There is no UGeometrySystem. Geometry is a component on a world object and a set of pure functions that produce it. The subsystems read it; none of them own it."
+}

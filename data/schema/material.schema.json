@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoke-and-mirrors/schema/material.schema.json",
+  "title": "Material Specification",
+  "version": 1,
+  "$comment": "OPEN BY CONSTRUCTION. A material is a POINT IN A PROPERTY SPACE plus a stack of conditions, never a type. `id` is a free string with no registry of valid values; `properties` is an open bag whose known axes are range-checked and whose unknown axes pass. Adding a property axis or a condition requires no schema change. There is no EMaterialType and there never will be. See data/substrate/material-model.json.",
+
+  "type": "object",
+  "properties": {
+    "id": { "type": "string", "$comment": "identity, NOT type. 'chrome' names an instance whose numbers happen to behave like chrome." },
+    "base": { "type": "string", "$comment": "optional id of a material this one composes from" },
+    "properties": { "$ref": "#/$defs/propertyBag" },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string", "$comment": "NOT an enum. wetness, dust, scratches, corrosion, fracture, heat, frost, soot, polish, paint, age, and whatever is registered next." },
+          "amount": { "type": "number", "minimum": 0, "maximum": 1 }
+        },
+        "additionalProperties": true
+      }
+    },
+    "optical": { "$ref": "#/$defs/propertyBag", "$comment": "the deterministic gameplay layer. Identical on every tier (Law 8)." },
+    "note": { "type": "string" }
+  },
+  "additionalProperties": true,
+
+  "$defs": {
+    "propertyBag": {
+      "type": "object",
+      "description": "Known axes are range-checked. Unknown axes are permitted and ignored by consumers that do not know them.",
+      "properties": {
+        "base_color": { "$ref": "color.schema.json" },
+        "metalness": { "type": "number", "minimum": 0, "maximum": 1 },
+        "roughness": { "type": "number", "minimum": 0, "maximum": 1 },
+        "specular": { "type": "number", "minimum": 0, "maximum": 1 },
+        "specular_tint": { "type": "number", "minimum": 0, "maximum": 1 },
+        "ior": { "type": "number", "minimum": 1, "maximum": 3 },
+        "anisotropy": { "type": "number", "minimum": -1, "maximum": 1 },
+        "normal_intensity": { "type": "number", "minimum": 0 },
+        "clearcoat": { "type": "number", "minimum": 0, "maximum": 1 },
+        "clearcoat_roughness": { "type": "number", "minimum": 0, "maximum": 1 },
+        "sheen": { "type": "number", "minimum": 0, "maximum": 1 },
+        "iridescence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "iridescence_thickness_nm": { "type": "number", "minimum": 0 },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "transmission": { "type": "number", "minimum": 0, "maximum": 1 },
+        "absorption": { "$ref": "color.schema.json" },
+        "absorption_distance": { "type": "number", "exclusiveMinimum": 0 },
+        "scattering": { "type": "number", "minimum": 0, "maximum": 1 },
+        "scattering_phase_g": { "type": "number", "minimum": -1, "maximum": 1 },
+        "subsurface": { "type": "number", "minimum": 0, "maximum": 1 },
+        "thickness": { "type": "number", "minimum": 0 },
+        "emissive_color": { "$ref": "color.schema.json" },
+        "emissive_intensity": { "type": "number", "minimum": 0, "$comment": "deliberately unbounded above" },
+        "displacement": { "type": "number" },
+        "density": { "type": "number", "exclusiveMinimum": 0 },
+        "hardness": { "type": "number", "minimum": 0, "maximum": 1 },
+        "structural_strength": { "type": "number", "minimum": 0, "maximum": 1 },
+        "fragility": { "type": "number", "minimum": 0, "maximum": 1 },
+        "friction": { "type": "number", "minimum": 0 },
+        "restitution": { "type": "number", "minimum": 0, "maximum": 1 },
+        "temperature_k": { "type": "number", "minimum": 0 },
+        "reflectivity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "optical_transmission": { "type": "number", "minimum": 0, "maximum": 1 },
+        "optical_absorption": { "type": "number", "minimum": 0, "maximum": 1 },
+        "energy_retention": { "type": "number", "minimum": 0, "maximum": 1 },
+        "energy_release_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "integrity": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": true
+    }
+  }
+}

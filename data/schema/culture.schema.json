@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoke-and-mirrors/schema/culture.schema.json",
+  "title": "Society",
+  "version": 1,
+  "$comment": "OPEN BY CONSTRUCTION and GUARDED. A society is generated from MATERIAL CONDITIONS, HISTORY and RELATIONSHIPS — never from an ethnicity trait table. The anti_stereotype block below is required, its flags may only ever hold the safe value, and a society failing any clause is rejected rather than adjusted.",
+  "type": "object",
+  "required": ["id", "history", "factions", "trait_traces", "anti_stereotype"],
+  "properties": {
+    "id": { "type": "string" },
+    "endonym": { "type": "string", "$comment": "generated from the society's own language — what they call themselves" },
+    "exonyms": { "type": "object", "additionalProperties": { "type": "string" }, "$comment": "what others call them, frequently not the same and frequently not neutral" },
+    "self_narrative": { "type": "string", "$comment": "the story the society tells about itself, which may disagree with the world's record. That disagreement is content." },
+
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Generated BEFORE the present state; the present is derived from it. Generating a present and inventing a backstory produces stereotypes; generating a history and letting it produce a present does not.",
+      "items": {
+        "type": "object",
+        "required": ["event"],
+        "properties": { "event": { "type": "string" }, "cause": { "type": "string" }, "when": {}, "consequences": { "type": "array", "items": { "type": "string" } } },
+        "additionalProperties": true
+      }
+    },
+
+    "factions": {
+      "type": "array",
+      "minItems": 2,
+      "description": "A society is a DISTRIBUTION, not an opinion. At least two internal factions with genuinely conflicting goals are REQUIRED.",
+      "items": {
+        "type": "object",
+        "required": ["id", "goal"],
+        "properties": { "id": { "type": "string" }, "goal": { "type": "string" }, "support": { "type": "number" }, "conflicts_with": { "type": "array", "items": { "type": "string" } } },
+        "additionalProperties": true
+      }
+    },
+
+    "subsistence": { "type": "object", "additionalProperties": true },
+    "settlement": { "type": "object", "additionalProperties": true },
+    "territory": { "type": "object", "additionalProperties": true, "$comment": "claimed, contested and historical — never a painted map colour" },
+    "organisation": { "type": "object", "additionalProperties": true, "$comment": "continuous or structural. No government-type enum." },
+    "beliefs_and_customs": { "type": "object", "additionalProperties": true },
+
+    "material_culture": {
+      "type": "object",
+      "properties": {
+        "architecture": { "$ref": "shape-grammar.schema.json", "$comment": "a society's buildings are a SHAPE LANGUAGE it owns — the same machinery that produces the brutalist complex" },
+        "materials_used": { "type": "array", "items": { "type": "string" } },
+        "pigments": { "type": "array", "items": { "$ref": "color.schema.json" }, "$comment": "colours come from the minerals, plants and insects in the actual territory. Nobody assigns a palette." }
+      },
+      "additionalProperties": true
+    },
+
+    "technology": {
+      "type": "object",
+      "description": "A CAPABILITY GRAPH, not a tier. Technologies can be lost, adopted selectively, and adapted into something their originators would not recognise.",
+      "properties": {
+        "capabilities": { "type": "array", "items": { "type": "string" } },
+        "prerequisites": { "type": "object", "additionalProperties": true },
+        "materials_required": { "type": "object", "additionalProperties": true },
+        "tech_level": { "not": {}, "$comment": "FORBIDDEN. A tech level integer may not appear." },
+        "advancement_rank": { "not": {}, "$comment": "FORBIDDEN. Ranking societies by technology is prohibited in data, in UI and in generation." }
+      },
+      "additionalProperties": true
+    },
+
+    "language": {
+      "type": "object",
+      "properties": {
+        "phonology": {}, "morphology": {}, "word_order": { "type": "string" },
+        "lexicon_seeded_from": { "type": "string", "$comment": "the society's own environment" },
+        "tree_node": { "type": "string", "$comment": "must match the migration history — how a player infers a history nobody told them" },
+        "derived_from_real_language": { "const": false, "$comment": "may only ever be false" }
+      },
+      "additionalProperties": true
+    },
+
+    "relationships": {
+      "type": "array",
+      "description": "Directed, weighted, historical and ASYMMETRIC. Storing one number for a pair is forbidden.",
+      "items": {
+        "type": "object",
+        "required": ["kind", "with", "direction"],
+        "properties": {
+          "kind": { "type": "string", "$comment": "alliance | rivalry | trade | tribute | kinship | war | truce | refuge | exchange | avoidance | debt | obligation | hybridisation — OPEN" },
+          "with": { "type": "string" },
+          "direction": { "const": "outbound", "$comment": "each society stores its OWN view; the reciprocal is a separate record and may differ" },
+          "strength": { "type": "number" },
+          "history_refs": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": true
+      }
+    },
+
+    "own_projects": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" },
+      "$comment": "goals that proceed whether or not the player participates. A society that exists only to be encountered is rejected."
+    },
+
+    "trait_traces": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "string" },
+      "$comment": "trait id -> the condition, historical event or recorded choice that produced it. Reverse this arrow and you have written a stereotype."
+    },
+
+    "anti_stereotype": {
+      "type": "object",
+      "description": "HARD RULE. Every flag may hold only the safe value. A generated society failing any clause is REJECTED, and the clause is never relaxed.",
+      "required": ["no_real_group_mapping", "no_trait_by_identity", "no_monolith", "no_technology_ladder", "no_moral_essentialism", "has_own_agency"],
+      "properties": {
+        "no_real_group_mapping": { "const": true, "$comment": "no real-world people, nation, ethnicity, language, religion or living culture is named, depicted or mapped onto this society" },
+        "no_trait_by_identity": { "const": true, "$comment": "no trait assigned because of what the society IS; every trait traces to a condition, history or choice" },
+        "no_monolith": { "const": true, "$comment": "internal factions, dissent, generational and regional variation are present" },
+        "no_technology_ladder": { "const": true, "$comment": "technologies are adaptations to conditions, never rungs" },
+        "no_moral_essentialism": { "const": true, "$comment": "neither purer nor more violent by construction" },
+        "has_own_agency": { "const": true, "$comment": "generates strategy, adapts, negotiates, allies, resists, exploits and errs — never scripted to lose, win or wait" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

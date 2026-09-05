@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoke-and-mirrors/schema/physics.schema.json",
+  "title": "Physical and Structural Properties",
+  "version": 1,
+  "$comment": "Physics is not a mode; it is always running. Construction and destruction are ONE structural resolution read in two directions — never two systems (Law 5).",
+  "type": "object",
+  "properties": {
+    "mass": { "type": "number", "exclusiveMinimum": 0 },
+    "friction": { "type": "number", "minimum": 0 },
+    "restitution": { "type": "number", "minimum": 0, "maximum": 1 },
+    "centre_of_mass": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } },
+    "collision_channels": { "type": "array", "items": { "type": "string" } },
+    "sleep_state": { "type": "string" },
+    "carriable": { "type": "boolean" },
+    "pushable": { "type": "boolean" },
+    "throwable": { "type": "boolean" },
+    "structural": {
+      "type": "object",
+      "properties": {
+        "load_bearing": { "type": "boolean" },
+        "connections": { "type": "array", "items": { "type": "string" }, "$comment": "connection graph to neighbours" },
+        "stress": { "type": "number", "minimum": 0, "maximum": 1 },
+        "collapse_threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+        "on_exceed": { "type": "string", "$comment": "resolves through the geometry grammar's fracture operator, producing NEW GEOMETRY" }
+      },
+      "additionalProperties": true
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "tier": { "type": "string" },
+        "deferred_is_cancelled": { "const": false, "$comment": "may only ever be false. A deferred pass accumulates and resolves; it is never dropped." }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

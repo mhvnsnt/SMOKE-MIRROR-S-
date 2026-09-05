@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoke-and-mirrors/schema/ecology.schema.json",
+  "title": "Climate and Ecology",
+  "version": 1,
+  "$comment": "Climate and ecology are the CONDITIONS that produce species, cultures and landscapes. A biome is not a texture set; it is an energy and water budget with a history. Biomes are a continuous space, not a list — names label neighbourhoods so humans can talk about them.",
+  "type": "object",
+  "required": ["id"],
+  "properties": {
+    "id": { "type": "string" },
+    "climate": {
+      "type": "object",
+      "properties": {
+        "insolation": { "type": "number", "minimum": 0 },
+        "elevation_m": { "type": "number" },
+        "distance_to_water_km": { "type": "number", "minimum": 0 },
+        "temperature_c": {},
+        "precipitation_mm": {},
+        "humidity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "seasonality": { "type": "number", "minimum": 0, "maximum": 1 },
+        "productivity": { "type": "number", "minimum": 0, "$comment": "DERIVED. This number decides how much life a place can hold." }
+      },
+      "additionalProperties": true
+    },
+    "biome": {
+      "type": "object",
+      "properties": {
+        "neighbourhood": { "type": "string", "$comment": "a label on a region of the continuous space, NOT a type" },
+        "axes": { "type": "object", "additionalProperties": { "type": "number" } },
+        "blend": { "type": "array", "items": { "type": "object" }, "$comment": "hard borders are forbidden unless a physical boundary explains them" }
+      },
+      "additionalProperties": true
+    },
+    "light_regime": {
+      "type": "object",
+      "description": "The joint with the whole visual substrate — this is why the outer world is the same game as the complex.",
+      "properties": {
+        "canopy_filter": { "$ref": "material.schema.json", "$comment": "understorey light is spectrally SHIFTED, not merely dimmer" },
+        "water_column": { "$ref": "material.schema.json" },
+        "bioluminescence": { "$ref": "light.schema.json", "$comment": "the neon of the outer world is alive and is a real source in the deterministic optics simulation" },
+        "mineral_fluorescence": { "$ref": "material.schema.json" }
+      },
+      "additionalProperties": true
+    },
+    "resource_network": {
+      "type": "object",
+      "description": "Generated BEFORE any species. Species are answers; this graph is the question.",
+      "properties": {
+        "nodes": { "type": "array", "items": { "type": "string" } },
+        "edges": { "type": "array", "items": { "type": "object" } },
+        "vacancies": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    },
+    "history": {
+      "type": "array",
+      "items": { "type": "object" },
+      "$comment": "ruins, relict species, soil chemistry, altered rivers and clearings are the readable output of this record. The player can read it without anyone narrating it (Law 6)."
+    },
+    "events": { "type": "array", "items": { "type": "object" } },
+    "spawner_forbidden": { "const": true, "$comment": "may only ever be true — no wildlife spawner, no density-as-difficulty, no creatures that exist only inside an encounter radius" }
+  },
+  "additionalProperties": true
+}

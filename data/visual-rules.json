@@ -1,0 +1,210 @@
+{
+  "id": "visual-rules",
+  "version": 1,
+  "status": "ACTIVE — append-only; rules are added, never quietly rewritten",
+  "purpose": "Every visual rule the project has extracted, in one machine-readable archive. Each record carries SOURCE, OBSERVATION, RULE, PARAMETERS, GENERATOR_CONSTRAINT and IMPLEMENTATION_STATUS. The generator reads this. It never has to remember a conversation and it never looks at an image.",
+  "reference_use_rule": "Reference images teach the generator HOW TO BEHAVE. They are not training data, are not consulted at runtime, and are never converted into hardcoded scene coordinates.",
+  "status_vocabulary": ["NOT_IMPLEMENTED", "MODELLED", "GENERATOR", "PREVIEW", "ENGINE", "VALIDATED_ON_DEVICE"],
+
+  "rules": [
+    {
+      "id": "VR-001",
+      "source": "all reference plates; docs/reference/VISUAL-REFERENCE.md",
+      "observation": "The blue floods the ambient volume and makes an empty room feel massive; the eye ignores it entirely and locks onto whatever the amber touches.",
+      "rule": "The blue is the shadow, not the subject. The amber is the blade.",
+      "parameters": { "ambient_colour": "token Ambient.DeepBlue", "ambient_intensity": [0.08, 0.25], "warm_sources": [1, 2], "warm_to_ambient_intensity_ratio": [40, 400] },
+      "generator_constraint": "Ambient is a volume light with scattering, never a spotlight. Warm sources are counted and capped at 2.",
+      "implementation_status": "PREVIEW"
+    },
+    {
+      "id": "VR-002",
+      "source": "images/07-PRIMARY-TARGET-chrome-cluster-amber-blade.png",
+      "observation": "Planes of the chrome cluster facing the beam blow out to near-white; planes facing away hold saturated blue. That opposition across a SINGLE object is the entire effect.",
+      "rule": "Plane opposition is mandatory. Every focal object must present a beam-facing face and an away-facing face simultaneously.",
+      "parameters": { "min_normal_spread_deg": 90, "beam_facing_exposure_target": [0.9, 1.6], "away_facing_exposure_target": [0.02, 0.12] },
+      "generator_constraint": "A composition whose focal object has no face pair spanning >= 90 degrees relative to the primary warm source is REJECTED and reseeded. This is a hard gate, not a preference.",
+      "implementation_status": "GENERATOR"
+    },
+    {
+      "id": "VR-003",
+      "source": "images/07",
+      "observation": "The beam is a hard-edged shaft with visible volumetric falloff, not a soft wash. It reads as a solid blade crossing the frame.",
+      "rule": "The primary warm source is a hard-edged blade with a visible medium, not a wash.",
+      "parameters": { "cone_angle_deg": [8, 16], "penumbra": [0.3, 0.55], "shaft_visibility": [0.5, 0.85], "barn_doors": "narrow on the short axis" },
+      "generator_constraint": "Warm key lights compose distribution=spot with medium.shaft_visibility > 0.4 and a barn-door or profile curve. A bare cone is not sufficient.",
+      "implementation_status": "PREVIEW"
+    },
+    {
+      "id": "VR-004",
+      "source": "images/01, 03, 04, 07",
+      "observation": "In every plate the floor carries the warm streak back across the room and is most of the perceived depth.",
+      "rule": "The floor is the second luminaire. Reflective by default.",
+      "parameters": { "floor_roughness": [0.05, 0.35], "wetness": [0.4, 0.95], "mirror_strength": [0.25, 0.6] },
+      "generator_constraint": "Floors are composed as material + wetness condition, not as a bespoke reflective floor material. The reflected contribution registers as a light of distribution=reflected.",
+      "implementation_status": "PREVIEW"
+    },
+    {
+      "id": "VR-005",
+      "source": "images/07; VISUAL-REFERENCE consolidated table",
+      "observation": "Geometry is angular and irregular: leaning verticals, crossing horizontals, suspended fragments. No boxes, no symmetry.",
+      "rule": "No plumb lines and no boxes in a focal cluster. Lean, cross, suspend.",
+      "parameters": { "lean_angle_deg": [12, 26], "crossing_members": [2, 4], "suspended_fragments": [3, 7], "symmetry_bias": [0.05, 0.35] },
+      "generator_constraint": "shape-language moves asymmetry + intersection + suspension are all required for a focal cluster. Axis-aligned boxes are permitted only for boundaries.",
+      "implementation_status": "GENERATOR"
+    },
+    {
+      "id": "VR-006",
+      "source": "images/01",
+      "observation": "The corridor the viewer occupies is cold; amber spills in from side chambers at the edges, implying rooms you cannot see.",
+      "rule": "The warmth is adjacent, never where the player is standing.",
+      "parameters": { "warm_offset_from_player_axis_m": [3, 30], "entry": "off-axis wedges through apertures" },
+      "generator_constraint": "Warm emitters may not be placed inside the player's current traversal volume unless the player is carrying them.",
+      "implementation_status": "MODELLED"
+    },
+    {
+      "id": "VR-007",
+      "source": "images/03",
+      "observation": "Rows of amber fixtures run down both ceiling edges toward a cold far end.",
+      "rule": "Amber is the path; the destination is cold. Repeated warm points are a leading line.",
+      "parameters": { "fixture_count": [6, 20], "spacing_m": [3, 6], "convergence": [0.7, 1.0], "interruption_ratio": [0.1, 0.3] },
+      "generator_constraint": "Leading lines use repetition + interruption together. An uninterrupted run is rejected as wallpaper.",
+      "implementation_status": "PREVIEW"
+    },
+    {
+      "id": "VR-008",
+      "source": "images/04",
+      "observation": "One warm shaft in an enormous cold volume is sufficient; the shaft defines the room's scale better than any visible wall.",
+      "rule": "One source can carry a whole space. Blocky low-detail massing is permitted when the light does the work.",
+      "parameters": { "warm_sources": 1, "detail_budget": "minimal", "tier_target": "low" },
+      "generator_constraint": "This is the low-tier composition test. If the composition does not read at the lowest scalability tier, it is rejected regardless of how it looks at high.",
+      "implementation_status": "MODELLED"
+    },
+    {
+      "id": "VR-009",
+      "source": "images/05",
+      "observation": "Dense repeating scaffolding becomes legible only through a temperature split; the middle, where the two meet, is the most confusing region.",
+      "rule": "Density is permitted only when two opposing temperatures do the separating. The meeting zone is deliberately untrustworthy.",
+      "parameters": { "sources": 2, "opposed_axis": "long axis of the space", "meeting_zone_fraction": [0.2, 0.4] },
+      "generator_constraint": "geometry_density above the normal band requires two opposed sources with a hue separation of at least 120 degrees. Otherwise reseed at lower density.",
+      "implementation_status": "MODELLED"
+    },
+    {
+      "id": "VR-010",
+      "source": "images/02",
+      "observation": "A single chrome object reads BOTH temperatures at once on opposing faces; curved specular geometry turns two lights into a dozen legible highlights.",
+      "rule": "Curvature multiplies sources. The object is the light show and it emits nothing.",
+      "parameters": { "roughness": [0.02, 0.12], "metalness": 1.0, "curvature": "continuous, not faceted", "background_negative_space": [0.7, 0.9] },
+      "generator_constraint": "Where a composition needs more apparent light sources, add curvature before adding emitters.",
+      "implementation_status": "MODELLED"
+    },
+    {
+      "id": "VR-011",
+      "source": "images/06",
+      "observation": "A tiny figure walks toward an architecturally enormous amber destination down a monumental blue corridor.",
+      "rule": "Scale is the emotional content. State it with a size relationship, not a wall.",
+      "parameters": { "scale_ratio": [8, 40], "destination_apparent_height_deg": [15, 45] },
+      "generator_constraint": "Every major space must contain at least one scale_shift move with ratio >= 8. CAUTION: this plate is a third-person composition and is a MOOD reference only; V1 is first person.",
+      "implementation_status": "MODELLED"
+    },
+    {
+      "id": "VR-012",
+      "source": "images/08-color-theory-4000FF-FF8A00.png",
+      "observation": "Royal violet-blue against deep amber sits near-opposite on the wheel: maximum perceptual contrast, warm focus against cool ambient.",
+      "rule": "The identity pairing is documented colour theory, not a post-hoc rationalisation. Hue separation is the mechanism.",
+      "parameters": { "hue_separation_deg": [150, 200], "warm_chroma": [0.12, 0.22], "cool_chroma": [0.15, 0.30] },
+      "generator_constraint": "Generated warm/cool pairs must maintain hue separation inside the band, measured in oklch, not in sRGB.",
+      "implementation_status": "MODELLED"
+    },
+    {
+      "id": "VR-013",
+      "source": "images/09-blue-warm-control-room.png",
+      "observation": "A denser, more populated take on the same opposition, with far more emissive surface area.",
+      "rule": "Valid for inhabited or machine-heavy spaces. EXPLICITLY NOT an Act 0 reference.",
+      "parameters": { "emissive_surface_fraction": [0.05, 0.2] },
+      "generator_constraint": "Forbidden for archetypes tagged act0. Available to later inhabited archetypes.",
+      "implementation_status": "MODELLED"
+    },
+    {
+      "id": "VR-014",
+      "source": "VISUAL-REFERENCE consolidated constraints table",
+      "observation": "Cold and warm never occupy the same plane in any plate.",
+      "rule": "Cold and warm in the same plane is forbidden.",
+      "parameters": { "min_plane_separation": "one geometric plane or one occluder" },
+      "generator_constraint": "HARD GATE. A composition placing a warm and a cold source with overlapping dominant illumination on the same surface plane is rejected.",
+      "implementation_status": "GENERATOR"
+    },
+    {
+      "id": "VR-015",
+      "source": "constitution/02 Law 11; VISUAL-REFERENCE",
+      "observation": "Negative space is 0.6-0.85 of every plate.",
+      "rule": "Darkness, silence and empty space are budgeted content. Do not fill a scene with neon because it looks empty in an editor viewport.",
+      "parameters": { "negative_space_ratio": [0.6, 0.85], "tolerance": 0.08 },
+      "generator_constraint": "HARD GATE, measured on the generated node set, not eyeballed.",
+      "implementation_status": "GENERATOR"
+    },
+    {
+      "id": "VR-016",
+      "source": "dev-log/01-harness-first-render-too-dark.png",
+      "observation": "The first render was so dark the player stumbled without knowing what to do.",
+      "rule": "Low luminance is not the same as illegibility. The opening must be barely perceptible, never unreadable.",
+      "parameters": { "ambient_intensity": [0.10, 0.16], "first_reveal_within_s": [0, 45] },
+      "generator_constraint": "Every composition must have at least one legible edge from the spawn point at the target exposure.",
+      "implementation_status": "PREVIEW"
+    },
+    {
+      "id": "VR-017",
+      "source": "dev-log/04-harness-switch-blowout-too-hot.png",
+      "observation": "An emissive switch at high intensity filled the screen instead of reading as a point.",
+      "rule": "Emissive intensity is bounded by apparent size. A small source must stay small.",
+      "parameters": { "emissive_intensity": [1.5, 3.5], "bloom_threshold_headroom": [0.2, 0.6] },
+      "generator_constraint": "Emissive surfaces carry an apparent-size budget; exceeding it is a validation failure, not an art choice.",
+      "implementation_status": "PREVIEW"
+    },
+    {
+      "id": "VR-018",
+      "source": "dev-log/08-react-after-tonemap-fix.png; four-bugs note",
+      "observation": "ACES filmic tone mapping crushed #081052 to black. The anchor colour was correct and the pipeline was destroying it.",
+      "rule": "Validate an anchor through the ACTUAL display pipeline before concluding the value is wrong.",
+      "parameters": { "tone_mapping": "linear for the preview; the engine build validates its own curve", "exposure": [1.5, 2.2] },
+      "generator_constraint": "Colour validation happens after tone mapping, never on the authored hex.",
+      "implementation_status": "PREVIEW"
+    },
+    {
+      "id": "VR-019",
+      "source": "dev-log; four-bugs note",
+      "observation": "r3f silently ignores target-position, so every aimed light pointed at the world origin.",
+      "rule": "An aimed light must have a mounted, bound target object. Aim is verified, never assumed.",
+      "parameters": {},
+      "generator_constraint": "The adapter is responsible for binding aim. A light spec carries a direction or an aim point; an adapter that drops it is a bug in the adapter, not in the spec.",
+      "implementation_status": "PREVIEW"
+    },
+    {
+      "id": "VR-020",
+      "source": "owner instruction, session 2026-09; constitution/02 Law 14",
+      "observation": "Surface greys of walls and floors were tinted toward blue without being asked.",
+      "rule": "Authored surface colours are anchors. Light may tint them at runtime; the authored value is not edited to achieve a look.",
+      "parameters": { "authored_wall": "#1A1A1A", "authored_ceiling": "#111111", "authored_metal": "#222222" },
+      "generator_constraint": "Generators tint by ILLUMINATION. Writing to a surface's authored base_color to achieve a lighting result is forbidden.",
+      "implementation_status": "GENERATOR"
+    },
+    {
+      "id": "VR-021",
+      "source": "constitution/02 Law 4; owner instruction",
+      "observation": "\"I want the object to always be there and solid, even if light colour combos make it unseen.\"",
+      "rule": "Visibility and solidity are independent. Always.",
+      "parameters": {},
+      "generator_constraint": "HARD GATE. Any generated node whose collision representation is conditional on an illumination, material opacity or perception value is rejected.",
+      "implementation_status": "GENERATOR"
+    },
+    {
+      "id": "VR-022",
+      "source": "images/07; dev-log/10-react-amber-rake-current.png",
+      "observation": "The browser chrome still reads as silhouette rather than lit metal. The composition matched; the lit-metal quality did not.",
+      "rule": "Matching a composition is not matching a look. Lit metal requires an environment to reflect, not only a light to catch.",
+      "parameters": { "environment_contribution": [0.15, 0.6], "reflected_sources": [1, 4] },
+      "generator_constraint": "A chrome focal object requires at least one reflected or emissive_surface source in its environment set. A single spot on a metal in a black room produces a silhouette, which is the observed failure.",
+      "implementation_status": "MODELLED",
+      "note": "Open. This is the measured gap against the primary target plate."
+    }
+  ]
+}

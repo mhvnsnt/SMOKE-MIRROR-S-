@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoke-and-mirrors/schema/color.schema.json",
+  "title": "Colour Specification",
+  "version": 1,
+  "$comment": "OPEN BY CONSTRUCTION. `kind` is a free string, never an enum. Known kinds are validated strictly via if/then; UNKNOWN KINDS VALIDATE SUCCESSFULLY and are resolved by whatever resolver is registered for them. Introducing a new colour, or a new kind of colour, therefore requires no schema change, no renderer change and no enum. See data/substrate/color-model.json.",
+
+  "type": "object",
+  "required": ["kind"],
+  "properties": {
+    "kind": { "type": "string", "minLength": 1, "$comment": "NOT an enum. Adding a kind is a resolver registration." },
+    "role": { "type": "string", "$comment": "emitted | reflected | absorbed | transmitted | filtered | scattered | subsurface | perceived | ... open" },
+    "provenance": { "type": "string", "$comment": "kept so an authored anchor is never lost behind its resolved numbers (Law 14)" },
+    "alpha": { "type": "number", "minimum": 0, "maximum": 1 }
+  },
+  "additionalProperties": true,
+
+  "allOf": [
+    { "if": { "properties": { "kind": { "const": "hex" } }, "required": ["kind"] },
+      "then": { "required": ["hex"], "properties": { "hex": { "type": "string", "pattern": "^#?([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$" }, "space": { "type": "string" } } } },
+
+    { "if": { "properties": { "kind": { "const": "rgb" } }, "required": ["kind"] },
+      "then": { "required": ["r", "g", "b"], "properties": { "r": { "type": "number", "minimum": 0, "maximum": 255 }, "g": { "type": "number", "minimum": 0, "maximum": 255 }, "b": { "type": "number", "minimum": 0, "maximum": 255 } } } },
+
+    { "if": { "properties": { "kind": { "const": "rgba" } }, "required": ["kind"] },
+      "then": { "required": ["r", "g", "b"], "properties": { "r": { "type": "number" }, "g": { "type": "number" }, "b": { "type": "number" }, "a": { "type": "number", "minimum": 0, "maximum": 1 } } } },
+
+    { "if": { "properties": { "kind": { "const": "linear" } }, "required": ["kind"] },
+      "then": { "required": ["r", "g", "b"], "properties": { "r": { "type": "number", "minimum": 0 }, "g": { "type": "number", "minimum": 0 }, "b": { "type": "number", "minimum": 0 } }, "$comment": "unbounded above 1.0 — this is how an emitter exceeds display white" } },
+
+    { "if": { "properties": { "kind": { "const": "oklch" } }, "required": ["kind"] },
+      "then": { "required": ["l", "c", "h"], "properties": { "l": { "type": "number", "minimum": 0, "maximum": 1 }, "c": { "type": "number", "minimum": 0 }, "h": { "type": "number" } } } },
+
+    { "if": { "properties": { "kind": { "const": "wavelength" } }, "required": ["kind"] },
+      "then": { "required": ["nm"], "properties": { "nm": { "type": "number", "minimum": 380, "maximum": 780 }, "bandwidth_nm": { "type": "number", "minimum": 0 }, "power": { "type": "number", "minimum": 0 } } } },
+
+    { "if": { "properties": { "kind": { "const": "spectrum" } }, "required": ["kind"] },
+      "then": { "required": ["samples"], "properties": { "samples": { "type": "array", "minItems": 2, "items": { "type": "object", "required": ["nm", "power"], "properties": { "nm": { "type": "number", "minimum": 100, "maximum": 2000 }, "power": { "type": "number", "minimum": 0 } } } } } } },
+
+    { "if": { "properties": { "kind": { "const": "temperature" } }, "required": ["kind"] },
+      "then": { "required": ["kelvin"], "properties": { "kelvin": { "type": "number", "minimum": 1000, "maximum": 20000 }, "intensity": { "type": "number", "minimum": 0 } } } },
+
+    { "if": { "properties": { "kind": { "const": "token" } }, "required": ["kind"] },
+      "then": { "required": ["token"], "properties": { "token": { "type": "string", "pattern": "^[A-Za-z0-9]+(\\.[A-Za-z0-9_*]+)+$" } }, "$comment": "resolves through data/palette.json. Gameplay code names tokens, never hexes. Procedural.* is written at runtime and is indistinguishable downstream." } },
+
+    { "if": { "properties": { "kind": { "const": "op" } }, "required": ["kind"] },
+      "then": { "required": ["op"], "properties": { "op": { "type": "string" }, "args": { "type": "object", "additionalProperties": true } }, "$comment": "operator arguments may themselves be colour specs — the space is closed under composition, which is what makes it unbounded" } }
+  ],
+
+  "$defs": {
+    "canonical": {
+      "title": "Canonical Colour",
+      "description": "The ONLY form consumers see. Every kind resolves to this.",
+      "type": "object",
+      "required": ["linear"],
+      "properties": {
+        "linear": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": 0 } },
+        "spd": { "type": "array", "items": { "type": "object", "required": ["nm", "power"] } },
+        "alpha": { "type": "number", "minimum": 0, "maximum": 1 },
+        "luminance": { "type": "number", "minimum": 0 },
+        "provenance": {}
+      },
+      "additionalProperties": true
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoke-and-mirrors/schema/world.schema.json",
+  "title": "World Model",
+  "version": 1,
+  "$comment": "The canonical world. Contains the anchor invariant, the scale ladder and the domain states. Progression is a CAPABILITY AND REVELATION CURVE; nothing here may be gated on an act number or a completion percentage.",
+  "type": "object",
+  "required": ["id", "anchor", "regions"],
+  "properties": {
+    "id": { "type": "string" },
+    "seed": { "type": "integer" },
+    "continuation_state": { "type": "integer", "minimum": 0, "$comment": "no maximum declared; none may be assumed" },
+
+    "anchor": {
+      "type": "object",
+      "description": "THE COMPLEX IS AN ANCHOR, NOT A PHASE. The brutalist complex remains a persistent, physically meaningful location throughout the game. On reaching the outer world it becomes safehouse + headquarters + workshop + storage + experimentation space + return point. It never gets deleted, unloaded from the canonical world model, replaced, or rendered obsolete merely because the player discovers a larger world.",
+      "required": ["region_id", "persistent", "in_canonical_model", "roles"],
+      "properties": {
+        "region_id": { "type": "string" },
+        "persistent": { "const": true, "$comment": "may only ever be true" },
+        "in_canonical_model": { "const": true, "$comment": "may only ever be true — never unloaded from the canonical world model" },
+        "deprecated": { "const": false, "$comment": "may only ever be false" },
+        "replaced_by": { "type": "null", "$comment": "may only ever be null" },
+        "roles": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" },
+          "$comment": "safehouse | headquarters | workshop | storage | experimentation_space | return_point — gains roles over time, never loses them"
+        },
+        "bidirectional_links": {
+          "type": "array",
+          "description": "Physical, traversable links between the complex and the outer world. Never a menu.",
+          "items": {
+            "type": "object",
+            "required": ["to_region", "physical"],
+            "properties": {
+              "to_region": { "type": "string" },
+              "physical": { "const": true, "$comment": "may only ever be true — travel is physical and bidirectional" },
+              "via": { "type": "string" }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+
+    "scale_ladder": {
+      "type": "array",
+      "items": { "type": "string" },
+      "$comment": "object -> local_rooms -> complex -> hidden_complex_infrastructure -> external_regions -> continental_procedural_world -> multiple_ecological_and_cultural_systems -> unknown_larger_domains. The last rung is reserved room; nothing may assume it is empty or assume what fills it."
+    },
+
+    "regions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string" },
+          "scale": { "type": "string" },
+          "space": { "$ref": "space.schema.json" },
+          "anchor_ref": { "type": "string", "$comment": "REQUIRED for any region outside the complex: the persistent reference back to the anchor. A region with no path home is a schema error." },
+          "domains_bound": { "type": "array", "items": { "type": "string" } },
+          "climate": { "$ref": "ecology.schema.json" },
+          "societies": { "type": "array", "items": { "$ref": "culture.schema.json" } },
+          "species": { "type": "array", "items": { "$ref": "biology.schema.json" } }
+        },
+        "additionalProperties": true
+      }
+    },
+
+    "domains": {
+      "type": "array",
+      "description": "Domain states, per world and per observer. THE UNIVERSE DOES NOT ACQUIRE DOMAINS — every domain is present from the first frame; only the player's model of reality changes.",
+      "items": {
+        "type": "object",
+        "required": ["id", "state"],
+        "properties": {
+          "id": { "type": "string", "$comment": "NOT an enum. Adding a domain must not break a save or require a code change." },
+          "state": { "type": "string", "$comment": "active | dormant | revealed | composed | unknown — OPEN" },
+          "present_from_first_frame": { "const": true, "$comment": "may only ever be true" },
+          "composed_through": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": true
+      }
+    },
+
+    "progression": {
+      "type": "object",
+      "properties": {
+        "mechanism": { "const": "capability_and_revelation_curve" },
+        "capability_ref": { "type": "string", "$comment": "data/capability-ladder.json" },
+        "revelation_ref": { "type": "string", "$comment": "data/revelation-curve.json" },
+        "gated_on_act_number": { "const": false },
+        "gated_on_percentage": { "const": false }
+      },
+      "additionalProperties": true
+    },
+
+    "reset_permitted": { "const": false, "$comment": "Law 7" }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,176 @@
+{
+  "id": "biology-model",
+  "version": 1,
+  "status": "ACTIVE — dormant until layer.outer_world; schema present from the beginning",
+  "governs": ["docs/constitution/24-LIFE-AND-CULTURE.md", "docs/constitution/16-COSMOLOGICAL-LOOP.md"],
+  "closed": false,
+
+  "prime_rule": "A species EXISTS BECAUSE THE WORLD PRODUCED THE CONDITIONS FOR IT. It is generated from relationships — climate, energy, substrate, niche, predation, competition, history — not selected from a bestiary. There is no Jaguar_BP. There is no list of thirty animals.",
+
+  "extension_contract": {
+    "add_a_species": "change the conditions, or seed a niche. The species that results was not authored and did not need to be.",
+    "add_a_trait_axis": "register under traits[] with range and its couplings. Existing species keep working; new generations can express it.",
+    "never": ["ECreatureType", "a species table the generator picks rows from", "an animal whose behaviour is a script rather than a consequence of its traits"]
+  },
+
+  "generation_direction": {
+    "note": "The arrow matters. Conditions come first; the body is the answer to them.",
+    "chain": [
+      "CLIMATE + SUBSTRATE + LIGHT REGIME  ->  available energy and its form",
+      "ENERGY FORM                         ->  producers, and what can eat them",
+      "NICHE VACANCY                       ->  a body plan that can occupy it",
+      "BODY PLAN + ENERGY BUDGET           ->  morphology, locomotion, size",
+      "LIGHT REGIME + PREDATION            ->  sensory systems and coloration",
+      "COMPETITION + PREDATION             ->  behaviour, territory, sociality",
+      "TIME                                ->  evolutionary history, lineage, relict traits",
+      "CONTACT WITH SOCIETIES              ->  relationships: hunted, herded, revered, feared, displaced, commensal"
+    ],
+    "rule": "Every trait must be traceable to a pressure. A trait with no pressure behind it is decoration, and decoration is what makes a generated bestiary feel generated."
+  },
+
+  "traits": {
+    "closed": false,
+    "note": "Continuous axes and structured sub-models. A species is a vector, exactly like a material.",
+
+    "morphology": {
+      "body_plan":        { "type": "graph", "note": "segments, symmetry order, appendage count and placement. Generated, not chosen from a shape list." },
+      "mass_kg":          { "range": [0.0001, 100000] },
+      "length_m":         { "range": [0.001, 60] },
+      "limb_count":       { "range": [0, 32] },
+      "symmetry":         { "options": ["bilateral", "radial", "spiral", "asymmetric"], "closed": false },
+      "skeleton":         { "options": ["endoskeleton", "exoskeleton", "hydrostatic", "none", "composite"], "closed": false },
+      "integument":       { "type": "material_vector", "note": "skin, scale, chitin, feather, bark, film — expressed as a MATERIAL from material-model.json, so light interacts with a creature exactly as it does with a wall" },
+      "thermal_strategy": { "options": ["ectotherm", "endotherm", "heterotherm", "gigantothermy"], "closed": false }
+    },
+
+    "locomotion": {
+      "modes":            { "type": "weighted set", "examples": ["walk", "climb", "brachiate", "swim", "glide", "fly", "burrow", "jet", "drift", "crawl"], "closed": false },
+      "speed_ms":         { "range": [0, 120] },
+      "endurance":        { "range": [0, 1] },
+      "substrate_affinity": { "type": "map substrate -> efficiency" },
+      "vertical_range_m": { "range": [0, 2000] }
+    },
+
+    "metabolism": {
+      "diet":             { "type": "resource graph", "note": "what it can extract energy from, as edges into the ecology's resource nodes — not a label like 'carnivore'" },
+      "trophic_level":    { "range": [1, 6], "derived": true },
+      "energy_budget_kj_day": { "range": [0.1, 5000000], "derived": true },
+      "water_dependence": { "range": [0, 1] },
+      "toxin_tolerance":  { "range": [0, 1] },
+      "toxin_production": { "range": [0, 1] }
+    },
+
+    "habitat": {
+      "biome_affinity":   { "type": "map biome -> fitness" },
+      "vertical_stratum": { "options": ["subterranean", "forest_floor", "understorey", "canopy", "emergent", "aquatic_benthic", "aquatic_pelagic", "aerial"], "closed": false },
+      "range_km2":        { "range": [0.001, 1000000] },
+      "microhabitat":     { "type": "constraint set", "note": "humidity, temperature, cover, substrate, light" }
+    },
+
+    "climate_tolerance": {
+      "temperature_c":    { "type": "range pair", "note": "[survivable, optimal]" },
+      "humidity":         { "type": "range pair" },
+      "seasonality_response": { "options": ["resident", "migratory", "dormant", "aestivating", "nomadic"], "closed": false },
+      "extreme_event_response": { "type": "map event -> behaviour", "note": "flood, drought, fire, ashfall, collapse" }
+    },
+
+    "sensory": {
+      "note": "THE JOINT WITH THE OPTICS MODEL. A creature's sensory system is a receptor spec, so a light the player makes is a light a creature can actually detect — or cannot.",
+      "channels": {
+        "closed": false,
+        "entries": [
+          { "id": "vision",        "params": ["spectral_sensitivity (an spd)", "acuity", "low_light_gain", "flicker_fusion_hz", "field_of_view_deg", "polarisation_sensitive"] },
+          { "id": "thermal",       "params": ["min_delta_c", "range_m"] },
+          { "id": "chemical",      "params": ["sensitivity", "persistence_s", "directionality"] },
+          { "id": "mechanical",    "params": ["vibration_hz_range", "substrate_coupled"] },
+          { "id": "acoustic",      "params": ["hz_range", "echolocating", "directionality"] },
+          { "id": "electric",      "params": ["sensitivity", "active"] },
+          { "id": "magnetic",      "params": ["sensitivity"] }
+        ]
+      },
+      "consequence": "A species whose vision peaks outside the player's amber can be blind to the player's light and acutely aware of something else. The player is never told this; they observe it, or they do not (Law 12)."
+    },
+
+    "coloration": {
+      "note": "Coloration is a MATERIAL and an OPTICAL fact, resolved through color-model.json. It is never a texture choice.",
+      "mechanisms": {
+        "closed": false,
+        "entries": [
+          { "id": "pigment",       "maps_to": "material.base_color + material.absorption" },
+          { "id": "structural",    "maps_to": "material.iridescence + iridescence_thickness_nm", "note": "the source of the world's impossible-looking natural colour; no pigment involved" },
+          { "id": "bioluminescent","maps_to": "material.emissive_color + emissive_profile + light.distribution=emissive_surface", "note": "a creature that is literally a light source in the optics simulation" },
+          { "id": "fluorescent",   "maps_to": "material.energy_retention + energy_release_rate", "note": "absorbs short wavelengths, re-emits longer ones. This is the phosphor profile, alive." },
+          { "id": "transparent",   "maps_to": "material.transmission + subsurface" },
+          { "id": "metallic",      "maps_to": "material.metalness + roughness" }
+        ]
+      },
+      "function": { "options": ["crypsis", "aposematism", "mimicry", "signalling", "thermoregulation", "counter_illumination", "none"], "closed": false },
+      "driver_rule": "Coloration is generated from the LIGHT REGIME it evolved under and the FUNCTION it serves. A canopy species under filtered green light and a cave species under no light do not get the same palette, and nobody assigns either one."
+    },
+
+    "reproduction": {
+      "strategy":        { "options": ["r_selected", "k_selected", "intermediate"], "closed": false },
+      "clutch":          { "range": [1, 1000000] },
+      "parental_investment": { "range": [0, 1] },
+      "maturation_days": { "range": [1, 20000] },
+      "generation_time": { "derived": true, "note": "drives how fast a lineage can respond to a change the player caused" }
+    },
+
+    "behaviour": {
+      "territoriality":  { "range": [0, 1] },
+      "sociality":       { "range": [0, 1], "note": "solitary through eusocial, continuous" },
+      "group_size":      { "range": [1, 1000000] },
+      "aggression":      { "range": [0, 1] },
+      "curiosity":       { "range": [0, 1] },
+      "activity_cycle":  { "options": ["diurnal", "nocturnal", "crepuscular", "cathemeral", "tidal"], "closed": false },
+      "intelligence":    { "range": [0, 1], "note": "problem solving, tool use, teaching, cultural transmission. High values may make a species an ENTITY-domain participant rather than only an ecology participant." },
+      "environmental_interaction": { "type": "verb set", "examples": ["burrow", "dam", "nest", "fell", "graze", "seed_disperse", "pollinate", "excavate", "illuminate"], "closed": false, "note": "species that MODIFY the world write into the geometry and space domains like any other agent" }
+    },
+
+    "relationships": {
+      "note": "Edges, not labels. This is what makes an ecosystem rather than a bestiary.",
+      "kinds": {
+        "closed": false,
+        "entries": ["predation", "competition", "mutualism", "commensalism", "parasitism", "symbiosis", "host", "vector", "pollination", "dispersal", "kleptoparasitism", "displacement"]
+      },
+      "with_societies": {
+        "closed": false,
+        "note": "Relationships with indigenous societies and with colonising powers are FIRST-CLASS EDGES on the species, not flavour text.",
+        "entries": ["hunted", "herded", "cultivated", "revered", "feared", "avoided", "commensal", "extirpated", "displaced", "commodified", "introduced", "unknown_to"],
+        "rule": "The same species may hold DIFFERENT edges to different societies simultaneously. That divergence is often the actual content."
+      }
+    },
+
+    "evolutionary_history": {
+      "lineage":         { "type": "tree", "note": "generated ancestry. Sibling species share traits because they share a node, not because a designer copied a row." },
+      "divergence_event":{ "type": "world event ref", "note": "a mountain rose, a river moved, a region went dark. The world's own history is why this species is different from its sister." },
+      "relict_traits":   { "type": "list", "note": "traits that no longer serve a pressure. Their presence is evidence of a world that used to be different." }
+    },
+
+    "material_properties": {
+      "note": "A creature is matter. It has the same physical component every other object has.",
+      "density": { "range": [200, 2000] },
+      "structural_strength": { "range": [0, 1] },
+      "fragility": { "range": [0, 1] },
+      "optical_profile": { "type": "material_vector", "note": "derived from integument + coloration" },
+      "law_4": "A creature's visibility and its physical presence are independent, exactly as for every other object."
+    }
+  },
+
+  "validation_gates": {
+    "note": "A generated species is REJECTED and reseeded if it fails any of these. Plausibility before novelty.",
+    "gates": [
+      { "id": "energy_balance",   "test": "intake >= metabolic cost at the population level, given the biome's actual productivity" },
+      { "id": "niche_conflict",   "test": "does not duplicate an existing species' niche in the same range without a partitioning axis" },
+      { "id": "trophic_support",  "test": "its food source exists, at sufficient biomass, within its range" },
+      { "id": "physical_plausibility", "test": "mass, limb count, skeleton and locomotion are mutually consistent under the world's gravity and medium" },
+      { "id": "climate_fit",      "test": "tolerance envelope overlaps the biome's actual conditions" },
+      { "id": "sensory_coherence","test": "sensory channels are consistent with the habitat's light, sound and chemical regime" },
+      { "id": "lineage_coherence","test": "traits are reachable from the ancestor node without a discontinuity nothing explains" },
+      { "id": "no_stereotype_mapping", "test": "no trait, name or behaviour is keyed to a real-world human group. See culture-model.json." }
+    ],
+    "on_failure": "reseed. Never widen a gate to admit a creature someone liked."
+  },
+
+  "unboundedness": "The reachable species set is the product of the trait axes over the biome and history space. It is not enumerable, and it is not supposed to be. The correct answer to 'how many animals are there' is 'that is not how this works'."
+}

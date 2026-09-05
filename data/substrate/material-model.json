@@ -1,0 +1,168 @@
+{
+  "id": "material-model",
+  "version": 1,
+  "status": "ACTIVE",
+  "governs": ["docs/constitution/06-OPTICS.md", "docs/constitution/09-MATTER-AND-PHYSICS.md", "docs/constitution/22-VISUAL-SUBSTRATE.md"],
+  "closed": false,
+
+  "prime_rule": "A material is a POINT IN A CONTINUOUS PROPERTY SPACE, plus a stack of conditions that move it. It is never a name. 'Chrome' is a set of coordinates we happen to have written down, not a category the engine knows about.",
+
+  "extension_contract": {
+    "add_a_material": "write a property vector, or compose an existing one with conditions. No code change, no new class, no new asset type.",
+    "add_a_property": "register an axis under properties[] with range, unit and default. Consumers that do not know the axis ignore it; consumers that do, read it. Nothing breaks.",
+    "add_a_condition": "register under conditions[] with its effect vector. Conditions are functions over the property vector, so they compose in any order and any combination.",
+    "never": [
+      "EMaterialType",
+      "a material class hierarchy",
+      "a switch over material name",
+      "a fixed library that must be extended to describe a new surface"
+    ]
+  },
+
+  "layers": {
+    "note": "The two layers of constitution/06, kept separate on purpose. Same source data, neither depends on the other (Law 8).",
+    "visual": "what the renderer uses to make it beautiful. May differ by tier.",
+    "optical": "what the deterministic gameplay simulation uses. Identical on every tier, always."
+  },
+
+  "properties": {
+    "closed": false,
+    "note": "Continuous axes. A material is a vector over some subset of these; unspecified axes take defaults.",
+
+    "base": {
+      "base_color":      { "type": "colour_spec", "default": { "kind": "linear", "r": 0.5, "g": 0.5, "b": 0.5 }, "note": "any colour spec, including procedural and spectral" },
+      "metalness":       { "range": [0, 1], "default": 0, "note": "not a switch: values between are real for corroded, painted and partially plated surfaces" },
+      "specular":        { "range": [0, 1], "default": 0.5 },
+      "specular_tint":   { "range": [0, 1], "default": 0 },
+      "ior":             { "range": [1.0, 3.0], "default": 1.5, "note": "air 1.0, water 1.33, glass 1.5, sapphire 1.77, diamond 2.42" },
+      "reflectance_f0":  { "type": "colour_spec", "default": null, "note": "overrides specular/ior when a measured value exists" }
+    },
+
+    "microsurface": {
+      "roughness":            { "range": [0, 1], "default": 0.5 },
+      "anisotropy":           { "range": [-1, 1], "default": 0, "note": "brushed metal, machined surfaces, hair-line steel" },
+      "anisotropy_rotation":  { "range": [0, 1], "default": 0 },
+      "normal_intensity":     { "range": [0, 4], "default": 1 },
+      "microstructure":       { "type": "pattern_spec", "default": null, "note": "a procedural pattern spec, not a texture path. Scale, orientation, contrast, and the field it varies over." },
+      "microstructure_scale": { "range": [0.0001, 100], "default": 1, "unit": "metres" }
+    },
+
+    "layering": {
+      "note": "Layers stack. Each layer is itself a small property vector, so a coated, wet, dusty surface is three layers, not a fourth material.",
+      "clearcoat":             { "range": [0, 1], "default": 0 },
+      "clearcoat_roughness":   { "range": [0, 1], "default": 0.03 },
+      "clearcoat_ior":         { "range": [1.0, 2.0], "default": 1.5 },
+      "sheen":                 { "range": [0, 1], "default": 0 },
+      "sheen_tint":            { "type": "colour_spec", "default": null },
+      "sheen_roughness":       { "range": [0, 1], "default": 0.3 },
+      "iridescence":           { "range": [0, 1], "default": 0, "note": "thin-film. The constitution names iridescence as something the player eventually meets." },
+      "iridescence_ior":       { "range": [1.0, 3.0], "default": 1.3 },
+      "iridescence_thickness_nm": { "range": [0, 1200], "default": 400 },
+      "stack":                 { "type": "array of layer vectors", "default": [], "note": "arbitrary depth; ordering is outermost-first" }
+    },
+
+    "transport": {
+      "opacity":            { "range": [0, 1], "default": 1, "note": "coverage. Distinct from transmission." },
+      "transmission":       { "range": [0, 1], "default": 0, "note": "how much light passes through rather than reflecting" },
+      "absorption":         { "type": "colour_spec", "default": null, "note": "per-unit-distance attenuation. THIS is what makes coloured glass colour the light rather than merely look coloured." },
+      "absorption_distance":{ "range": [0.0001, 1000], "default": 1, "unit": "metres" },
+      "scattering":         { "range": [0, 1], "default": 0 },
+      "scattering_phase_g": { "range": [-1, 1], "default": 0, "note": "-1 back, 0 isotropic, +1 forward" },
+      "subsurface":         { "range": [0, 1], "default": 0 },
+      "subsurface_radius":  { "type": "float3", "default": [1, 0.2, 0.1], "unit": "millimetres" },
+      "subsurface_color":   { "type": "colour_spec", "default": null },
+      "thickness":          { "range": [0, 1000], "default": 0, "unit": "metres" }
+    },
+
+    "emission": {
+      "emissive_color":     { "type": "colour_spec", "default": null },
+      "emissive_intensity": { "range": [0, null], "default": 0, "note": "unbounded" },
+      "emissive_profile":   { "type": "spectrum | null", "default": null, "note": "an spd for sources whose spectral behaviour is load-bearing (a phosphor is not a bright orange)" },
+      "emissive_from_temperature": { "type": "bool", "default": false, "note": "when true, temperature drives emission and emissive_color is derived, not authored" }
+    },
+
+    "displacement": {
+      "displacement":        { "range": [-1, 1], "default": 0, "unit": "metres" },
+      "displacement_field":  { "type": "pattern_spec", "default": null },
+      "tessellation_hint":   { "range": [0, 1], "default": 0, "note": "renderer hint only; never load-bearing for collision (Law 4)" }
+    },
+
+    "physical": {
+      "note": "Present here because the optical profile and the physical body are the same object described twice, kept synchronised through this one source (constitution/06).",
+      "density":            { "range": [1, 25000], "default": 2400, "unit": "kg/m^3" },
+      "hardness":           { "range": [0, 1], "default": 0.5 },
+      "structural_strength":{ "range": [0, 1], "default": 0.5 },
+      "fragility":          { "range": [0, 1], "default": 0.2 },
+      "friction":           { "range": [0, 2], "default": 0.6 },
+      "restitution":        { "range": [0, 1], "default": 0.1 },
+      "thermal_conductivity":{ "range": [0, 1], "default": 0.3 },
+      "heat_capacity":      { "range": [0, 1], "default": 0.5 }
+    },
+
+    "optical_gameplay": {
+      "note": "The deterministic layer. Same numbers on every tier. Never derived from the renderer.",
+      "spectral_response":  { "type": "spectrum | null", "default": null },
+      "reflectivity":       { "range": [0, 1], "default": 0.04 },
+      "optical_transmission":{ "range": [0, 1], "default": 0 },
+      "optical_absorption": { "range": [0, 1], "default": 0.96 },
+      "refraction_approximation": { "range": [1.0, 3.0], "default": 1.0 },
+      "optical_scattering": { "range": [0, 1], "default": 0 },
+      "energy_retention":   { "range": [0, 1], "default": 0, "note": "phosphor behaviour: stored energy re-emitted over time" },
+      "energy_release_rate":{ "range": [0, 1], "default": 0 }
+    },
+
+    "state": {
+      "note": "Current condition of this instance. Read by the material response pass; written by physics, optics, weather, time and the player.",
+      "temperature_k":  { "range": [0, 6000], "default": 293 },
+      "energy_stored":  { "range": [0, null], "default": 0 },
+      "stress":         { "range": [0, 1], "default": 0 },
+      "integrity":      { "range": [0, 1], "default": 1, "note": "1 intact, 0 destroyed. Integrity affects appearance; it never affects whether the object collides while it still exists (Law 4)." }
+    }
+  },
+
+  "conditions": {
+    "closed": false,
+    "note": "A condition is a named FUNCTION over the property vector with an amount in 0..1. Conditions compose in any order and any combination, which is why the reachable material set is unbounded from a small number of bases. Adding a condition never requires touching a material.",
+    "entries": [
+      { "id": "wetness",   "amount": [0, 1], "effects": { "roughness": "mul 1 - 0.85a", "specular": "add 0.35a", "base_color": "scale_luminance 1 - 0.45a", "clearcoat": "add 0.8a", "clearcoat_roughness": "set 0.02 + 0.06a", "friction": "mul 1 - 0.4a" }, "note": "the wet-floor-as-second-luminaire rule of the visual reference, expressed as physics rather than as a special floor material" },
+      { "id": "dust",      "amount": [0, 1], "effects": { "roughness": "add 0.5a", "metalness": "mul 1 - 0.7a", "specular": "mul 1 - 0.5a", "base_color": "mix dust_tint a*0.6" } },
+      { "id": "scratches", "amount": [0, 1], "effects": { "anisotropy": "add 0.5a", "roughness": "add 0.25a", "normal_intensity": "add 1.5a", "microstructure": "set scratch_field(a)" } },
+      { "id": "corrosion", "amount": [0, 1], "effects": { "metalness": "mul 1 - 0.9a", "roughness": "add 0.6a", "base_color": "mix corrosion_tint a", "structural_strength": "mul 1 - 0.5a", "displacement": "add 0.004a" } },
+      { "id": "patina",    "amount": [0, 1], "effects": { "base_color": "mix patina_tint a", "roughness": "add 0.3a", "specular_tint": "add 0.4a" } },
+      { "id": "fracture",  "amount": [0, 1], "effects": { "integrity": "mul 1 - a", "transmission": "mul 1 - 0.6a", "scattering": "add 0.7a", "structural_strength": "mul 1 - 0.85a", "geometry_hook": "fracture_operator(a)" }, "note": "the only condition that reaches into the geometry grammar. Fracture produces NEW GEOMETRY, which is why construction and destruction are one system (constitution/09)." },
+      { "id": "heat",      "amount": [0, 1], "effects": { "temperature_k": "lerp 293 -> 2200", "emissive_from_temperature": "set true", "structural_strength": "mul 1 - 0.4a" }, "note": "a hot material EMITS. Nobody assigns it a colour." },
+      { "id": "frost",     "amount": [0, 1], "effects": { "roughness": "add 0.45a", "subsurface": "add 0.4a", "base_color": "mix frost_tint 0.5a", "transmission": "mul 1 - 0.3a" } },
+      { "id": "soot",      "amount": [0, 1], "effects": { "base_color": "mix soot_tint 0.85a", "reflectivity": "mul 1 - 0.8a", "roughness": "add 0.4a" }, "note": "an absorber made by an event rather than authored" },
+      { "id": "polish",    "amount": [0, 1], "effects": { "roughness": "mul 1 - 0.9a", "specular": "add 0.2a", "scratches": "mul 1 - a" } },
+      { "id": "paint",     "amount": [0, 1], "effects": { "stack": "push { base_color: paint_colour, metalness: 0, roughness: paint_roughness, opacity: a }" }, "note": "a layer, not a replacement. Chipped paint is paint at 0.6 with a scratch field." },
+      { "id": "age",       "amount": [0, 1], "effects": { "dust": "add 0.4a", "patina": "add 0.5a", "scratches": "add 0.3a", "integrity": "mul 1 - 0.15a" }, "note": "conditions may drive conditions. Composition is the mechanism, not a special case." }
+    ],
+    "composition_rule": "resolved = fold(conditions, base). Effects are applied in declaration order within a condition and in stack order across conditions. Every effect is clamped to its axis range afterwards; nothing may leave the physically plausible envelope by accident."
+  },
+
+  "samples": {
+    "closed": false,
+    "note": "EXAMPLES OF PARAMETER COMBINATIONS. Not a library, not a catalogue, not the set of materials in the game. Deleting any of them would remove an example, not a capability. A generator is expected to produce materials that appear nowhere in this list.",
+    "entries": [
+      { "id": "sample.chrome",           "properties": { "base_color": { "kind": "hex", "hex": "#2A2D36" }, "metalness": 1.0, "roughness": 0.06, "specular": 1.0, "reflectivity": 0.9, "optical_absorption": 0.1, "density": 7900, "structural_strength": 0.8 }, "reference": "images/07 — the plate. Planes facing the beam blow out; planes facing away hold the cold." },
+      { "id": "sample.brushed_steel",    "properties": { "base_color": { "kind": "hex", "hex": "#3A3D42" }, "metalness": 1.0, "roughness": 0.32, "anisotropy": 0.7, "reflectivity": 0.6 } },
+      { "id": "sample.concrete",         "properties": { "base_color": { "kind": "hex", "hex": "#1A1A1A" }, "metalness": 0.0, "roughness": 0.9, "specular": 0.35, "reflectivity": 0.05, "density": 2400, "structural_strength": 0.7 }, "note": "the authored surface grey of the preview. NOT a palette value and not subject to the palette." },
+      { "id": "sample.wet_concrete",     "base": "sample.concrete", "conditions": [{ "id": "wetness", "amount": 0.8 }], "note": "not a second material. The same vector with one condition applied." },
+      { "id": "sample.corroded_steel",   "base": "sample.brushed_steel", "conditions": [{ "id": "corrosion", "amount": 0.7 }, { "id": "dust", "amount": 0.3 }] },
+      { "id": "sample.clear_glass",      "properties": { "metalness": 0, "roughness": 0.02, "transmission": 0.95, "ior": 1.52, "opacity": 0.05, "thickness": 0.02, "optical_transmission": 0.92, "fragility": 0.9 } },
+      { "id": "sample.coloured_glass",   "base": "sample.clear_glass", "properties": { "absorption": { "kind": "token", "token": "Ambient.RoyalBlue" }, "absorption_distance": 0.08 }, "note": "the colour is in the ABSORPTION, so light that passes through is changed. Tinting base_color would only have looked coloured." },
+      { "id": "sample.prism",            "base": "sample.clear_glass", "properties": { "ior": 1.62, "refraction_approximation": 1.62, "spectral_response": "dispersive" }, "note": "output is a wavelength distribution, not a rainbow texture" },
+      { "id": "sample.mirror",           "properties": { "metalness": 1.0, "roughness": 0.0, "base_color": { "kind": "linear", "r": 0.96, "g": 0.96, "b": 0.97 }, "reflectivity": 0.98, "optical_absorption": 0.02 } },
+      { "id": "sample.absorber",         "properties": { "base_color": { "kind": "linear", "r": 0.008, "g": 0.008, "b": 0.01 }, "roughness": 1.0, "metalness": 0, "reflectivity": 0.004, "optical_absorption": 0.996 }, "note": "produces darkness deliberately. Darkness is content (Law 11)." },
+      { "id": "sample.phosphor",         "properties": { "base_color": { "kind": "hex", "hex": "#2E3A2A" }, "roughness": 0.7, "energy_retention": 0.85, "energy_release_rate": 0.06, "emissive_from_temperature": false }, "note": "stores what strikes it and gives it back slowly. The player may never learn this." },
+      { "id": "sample.void",             "properties": { "reflectivity": 0.0, "optical_transmission": 0.0, "optical_absorption": 1.0, "emissive_intensity": 0 }, "note": "consumes without response. Reserved; used sparingly." },
+      { "id": "sample.oxidised_copper",  "properties": { "base_color": { "kind": "hex", "hex": "#6B4A2F" }, "metalness": 1.0, "roughness": 0.4 }, "conditions": [{ "id": "patina", "amount": 0.75 }] },
+      { "id": "sample.rubber",           "properties": { "base_color": { "kind": "linear", "r": 0.02, "g": 0.02, "b": 0.02 }, "roughness": 0.85, "metalness": 0, "friction": 1.4, "restitution": 0.6, "sheen": 0.2 } },
+      { "id": "sample.painted_steel",    "base": "sample.brushed_steel", "conditions": [{ "id": "paint", "amount": 0.85 }, { "id": "scratches", "amount": 0.4 }] }
+    ]
+  },
+
+  "link_rule": "The gameplay optical profile and the visual material are linked BY DATA, not by dependency. This file is the single source; either side may be swapped for a device tier or an art pass without changing the other's behaviour.",
+
+  "law_4_assertion": "No property in this file may be read by collision. A material at integrity 0.0, opacity 0.0, emissive 0 and absorption 1.0 is invisible and fully solid. Visibility and solidity are independent, always."
+}

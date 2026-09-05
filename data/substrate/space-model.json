@@ -1,0 +1,78 @@
+{
+  "id": "space-model",
+  "version": 1,
+  "status": "ACTIVE",
+  "governs": ["docs/constitution/05-WORLD-SUBSTRATE.md", "docs/constitution/18-OPEN-WORLD.md", "docs/constitution/22-VISUAL-SUBSTRATE.md"],
+  "closed": false,
+
+  "prime_rule": "A space is a COMPOSITION of volumes, boundaries, apertures and connections — never a room prefab. The same rules run at every scale of the ladder: OBJECT -> ROOM -> SECTOR -> REGION -> WORLD. A world-scale space is the same resolution with more participants.",
+
+  "elements": {
+    "closed": false,
+    "note": "Spatial primitives. Each is geometry plus a role in the traversal and occlusion graphs.",
+    "entries": [
+      { "id": "chamber",   "geometry": "shell(solid, thickness, openings)", "params": ["extent", "height", "proportion", "aperture_count"], "note": "a bounded volume you can be inside" },
+      { "id": "corridor",  "geometry": "sweep(section, path)", "params": ["section", "path", "length", "rib_rhythm"], "note": "a volume whose purpose is direction" },
+      { "id": "shaft",     "geometry": "corridor with vertical axis", "params": ["section", "depth", "light_from"], "note": "vertical extent deliberately unknown" },
+      { "id": "void",      "geometry": "region marked empty", "params": ["bounds", "reachable"], "note": "budgeted content (Law 11). A void is not an absence of design." },
+      { "id": "threshold", "geometry": "aperture + frame", "params": ["width", "height", "rule_change"], "note": "reads as a doorway into a different rule set" },
+      { "id": "aperture",  "geometry": "boolean_subtract(boundary, profile)", "params": ["profile", "splay", "faces"], "note": "where light and sightlines pass through a boundary" },
+      { "id": "recess",    "geometry": "cavity in a boundary", "params": ["depth", "profile"], "note": "the switch alcove is a recess with a light budget of one" },
+      { "id": "gallery",   "geometry": "corridor with one open long side", "params": ["overlook", "rail"] },
+      { "id": "plenum",    "geometry": "chamber above or below a chamber", "params": ["clearance"], "note": "service space; where the pipes and conduits live" },
+      { "id": "cavity_space","geometry": "chamber with no authored aperture", "params": ["reveal_condition"], "note": "a space that exists and is not reachable until something changes" },
+      { "id": "junction",  "geometry": "boolean_union of two or more corridors", "params": ["arms", "angles"] },
+      { "id": "overlook",  "geometry": "aperture in a floor or a wall onto a larger volume", "params": ["framing"], "note": "how scale is stated: you see the big thing from the small thing" }
+    ]
+  },
+
+  "connections": {
+    "note": "The spatial graph. Traversal, sightline and light propagation are three different edge sets over the same nodes, and they are NOT the same graph.",
+    "edge_kinds": [
+      { "id": "traversable", "meaning": "the player body can pass", "governed_by": "collision + navigation" },
+      { "id": "sightline",   "meaning": "the player can see through", "governed_by": "occlusion" },
+      { "id": "optical",     "meaning": "light or a gameplay ray can pass", "governed_by": "the deterministic optics simulation" },
+      { "id": "acoustic",    "meaning": "sound carries", "governed_by": "the reverb/propagation model" }
+    ],
+    "law_4_assertion": "traversable and sightline are independent edge sets. A traversable edge with no sightline is a dark passage you can walk. A sightline with no traversable edge is a window. Neither derives from the other, ever."
+  },
+
+  "revelation": {
+    "note": "How a space becomes known. Legibility changes; the space does not.",
+    "modes": {
+      "closed": false,
+      "entries": [
+        { "id": "always_visible" },
+        { "id": "revealed_by_illumination", "note": "the light moved, the space did not. It was solid and present the whole time." },
+        { "id": "revealed_by_geometry_change", "note": "a collapse, a construction, a fracture opened it" },
+        { "id": "revealed_by_material_change", "note": "a surface became transmissive, or an absorber stopped absorbing" },
+        { "id": "revealed_by_position", "note": "the sightline only exists from somewhere the player had not stood" },
+        { "id": "never_revealed", "note": "permitted. Law 12: discovery may be missed." }
+      ]
+    },
+    "hard_rule": "A space revealed by illumination was ALWAYS there and ALWAYS solid. Revelation writes to PerceptionState and to nothing else. Any code path where a lighting change alters collision, navigation or object existence is a Law 4 violation and is rejected in review."
+  },
+
+  "archetypes": {
+    "closed": false,
+    "note": "Compositions of the elements above, expressed as parameter bands rather than layouts. The generator samples inside the bands. data/environment-archetypes.json holds the tuned Act 0 values; this file holds the shape of the space they parameterise.",
+    "entries": [
+      { "id": "opening_chamber",  "elements": ["chamber", "aperture", "recess"], "negative_space": [0.75, 0.88], "warm_sources": [0, 1], "teaches": "invisible but solid" },
+      { "id": "revealed_corridor","elements": ["corridor", "threshold", "plenum"], "negative_space": [0.6, 0.75], "warm_sources": [1, 2], "teaches": "the path is warm, the destination is cold" },
+      { "id": "vertical_volume",  "elements": ["shaft", "overlook", "gallery"], "negative_space": [0.7, 0.85], "teaches": "scale; the ceiling has no known top" },
+      { "id": "lattice_hall",     "elements": ["chamber", "junction", "void"], "negative_space": [0.55, 0.7], "note": "the only archetype permitted above the usual density, and only because two opposing temperatures do the separating" },
+      { "id": "hidden_volume",    "elements": ["cavity_space"], "revelation": "revealed_by_illumination | revealed_by_geometry_change", "note": "must be solid, collidable and simulated before it is ever seen" }
+    ]
+  },
+
+  "scale_ladder": {
+    "levels": ["OBJECT", "ROOM", "SECTOR", "REGION", "WORLD"],
+    "rule": "The same rules at every scale. There is no separate world-event system; a world-scale event is this resolution running with a large enough participant set."
+  },
+
+  "budget": {
+    "note": "Deferred is not cancelled (constitution/05, /09).",
+    "tiering": "by distance and relevance",
+    "rule": "A space outside the active tier accumulates state and resolves on re-entry, or resolves coarsely in place. The world does not stop being a world because the player looked away."
+  }
+}

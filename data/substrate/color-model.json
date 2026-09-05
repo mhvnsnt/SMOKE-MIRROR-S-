@@ -1,0 +1,170 @@
+{
+  "id": "color-model",
+  "version": 1,
+  "status": "ACTIVE",
+  "governs": ["docs/constitution/07-COLOR.md", "docs/constitution/22-VISUAL-SUBSTRATE.md"],
+  "canonical_anchor_source": "data/palette.json",
+  "closed": false,
+
+  "prime_rule": "A colour is a SPECIFICATION that resolves to an optical state. It is never a name, never an index, never an enum member. Adding a colour means adding data. Adding a KIND of colour means registering a resolver. Neither requires touching a renderer.",
+
+  "extension_contract": {
+    "add_a_colour": "write a specification anywhere a colour spec is accepted, or generate one at runtime into Procedural.*. No code change. No registry change. No renderer change.",
+    "add_a_kind_of_colour": "register a resolver under kinds[] with a resolver id, and implement that resolver id in the colour module. Every consumer keeps working because consumers only ever see the canonical form.",
+    "add_an_operator": "register under operators[] and implement the operator id. Operators compose; they are never special-cased per colour.",
+    "never": [
+      "an enum of colour names",
+      "a switch statement over colour identity",
+      "a fixed-length palette array that gameplay indexes into",
+      "a renderer that recognises a specific hex"
+    ]
+  },
+
+  "resolution_pipeline": [
+    { "stage": "specification", "meaning": "how the colour was authored, in any registered kind" },
+    { "stage": "canonical",     "meaning": "linear RGB triple + optional spectral power distribution + derived luminance. The ONLY form consumers see." },
+    { "stage": "role",          "meaning": "which optical channel this value occupies on a surface, medium or emitter" },
+    { "stage": "interaction",   "meaning": "the value after materials, media and geometry have acted on it (see interaction-graph.json)" },
+    { "stage": "perceived",     "meaning": "what the observer actually receives after exposure, adaptation and occlusion. Perception is not solidity (Law 4)." }
+  ],
+
+  "canonical_form": {
+    "required": ["linear"],
+    "linear": { "type": "float3", "space": "linear sRGB primaries, D65, unbounded above 1.0 for emitters" },
+    "optional": {
+      "spd": "sampled spectral power distribution, [{nm, power}], 380-780nm, used when spectral behaviour is load-bearing",
+      "alpha": "0..1 coverage, distinct from transmission",
+      "luminance": "derived, Rec.709 weights, cached not authored",
+      "provenance": "the specification it resolved from, kept so an authored anchor is never lost behind its numbers"
+    }
+  },
+
+  "kinds": {
+    "closed": false,
+    "note": "A convenience registry, not the set of possible colours. Unknown kinds are a resolver-registration problem, never a validation failure at the data layer.",
+    "entries": [
+      { "kind": "hex",         "resolver": "resolveHex",         "params": { "hex": "#RRGGBB | #RRGGBBAA | RRGGBB", "space": "srgb (default) | linear" }, "note": "the authoring language of the project" },
+      { "kind": "rgb",         "resolver": "resolveRgb",         "params": { "r": "0-255", "g": "0-255", "b": "0-255" } },
+      { "kind": "rgba",        "resolver": "resolveRgb",         "params": { "r": "0-255", "g": "0-255", "b": "0-255", "a": "0-1" } },
+      { "kind": "linear",      "resolver": "resolveLinear",      "params": { "r": "float >= 0", "g": "float >= 0", "b": "float >= 0" }, "note": "unbounded; this is how emitters exceed display white" },
+      { "kind": "hsl",         "resolver": "resolveHsl",         "params": { "h": "0-360", "s": "0-1", "l": "0-1" } },
+      { "kind": "hsv",         "resolver": "resolveHsv",         "params": { "h": "0-360", "s": "0-1", "v": "0-1" } },
+      { "kind": "oklch",       "resolver": "resolveOklch",       "params": { "l": "0-1 perceptual lightness", "c": "0-0.4 chroma", "h": "0-360" }, "note": "perceptual axis; the right space for 'slightly deeper than the anchor' without hue drift" },
+      { "kind": "oklab",       "resolver": "resolveOklab",       "params": { "l": "0-1", "a": "-0.4..0.4", "b": "-0.4..0.4" } },
+      { "kind": "xyz",         "resolver": "resolveXyz",         "params": { "x": "float", "y": "float", "z": "float" } },
+      { "kind": "wavelength",  "resolver": "resolveWavelength",  "params": { "nm": "380-780", "bandwidth_nm": "0 = monochromatic", "power": "float >= 0" }, "note": "a prism output is a wavelength, not an orange" },
+      { "kind": "spectrum",    "resolver": "resolveSpectrum",    "params": { "samples": "[{nm, power}]", "normalise": "bool" }, "note": "load-bearing where absorption is wavelength-selective" },
+      { "kind": "temperature", "resolver": "resolveTemperature", "params": { "kelvin": "1000-20000", "intensity": "float >= 0" }, "note": "a heated material emits by temperature, not by being assigned 'orange'" },
+      { "kind": "luminance",   "resolver": "resolveLuminance",   "params": { "cd_m2": "float >= 0", "chromaticity": "optional colour spec" }, "note": "photometric authoring for exposure work" },
+      { "kind": "token",       "resolver": "resolveToken",       "params": { "token": "Ambient.DeepBlue | Discovery.NeonGreen | Warm.Amber | Ambient.RoyalBlue | Optical.Target.* | Procedural.*" }, "note": "resolves through data/palette.json. Gameplay code names tokens, never hexes." },
+      { "kind": "op",          "resolver": "resolveOp",          "params": { "op": "an operator id", "args": "operator arguments, each of which may itself be a colour spec" }, "note": "this is what makes the space closed under composition and therefore unbounded" },
+      { "kind": "field",       "resolver": "resolveField",       "params": { "field": "a named continuous field", "at": "position | parameter vector", "seed": "int" }, "note": "procedural variation across space or state" },
+      { "kind": "sample",      "resolver": "resolveSample",      "params": { "distribution": "a distribution spec", "seed": "int" }, "note": "seeded and reproducible — determinism requirement of Law 8" }
+    ]
+  },
+
+  "operators": {
+    "closed": false,
+    "note": "Colour operators are total functions over canonical colours. They compose, so the reachable set is unbounded from a handful of anchors.",
+    "entries": [
+      { "op": "mix",             "args": ["a", "b", "t", "model"], "models": ["additive", "subtractive", "linear", "perceptual_oklab", "spectral"], "note": "the model matters: two lights add, two filters multiply, two pigments do neither" },
+      { "op": "add",             "args": ["a", "b"], "meaning": "superposition of emitters" },
+      { "op": "multiply",        "args": ["a", "b"], "meaning": "transmission through a filter; the physical meaning of a coloured glass" },
+      { "op": "filter",          "args": ["light", "transmission_spectrum", "thickness"], "meaning": "Beer-Lambert style attenuation; wavelength-selective when an spd is present" },
+      { "op": "absorb",          "args": ["light", "absorption", "distance"], "meaning": "what a medium removes; produces darkness deliberately" },
+      { "op": "reflect",         "args": ["light", "surface_reflectance", "metalness"], "meaning": "dielectric reflection keeps the light's colour; metallic reflection tints it by the metal" },
+      { "op": "transmit",        "args": ["light", "material"], "meaning": "the composed transmission path through a surface" },
+      { "op": "scatter",         "args": ["light", "sigma_s", "phase_g", "distance"], "meaning": "why the far end of a blue volume is bluer than the near end" },
+      { "op": "shift_hue",       "args": ["c", "degrees"] },
+      { "op": "scale_luminance", "args": ["c", "factor"] },
+      { "op": "saturate",        "args": ["c", "factor", "space"] },
+      { "op": "desaturate",      "args": ["c", "factor", "space"] },
+      { "op": "toward",          "args": ["c", "target", "t", "space"], "note": "the escalation operator: #081052 -> #4000FF is toward(anchor_a, anchor_b, t)" },
+      { "op": "temperature_shift","args": ["c", "delta_kelvin"] },
+      { "op": "clamp_gamut",     "args": ["c", "gamut"], "note": "display concern only; never applied before gameplay optics" },
+      { "op": "quantise",        "args": ["c", "steps"], "note": "for deliberate banding as an effect, never as a palette" }
+    ]
+  },
+
+  "roles": {
+    "closed": false,
+    "note": "The colour layers named in constitution/07. A single surface carries several simultaneously and they are not interchangeable.",
+    "entries": [
+      "emitted", "reflected", "absorbed", "transmitted", "filtered",
+      "scattered", "subsurface", "mixed", "perceived",
+      "material_dependent", "environmental", "spectral", "unknown"
+    ]
+  },
+
+  "axes": {
+    "note": "Continuous dimensions. Nothing here is a list of values; everything here is a range a generator may move along.",
+    "hue_deg":        { "min": 0,   "max": 360, "wraps": true },
+    "saturation":     { "min": 0,   "max": 1 },
+    "lightness":      { "min": 0,   "max": 1 },
+    "chroma":         { "min": 0,   "max": 0.4, "space": "oklch" },
+    "luminance":      { "min": 0,   "max": null, "note": "unbounded above for emitters" },
+    "wavelength_nm":  { "min": 380, "max": 780 },
+    "bandwidth_nm":   { "min": 0,   "max": 400 },
+    "temperature_k":  { "min": 1000,"max": 20000 },
+    "intensity":      { "min": 0,   "max": null },
+    "alpha":          { "min": 0,   "max": 1 },
+    "purity":         { "min": 0,   "max": 1, "note": "how close to a single wavelength" }
+  },
+
+  "anchors": {
+    "rule": "Law 14. Anchors are floors, not ceilings. They are never replaced, relocated or improved unasked. They are also never the palette.",
+    "canonical_source": "data/palette.json — that file is authoritative for the values; this list records their role in the model",
+    "entries": [
+      { "token": "Ambient.DeepBlue",   "hex": "#081052", "role": "Act 0 ambient volume", "scope": "act 0", "immutable": true },
+      { "token": "Discovery.NeonGreen","hex": "#72FF18", "role": "system signal / discovery", "scope": "global", "immutable": true },
+      { "token": "Ambient.RoyalBlue",  "hex": "#4000FF", "role": "Act I atmospheric identity — the world awake", "scope": "act 1+", "immutable": true, "forbidden_use": "Act 0 ambient" },
+      { "token": "Warm.Amber",         "hex": "#FF8A00", "role": "revelation / local certainty", "scope": "global", "immutable": true }
+    ],
+    "escalation": {
+      "note": "Not three colours. A continuous path the generator may sample anywhere along.",
+      "expression": { "kind": "op", "op": "toward", "args": { "from": { "kind": "token", "token": "Ambient.DeepBlue" }, "to": { "kind": "token", "token": "Ambient.RoyalBlue" }, "t": "0..1", "space": "oklab" } },
+      "landmarks": [
+        { "t": 0.0,  "hex": "#081052", "meaning": "barely perceptible" },
+        { "t": 0.45, "hex": "#1020A0", "meaning": "waking" },
+        { "t": 1.0,  "hex": "#4000FF", "meaning": "full Royal Blue identity" }
+      ]
+    }
+  },
+
+  "generation": {
+    "namespace": "Procedural.*",
+    "rule": "Generated colours are written into the same token namespace as authored ones. Nothing downstream can tell the difference, which is the point.",
+    "strategies": {
+      "closed": false,
+      "entries": [
+        { "id": "family_walk",        "meaning": "walk a bounded region of oklch around an anchor. Produces relatives of a colour without listing them." },
+        { "id": "spectral_synthesis", "meaning": "build an spd from emission lines or a continuum, then canonicalise. Produces colours no hex was ever chosen for." },
+        { "id": "thermal",            "meaning": "temperature drives emission. A material's heat IS its colour; nobody assigns it." },
+        { "id": "interaction_product","meaning": "the colour that only exists because this light met this material at this angle. Not authorable in advance." },
+        { "id": "field_variation",    "meaning": "a continuous field over space, age, wetness, corrosion or player history modulates a base colour." },
+        { "id": "mixture",            "meaning": "colours produced by mixing rather than emission — the constitution names this as a thing the player eventually discovers." }
+      ]
+    },
+    "constraints": [
+      "seeded and reproducible — a generated colour must resolve identically on every tier (Law 8)",
+      "physically plausible before novel: reflectance stays in 0..1, emission is unbounded, absorption never adds energy",
+      "generation never overwrites an anchor's token",
+      "a generated colour that lands on an anchor's value is a coincidence, not an authority"
+    ]
+  },
+
+  "validation": {
+    "note": "From constitution/07. A value is a candidate until it passes these in engine.",
+    "gates": [
+      "in situ against the exact Act 0 ambient",
+      "on concrete and on chrome",
+      "under the scene's real exposure and auto-exposure",
+      "with bloom enabled",
+      "on mobile LCD and OLED",
+      "on a phone at moderate brightness, outdoors",
+      "on every scalability tier"
+    ]
+  },
+
+  "hygiene": "Blue-light physiology claims (iris snap, cortex short-circuit, cortisol neutralisation) are not established and are not design inputs. High-saturation blue being harder to focus, and a warm anchor in a cold room being a strong compositional device, are real and sufficient."
+}

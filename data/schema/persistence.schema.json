@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoke-and-mirrors/schema/persistence.schema.json",
+  "title": "Persistence Delta",
+  "version": 1,
+  "$comment": "LAW 7 — the world does not reset. Internally there is no New Game+; there are World Continuation States, and the architecture never assumes a final one exists. Every domain writes deltas through this one shape.",
+  "type": "object",
+  "required": ["identity"],
+  "properties": {
+    "identity": { "type": "string", "$comment": "stable across sessions, across regeneration, and across continuation states" },
+    "author": { "type": "string", "$comment": "player | world_event | generator | society | species | ... OPEN" },
+    "domain": { "type": "string", "$comment": "free string; see data/substrate/domain-registry.json. Adding a domain must not break an existing save." },
+    "delta": { "type": "object", "additionalProperties": true },
+    "caused_by": { "type": "array", "items": { "type": "string" } },
+    "region": { "type": "string" },
+    "continuation_state": { "type": "integer", "minimum": 0, "$comment": "no maximum is declared and none may be assumed" },
+    "cross_scale": {
+      "type": "object",
+      "description": "Deltas propagate across the scale ladder. A change outside affects the complex and a change in the complex affects outside — the same edges running with a larger participant set, not a special feature.",
+      "properties": {
+        "propagates_to": { "type": "array", "items": { "type": "string" } },
+        "anchor_ref": { "type": "string", "$comment": "reference to the complex. See world.schema.json anchor invariant." }
+      },
+      "additionalProperties": true
+    },
+    "reset_permitted": { "const": false, "$comment": "may only ever be false (Law 7)" }
+  },
+  "additionalProperties": true
+}

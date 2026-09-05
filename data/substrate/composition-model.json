@@ -1,0 +1,71 @@
+{
+  "id": "composition-model",
+  "version": 1,
+  "status": "ACTIVE",
+  "governs": ["docs/constitution/10-PROCEDURAL-GENERATION.md", "docs/constitution/22-VISUAL-SUBSTRATE.md"],
+  "closed": false,
+
+  "prime_rule": "Generation is the PRODUCT of the domains, constrained by physical plausibility and the design laws. Not noise. Not random object at random position. A generated space is COLOUR x MATERIAL x GEOMETRY x LIGHT x SPACE x PERCEPTION x PHYSICS x PERSISTENCE, sampled inside declared bands and rejected if it fails a gate.",
+
+  "formula": "AUTHORED STRUCTURE + PROCEDURAL VARIATION + SYSTEMIC INTERACTION + PERSISTENT PLAYER CHANGE",
+
+  "pipeline": [
+    { "stage": "seed",                "input": "int", "note": "one seed reproduces the whole composition on every tier (Law 8)" },
+    { "stage": "spatial_archetype",   "reads": "space-model.archetypes", "produces": "element list + parameter bands" },
+    { "stage": "shape_derivation",    "reads": "shape-language.moves + geometry-grammar", "produces": "geometry nodes" },
+    { "stage": "material_assignment", "reads": "material-model.properties + conditions", "produces": "property vectors, composed not chosen" },
+    { "stage": "colour_resolution",   "reads": "color-model", "produces": "canonical colours in Procedural.*" },
+    { "stage": "light_composition",   "reads": "light-model", "produces": "composed emitters, apertures and reflectors" },
+    { "stage": "interaction_bind",    "reads": "interaction-graph", "produces": "the edges wired for this composition" },
+    { "stage": "traversal_solve",     "produces": "spatial graph: traversable, sightline, optical, acoustic edge sets" },
+    { "stage": "validation",          "reads": "gates", "produces": "ACCEPT or RESEED" },
+    { "stage": "persistence_bind",    "produces": "stable identities so player deltas survive regeneration" }
+  ],
+
+  "sampling": {
+    "note": "How a generator moves through the space without producing noise.",
+    "rules": [
+      "sample inside declared bands, never outside them",
+      "structure first, perturbation second: a move produces order, controlled_randomness perturbs it",
+      "correlate, do not independently randomise: wetness near the aperture, corrosion near the water, dust away from traffic",
+      "physical plausibility is a filter applied before aesthetics: reflectance stays in 0..1, absorption never adds energy, a beam never gains energy at a surface",
+      "prefer a consequence to a decoration: if a mark on a surface cannot be explained by an event the world could have had, it is texture, and texture is the thing we do not lean on"
+    ]
+  },
+
+  "gates": {
+    "note": "Union of constitution/10 and the shape-language composition constraints. ALL must pass. Failure reseeds; it never deletes the gate.",
+    "hard": [
+      "traversal_possibility",
+      "collision_validity",
+      "performance_budget_for_tier",
+      "optical_possibility",
+      "player_spawn_safety",
+      "event_compatibility",
+      "negative_space_ratio_in_band",
+      "cold_and_warm_never_in_the_same_plane",
+      "warm_sources_between_1_and_2",
+      "no_neon_fill",
+      "plane_opposition_present",
+      "law_4_collision_independent_of_visibility",
+      "determinism_identical_on_every_tier"
+    ]
+  },
+
+  "authorship_protection": {
+    "note": "constitution/10. Procedural generation must not erase authorship.",
+    "rules": [
+      "major locations require identity and are authored; the generator varies them, it does not invent them",
+      "a generator that could produce the game's most memorable space by accident has been given too much responsibility",
+      "anchors (Law 14) are inputs to generation and are never outputs of it",
+      "never proceduralise something merely to make a number smaller — if the argument is package size rather than variety, emergence or surprise, it is the wrong argument"
+    ]
+  },
+
+  "act_0_scope": {
+    "note": "Act 0 remains a tiny window. The generators underneath are already capable of far more, and that is the point.",
+    "exposed": ["one chamber", "one recess", "one corridor", "one threshold", "one carried warm source", "unseen collidable geometry"],
+    "capable_but_not_exposed": ["fracture", "phosphor", "prism", "transmission chains", "recursion beyond depth 2", "condition stacks beyond wetness", "generated colour families", "reflected sources as puzzle elements"],
+    "rule": "Law 2. The player is never shown the ceiling. The capability list above never appears in a menu, a codex, a tutorial or an achievement."
+  }
+}

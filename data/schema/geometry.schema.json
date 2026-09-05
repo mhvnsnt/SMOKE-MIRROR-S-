@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoke-and-mirrors/schema/geometry.schema.json",
+  "title": "Geometry Node",
+  "version": 1,
+  "$comment": "OPEN BY CONSTRUCTION. `form` is a free string, never EShapeType. Every named form in data/substrate/geometry-grammar.json reduces to the six kernel ops, so the vocabulary is convenience and not ceiling. Unknown forms validate and are resolved by whatever derivation is registered.",
+  "type": "object",
+  "required": ["form"],
+  "properties": {
+    "form": { "type": "string", "minLength": 1, "$comment": "NOT an enum" },
+    "id": { "type": "string" },
+    "params": { "type": "object", "additionalProperties": true },
+    "transform": { "$ref": "#/$defs/transform" },
+    "material": { "type": "string", "$comment": "material id or inline spec ref" },
+    "material_spec": { "$ref": "material.schema.json" },
+    "children": { "type": "array", "items": { "$ref": "#" } },
+    "ops": { "type": "array", "items": { "$ref": "#/$defs/op" } },
+    "collision": { "$ref": "#/$defs/collision" },
+    "perception": { "$ref": "perception.schema.json" },
+    "tags": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "vec3": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } },
+    "transform": {
+      "type": "object",
+      "properties": {
+        "position": { "$ref": "#/$defs/vec3" },
+        "rotation": { "$ref": "#/$defs/vec3", "$comment": "euler radians" },
+        "scale": { "$ref": "#/$defs/vec3" }
+      },
+      "additionalProperties": true
+    },
+    "op": {
+      "type": "object",
+      "required": ["op"],
+      "properties": { "op": { "type": "string", "$comment": "NOT an enum" }, "args": { "type": "object", "additionalProperties": true } },
+      "additionalProperties": true
+    },
+    "collision": {
+      "type": "object",
+      "description": "LAW 4. Collision is declared here and is NEVER derived from any visibility, material or perception value. A validator asserts no collision field references an illumination or opacity term.",
+      "properties": {
+        "solid": { "type": "boolean", "default": true },
+        "representation": { "type": "string", "$comment": "simple | complex | convex_decomposition | none — open" },
+        "derived_from_visibility": { "const": false, "$comment": "may only ever be false. Present so the violation is a schema error, not a code review finding." }
+      },
+      "additionalProperties": true
+    }
+  }
+}
