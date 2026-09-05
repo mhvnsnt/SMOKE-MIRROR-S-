@@ -5,11 +5,17 @@ import * as THREE from 'three';
 import { loadSettings } from './store/settings';
 import { Environment } from './components/Environment';
 
-import paletteData from './data/palette.json';
-import act0Beats from './data/act0-beats.json';
+import paletteData from '../data/palette.json';
+import act0Beats from '../data/act0-beats.json';
 
 const AMBIENT_DEEP_BLUE = paletteData.opening_palette.tokens["Ambient.DeepBlue"].hex; 
-const DISCOVERY_NEON_GREEN = paletteData.opening_palette.tokens["Discovery.NeonGreen"].hex; 
+const DISCOVERY_NEON_GREEN = paletteData.opening_palette.tokens["Discovery.NeonGreen"].hex;
+const ROYAL_BLUE = paletteData.opening_palette.tokens["Ambient.RoyalBlue"].hex;   // #4000FF
+const WARM_AMBER = paletteData.opening_palette.tokens["Warm.Amber"].hex;          // #FF8A00
+// Derived from the canonical blue rather than invented greys.
+const VOID_FLOOR   = '#02030c';                 // the darkest the ground reaches
+const SWITCH_SPENT = '#123018';                 // a spent switch: dead green, not grey
+
 // --- AUDIO GENERATORS ---
 function generateClang() {
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -157,15 +163,31 @@ function Player({ isActivated, setInteractPrompt, onInteract, isPaused }) {
     velocity.add(right.multiplyScalar(moveVec.x));
     velocity.normalize().multiplyScalar(speed * delta);
     
-    const nextPos = camera.position.clone().add(velocity);
-    
-    let collided = false;
-    if (nextPos.x > 15 || nextPos.x < -15 || nextPos.z > 15 || nextPos.z < -15) collided = true;
-    if (nextPos.x > -3 && nextPos.x < 3 && nextPos.z < -5 && nextPos.z > -11) collided = true;
-    
-    if (!collided) {
-      camera.position.copy(nextPos);
-    } else if (velocity.length() > 0 && !isActivated && Math.random() < 0.05) {
+    // Walkable space. The corridor beyond the doorway is REAL, not a backdrop —
+    // the player can walk all the way to the amber doorway at z=-80.
+    const walkable = (x, z) => {
+      // Central pillar (6x6 at z=-8). Checked first: it sits inside the chamber.
+      if (x > -3.4 && x < 3.4 && z < -4.2 && z > -11.4) return false;
+      // Main chamber
+      if (x >= -14.5 && x <= 14.5 && z >= -14.5 && z <= 14.5) return true;
+      // Doorway through the front wall (the gap between the two wall segments)
+      if (x > -4.2 && x < 4.2 && z <= -14.5 && z >= -17.5) return true;
+      // The corridor. Narrower than the chamber so the player clears the
+      // side structures rather than clipping into them.
+      if (x > -5.2 && x < 5.2 && z < -17.5 && z > -94) return true;
+      return false;
+    };
+
+    // Axis-separated so the player SLIDES along a wall instead of sticking to
+    // it. A single all-or-nothing test is what makes a room feel like it is
+    // full of invisible walls even when the geometry is correct.
+    const px = camera.position.x, pz = camera.position.z;
+    const nx = px + velocity.x, nz = pz + velocity.z;
+    let moved = false;
+    if (walkable(nx, pz)) { camera.position.x = nx; moved = true; }
+    if (walkable(camera.position.x, nz)) { camera.position.z = nz; moved = true; }
+
+    if (!moved && velocity.length() > 0 && !isActivated && Math.random() < 0.05) {
       generateThud();
     }
     
@@ -385,22 +407,46 @@ export default function Act0({ onPause, isPaused }) {
         </div>
       )}
       
-      <Canvas camera={{ position: [0, 1.5, 2], fov: 70 }} dpr={[1, 2]} gl={{ antialias: true }}>
-        <color attach="background" args={['#000000']} />
-        <fog attach="fog" args={['#000000', 2, isActivated ? 25 : 8]} />
+      {/* ACESFilmic (r3f's default) crushes #081052 — RGB(8,16,82) — to
+          effectively black, which is why the canonical blue was applied and
+          then thrown away by the renderer. Linear tone mapping preserves the
+          low end, which is the entire range this game lives in. */}
+      <Canvas
+        camera={{ position: [0, 1.5, 2], fov: 70 }}
+        dpr={[1, 2]}
+        gl={{ antialias: true, toneMapping: THREE.LinearToneMapping, toneMappingExposure: 1.15 }}
+      >
+        {/* The void itself is the canonical blue, not #000. Pure black is
+            absence; #081052 is atmosphere — the distinction the whole opening
+            rests on. */}
+        <color attach="background" args={[AMBIENT_DEEP_BLUE]} />
+        {/* Fog resolves to the ambient blue, never to pure black. Darkness is
+            atmosphere, not absence — fogging to #000 puts a void 8 units from
+            the player's face and is why the room read as unnavigable. */}
+        <fog attach="fog" args={[AMBIENT_DEEP_BLUE, 6, isActivated ? 90 : 34]} />
         
-        <ambientLight intensity={isActivated ? 0.05 : 0.01} color={AMBIENT_DEEP_BLUE} />
+        {/* Raised from 0.01 — enough to separate floor, wall and ceiling so the
+            player can orient. Deliberately NOT a global brightness fix: the
+            room stays near-dark and unlit geometry stays unreadable. */}
+        <ambientLight intensity={isActivated ? 0.16 : 0.07} color={AMBIENT_DEEP_BLUE} />
+        {/* Faint vertical gradient: gives the floor/ceiling distinction that
+            makes a dark space navigable instead of disorienting. */}
+        <hemisphereLight args={[AMBIENT_DEEP_BLUE, VOID_FLOOR, isActivated ? 0.22 : 0.11]} />
         
         <group position={[0, 1.5, -5]}>
           <Box args={[0.2, 0.3, 0.1]}>
             <meshStandardMaterial 
-              color={isActivated ? '#222' : DISCOVERY_NEON_GREEN} 
-              emissive={isActivated ? '#000' : DISCOVERY_NEON_GREEN} 
+              color={isActivated ? SWITCH_SPENT : DISCOVERY_NEON_GREEN} 
+              emissive={isActivated ? VOID_FLOOR : DISCOVERY_NEON_GREEN} 
               emissiveIntensity={isActivated ? 0 : 0.8} 
               toneMapped={false} 
             />
           </Box>
-          {!isActivated && <pointLight color={DISCOVERY_NEON_GREEN} intensity={0.5} distance={1.5} />}
+          {/* distance was 1.5 — the glow died before it left the fixture, so the
+              player spawned 7 units away from an invisible beacon. Act 0 calls
+              for "a tiny unnatural colour inside the blue", seen from a
+              distance and walked toward. It still reveals almost nothing. */}
+          {!isActivated && <pointLight color={DISCOVERY_NEON_GREEN} intensity={2.2} distance={14} decay={1.6} />}
         </group>
         
         <Environment isActivated={isActivated} flickerState={flickerState} />

@@ -1,10 +1,15 @@
 import React, { useMemo } from 'react';
 import { Box, Cylinder } from '@react-three/drei';
 import * as THREE from 'three';
-import paletteData from '../data/palette.json';
+import paletteData from '../../data/palette.json';
 
-const AMBIENT_DEEP_BLUE = paletteData.opening_palette.tokens["Ambient.DeepBlue"].hex;
-const WARM_AMBER = paletteData.opening_palette.tokens["Warm.Amber"].hex;
+const AMBIENT_DEEP_BLUE = paletteData.opening_palette.tokens["Ambient.DeepBlue"].hex;   // #081052
+const ROYAL_BLUE       = paletteData.opening_palette.tokens["Ambient.RoyalBlue"].hex;   // #4000FF — Act I identity
+const WARM_AMBER       = paletteData.opening_palette.tokens["Warm.Amber"].hex;          // #FF8A00
+
+// Surface greys are NOT a specified palette value and stay as authored. The
+// palette governs LIGHT — ambient, fixtures, the switch, the threshold — which
+// is what tints these surfaces at runtime.
 
 // Brutalist Environment matching 30x30 collision bounds and 6x6 central obstruction
 export function Environment({ isActivated, flickerState }) {
@@ -35,9 +40,13 @@ export function Environment({ isActivated, flickerState }) {
       <Box args={[10, 10, 2]} position={[10, 5, -16]} material={materials.concrete} />
       <Box args={[10, 4, 2]} position={[0, 8, -16]} material={materials.concrete} />
       
-      {/* The opening leads to a massive, distant industrial corridor that you can see but collision stops you */}
+      {/* The corridor is WALKABLE, not a backdrop. The player passes through the
+          doorway and can reach the amber threshold at z=-80. */}
       <group position={[0, 0, -20]}>
-        <Box args={[40, 2, 80]} position={[0, -1.05, -40]} material={materials.darkConcrete} />
+        {/* Extended: the corridor floor used to start at z=-20 while the chamber
+            floor ended at z=-15, leaving a 5-unit hole once the doorway became
+            walkable. */}
+        <Box args={[40, 2, 90]} position={[0, -1.05, -35]} material={materials.darkConcrete} />
         {[-1, 1].map((side) => (
           <group key={side}>
             <Box args={[4, 30, 10]} position={[side * 8, 15, -10]} material={materials.concrete} />
@@ -61,9 +70,13 @@ export function Environment({ isActivated, flickerState }) {
       {/* Dynamic Lighting */}
       {(isActivated || flickerState >= 2) && (
         <>
-          <pointLight color={AMBIENT_DEEP_BLUE} intensity={flickerState === 2 ? 0.1 : 2.5} distance={15} position={[-5, 8, -4]} />
-          <pointLight color={AMBIENT_DEEP_BLUE} intensity={flickerState === 2.5 ? 0.2 : 2.5} distance={15} position={[5, 8, -4]} />
-          <pointLight color={AMBIENT_DEEP_BLUE} intensity={flickerState === 3 ? 0.3 : 3} distance={20} position={[0, 9, 5]} />
+          <pointLight color={ROYAL_BLUE} intensity={flickerState === 2 ? 0.1 : 2.5} distance={18} position={[-5, 8, -4]} />
+          <pointLight color={ROYAL_BLUE} intensity={flickerState === 2.5 ? 0.2 : 2.5} distance={18} position={[5, 8, -4]} />
+          <pointLight color={ROYAL_BLUE} intensity={flickerState === 3 ? 0.3 : 3} distance={24} position={[0, 9, 5]} />
+          {/* Fixtures down the corridor, so the revealed space leads somewhere */}
+          <pointLight color={ROYAL_BLUE} intensity={2.0} distance={22} position={[0, 8, -26]} />
+          <pointLight color={ROYAL_BLUE} intensity={1.8} distance={22} position={[0, 8, -46]} />
+          <pointLight color={ROYAL_BLUE} intensity={1.6} distance={24} position={[0, 8, -66]} />
         </>
       )}
 
