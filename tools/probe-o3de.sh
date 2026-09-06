@@ -209,11 +209,71 @@ require acquired.txt 4
 
 # ---------------------------------------------------------------- stage 4
 say "stage 4 — locate an executable"
-find /opt /usr/lib /usr/bin /snap -maxdepth 7 -type f \
-  \( -name 'o3de' -o -name 'Editor' -o -name 'AssetProcessorBatch' -o -name 'AssetBuilder' \) \
-  2>/dev/null | tee "$ART/binaries.txt"
+# The previous version of this stage GUESSED. It ran
+#   find /opt /usr/lib /usr/bin /snap -maxdepth 7 -type f -name o3de ...
+# and found nothing — after an install that had demonstrably succeeded: snap
+# printed "o3de 23.10.3 ... installed" and 4640 MB was written to the disk. The
+# engine was there. The probe could not see it, for two reasons that are both
+# mine: snap publishes its commands as SYMLINKS in /snap/bin, which `-type f`
+# rejects outright, and /snap/<name>/current is itself a symlink, which `find`
+# will not descend without -L.
+#
+# So stage 4 no longer guesses paths. It asks the package manager what it just
+# installed, and it dumps enough evidence that a future miss is diagnosable
+# rather than mysterious.
+: > "$ART/binaries.txt"
+
+{
+  echo "--- snap list ---";  snap list 2>&1
+  echo "--- /snap/bin ---";  ls -la /snap/bin 2>&1
+  echo "--- /snap/o3de ---"; ls -la /snap/o3de 2>&1
+} > "$ART/install-evidence.txt" 2>&1
+sed -n '1,25p' "$ART/install-evidence.txt" | sed 's/^/    /'
+
+case "$ACQUIRED" in
+  snap*)
+    # `snap info` lists the commands the package itself declares. That is the
+    # package's own statement about what it exposes, not a path we hoped for.
+    snap info o3de > "$ART/snap-info.txt" 2>&1
+    SNAP_VER=$(snap list o3de 2>/dev/null | awk 'NR==2{print $2}')
+    [ -n "$SNAP_VER" ] && echo "  FINDING: the snap channel ships O3DE $SNAP_VER"
+    CMDS=$(awk '/^commands:/{f=1;next}
+                f && /^[[:space:]]+-[[:space:]]/{sub(/^[[:space:]]+-[[:space:]]*/,"");print;next}
+                f{exit}' "$ART/snap-info.txt")
+    if [ -n "$CMDS" ]; then
+      echo "  snap declares commands:"; echo "$CMDS" | sed 's/^/    /'
+      while IFS= read -r c; do
+        [ -n "$c" ] || continue
+        # -e, not -f: these are deliberately symlinks into /usr/bin/snap.
+        [ -e "/snap/bin/$c" ] && echo "/snap/bin/$c" >> "$ART/binaries.txt"
+      done <<< "$CMDS"
+    else
+      echo "  snap info declared no commands section"
+    fi
+    # Real ELF binaries inside the mounted squashfs. -L because current/ is a
+    # symlink, -executable rather than -type f for the same reason as above.
+    SNAP_ROOT=$(readlink -f /snap/o3de/current 2>/dev/null || true)
+    if [ -n "$SNAP_ROOT" ] && [ -d "$SNAP_ROOT" ]; then
+      echo "  snap root: $SNAP_ROOT"
+      find -L "$SNAP_ROOT" -maxdepth 8 -executable ! -type d \
+        \( -name 'o3de' -o -name 'Editor' -o -name 'AssetProcessorBatch' \
+           -o -name 'AssetBuilder' -o -name 'o3de-*' \) \
+        2>/dev/null | head -20 >> "$ART/binaries.txt"
+    fi
+    ;;
+  *)
+    find -L /opt /usr/lib /usr/bin /usr/local -maxdepth 7 -executable ! -type d \
+      \( -name 'o3de' -o -name 'Editor' -o -name 'AssetProcessorBatch' \
+         -o -name 'AssetBuilder' \) \
+      2>/dev/null | head -20 >> "$ART/binaries.txt"
+    ;;
+esac
+
+sort -u "$ART/binaries.txt" -o "$ART/binaries.txt"
+echo "  invocable candidates:"; sed 's/^/    /' "$ART/binaries.txt"
+
 if [ ! -s "$ART/binaries.txt" ]; then
-  finish 30 "PROBE_FAILURE" "acquisition via $ACQUIRED reported success but no O3DE executable was found on disk"
+  finish 30 "PROBE_FAILURE" "acquisition via $ACQUIRED wrote ${consumed} MB, so the engine is on disk, but stage 4 could not name a single invocable command. See install-evidence.txt and snap-info.txt in the run artifact — this is a probe defect, not an O3DE result"
 fi
 require binaries.txt 5
 df -h / | tail -1
