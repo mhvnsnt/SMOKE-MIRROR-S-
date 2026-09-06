@@ -3,34 +3,169 @@
   "$id": "https://smoke-and-mirrors/schema/physics.schema.json",
   "title": "Physical and Structural Properties",
   "version": 1,
-  "$comment": "Physics is not a mode; it is always running. Construction and destruction are ONE structural resolution read in two directions — never two systems (Law 5).",
+  "$comment": "Physics is not a mode; it is always running. Construction and destruction are ONE structural resolution read in two directions \u2014 never two systems (Law 5).",
   "type": "object",
   "properties": {
-    "mass": { "type": "number", "exclusiveMinimum": 0 },
-    "friction": { "type": "number", "minimum": 0 },
-    "restitution": { "type": "number", "minimum": 0, "maximum": 1 },
-    "centre_of_mass": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } },
-    "collision_channels": { "type": "array", "items": { "type": "string" } },
-    "sleep_state": { "type": "string" },
-    "carriable": { "type": "boolean" },
-    "pushable": { "type": "boolean" },
-    "throwable": { "type": "boolean" },
+    "mass": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "friction": {
+      "type": "number",
+      "minimum": 0
+    },
+    "restitution": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "centre_of_mass": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number"
+      }
+    },
+    "collision_channels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sleep_state": {
+      "type": "string"
+    },
+    "carriable": {
+      "type": "boolean"
+    },
+    "pushable": {
+      "type": "boolean"
+    },
+    "throwable": {
+      "type": "boolean"
+    },
     "structural": {
       "type": "object",
       "properties": {
-        "load_bearing": { "type": "boolean" },
-        "connections": { "type": "array", "items": { "type": "string" }, "$comment": "connection graph to neighbours" },
-        "stress": { "type": "number", "minimum": 0, "maximum": 1 },
-        "collapse_threshold": { "type": "number", "minimum": 0, "maximum": 1 },
-        "on_exceed": { "type": "string", "$comment": "resolves through the geometry grammar's fracture operator, producing NEW GEOMETRY" }
+        "load_bearing": {
+          "type": "boolean"
+        },
+        "connections": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "$comment": "connection graph to neighbours"
+        },
+        "stress": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "collapse_threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "on_exceed": {
+          "type": "string",
+          "$comment": "resolves through the geometry grammar's fracture operator, producing NEW GEOMETRY"
+        }
       },
       "additionalProperties": true
     },
     "budget": {
       "type": "object",
       "properties": {
-        "tier": { "type": "string" },
-        "deferred_is_cancelled": { "const": false, "$comment": "may only ever be false. A deferred pass accumulates and resolves; it is never dropped." }
+        "tier": {
+          "type": "string"
+        },
+        "deferred_is_cancelled": {
+          "const": false,
+          "$comment": "may only ever be false. A deferred pass accumulates and resolves; it is never dropped."
+        }
+      },
+      "additionalProperties": true
+    },
+    "state": {
+      "type": "object",
+      "$comment": "SIMULATED state, distinct from the authored properties above. Properties are inputs (mass, friction, restitution); state is what a step PRODUCES (position, velocity, sleep_state). They are separated because one is authored once per object and the other is rewritten every step. The seam needed a canonical state and this schema did not express one \u2014 this is the minimal extension derived from that measured requirement, not a parallel physics model.",
+      "properties": {
+        "position": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number"
+          }
+        },
+        "velocity": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number"
+          }
+        },
+        "sleep_state": {
+          "type": "string",
+          "$comment": "THE SAME open field as the authored sleep_state above, and it may never be narrowed to a boolean. A boolean is a two-value enum and would become the ceiling: awake/sleeping is not the whole space, and settling, anchored or domain-specific states must be able to arrive as data."
+        },
+        "determinism": {
+          "type": "object",
+          "properties": {
+            "fixed_step_accumulation": {
+              "const": true
+            },
+            "integer_tick_domain": {
+              "const": true,
+              "$comment": "the clock is integer ticks defined BY the step rate, not microseconds: round(1e6/60) leaves 20us of error per 60 steps and the step count itself then drifts."
+            },
+            "canonical_body_order": {
+              "const": true
+            },
+            "canonical_query_order": {
+              "const": true
+            },
+            "canonical_event_order": {
+              "const": true
+            },
+            "commands_applied_in_canonical_order": {
+              "const": true
+            },
+            "digest_is_quantised": {
+              "const": true
+            },
+            "digest_per_step": {
+              "const": true,
+              "$comment": "per step, not per frame. A frame-boundary digest cannot name WHICH step diverged, and naming it is the point."
+            },
+            "frame_ceiling_observable_in_state": {
+              "const": false,
+              "$comment": "maxStepsPerFrame may change WHEN steps run and never WHICH states occur, or a slow device diverges from a fast one \u2014 Law 8 in the physics loop."
+            },
+            "unspent_time_discarded": {
+              "const": false
+            }
+          },
+          "additionalProperties": true,
+          "$comment": "these may only ever hold the value shown. Anything else is a schema error rather than a review finding."
+        },
+        "digest": {
+          "type": "object",
+          "properties": {
+            "quantum": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "$comment": "the grid a match is claimed at. Recorded WITH the digest, because a digest without its tolerance is not a claim."
+            },
+            "algorithm": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        }
       },
       "additionalProperties": true
     }

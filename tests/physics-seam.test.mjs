@@ -272,6 +272,64 @@ test('a backend shape the seam cannot read throws instead of hashing nothing', (
     /without id\/p\/v/);
 });
 
+test('SLEEP STATE IS OPEN — regression, the seam once narrowed it to a boolean', () => {
+  // physics.schema.json declares sleep_state as an open string. The first seam
+  // wrote `sleeping: !!b.sleeping`, collapsing it to a two-value enum — the
+  // exact ceiling the substrate exists to prevent. These assertions fail if a
+  // boolean ever comes back.
+  const states = ['awake', 'sleeping', 'settling', 'anchored', 'load-shedding'];
+  const digests = new Map();
+
+  for (const st of states) {
+    defineBackend(`sleep-${st}`, () => ({
+      apply() {}, step: () => [], query: () => [],
+      readState: () => [{ id: 'a', p: [0, 0, 0], v: [0, 0, 0], sleep_state: st }],
+    }));
+    const seam = createPhysicsSeam({ backend: `sleep-${st}` });
+    assert.equal(seam.state()[0].sleep_state, st, `${st} must round-trip verbatim`);
+    digests.set(st, seam.digest());
+  }
+
+  // Five states must give five digests. A boolean could only give two, so this
+  // is what a re-narrowing would break.
+  assert.equal(new Set(digests.values()).size, states.length,
+    'each distinct sleep_state must be distinguishable in the digest');
+
+  // And an unreported sleep_state defaults without inventing a boolean.
+  defineBackend('sleep-absent', () => ({
+    apply() {}, step: () => [], query: () => [],
+    readState: () => [{ id: 'a', p: [0, 0, 0], v: [0, 0, 0] }],
+  }));
+  const dflt = createPhysicsSeam({ backend: 'sleep-absent' }).state()[0];
+  assert.equal(typeof dflt.sleep_state, 'string');
+  assert.equal(dflt.sleep_state, 'awake');
+});
+
+test('the schema declares the state block the seam actually produces', async () => {
+  const { readFileSync } = await import('node:fs');
+  const schema = JSON.parse(readFileSync(
+    new URL('../data/schema/physics.schema.json', import.meta.url), 'utf8'));
+  const st = schema.properties.state;
+  assert.ok(st, 'physics.schema.json must declare simulated state');
+  for (const f of ['position', 'velocity', 'sleep_state']) {
+    assert.ok(st.properties[f], `state.${f} must be declared`);
+  }
+  assert.equal(st.properties.sleep_state.type, 'string',
+    'sleep_state must stay an open string, never a boolean');
+
+  // The determinism guards are law: a wrong value is a schema error.
+  const d = st.properties.determinism.properties;
+  for (const k of ['fixed_step_accumulation', 'integer_tick_domain',
+                   'canonical_body_order', 'canonical_query_order',
+                   'canonical_event_order', 'commands_applied_in_canonical_order',
+                   'digest_is_quantised', 'digest_per_step']) {
+    assert.equal(d[k].const, true, `${k} may only ever be true`);
+  }
+  for (const k of ['frame_ceiling_observable_in_state', 'unspent_time_discarded']) {
+    assert.equal(d[k].const, false, `${k} may only ever be false`);
+  }
+});
+
 test('the seam imports no backend and no renderer', async () => {
   const src = await import('node:fs').then((fs) =>
     fs.readFileSync(new URL('../src/substrate/physics.js', import.meta.url), 'utf8'));

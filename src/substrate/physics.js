@@ -211,7 +211,12 @@ export function createPhysicsSeam({
         id: b.id,
         p: b.p.map((v) => quantise(v, quantum)),
         v: b.v.map((v) => quantise(v, quantum)),
-        sleeping: !!b.sleeping,
+        // physics.schema.json declares sleep_state as an open STRING. The first
+        // version of this seam wrote `sleeping: !!b.sleeping`, which narrowed a
+        // deliberately open field to a two-value enum — the exact ceiling the
+        // substrate exists to prevent. awake/sleeping is not the whole space;
+        // settling, anchored and domain-specific states must arrive as data.
+        sleep_state: String(b.sleep_state ?? 'awake'),
       };
     });
   }
@@ -223,7 +228,7 @@ export function createPhysicsSeam({
       d.str(b.id);
       for (const v of b.p) d.int(v);
       for (const v of b.v) d.int(v);
-      d.int(b.sleeping ? 1 : 0);
+      d.str(b.sleep_state);
     }
     return d.hex();
   }
