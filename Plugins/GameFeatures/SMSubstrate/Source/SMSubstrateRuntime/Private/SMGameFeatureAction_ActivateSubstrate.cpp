@@ -44,6 +44,11 @@ void USMGameFeatureAction_ActivateSubstrate::OnGameFeatureActivating(FGameFeatur
 		for (const FName& Domain : DormantDomains) { Substrate->DeclareDomain(Domain, TEXT("dormant")); }
 		for (const FName& Domain : ActiveDomains)  { Substrate->DeclareDomain(Domain, TEXT("active")); }
 
+		// Provenance. The runtime proof asserts the substrate was brought up by
+		// THIS path, not by a test constructing an object; without this flag a
+		// passing test would prove nothing about Lyra.
+		Substrate->MarkActivatedByGameFeature();
+
 		TArray<FString> Errors;
 		if (!Substrate->GetWorldState()->Validate(Errors))
 		{

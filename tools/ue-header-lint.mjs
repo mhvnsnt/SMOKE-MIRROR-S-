@@ -24,6 +24,9 @@ const MODULES = [
   { root: PREFIX + 'Plugins/SmokeAndMirrorsSubstrate/Source/SmokeAndMirrorsSubstrate',
     uplugin: PREFIX + 'Plugins/SmokeAndMirrorsSubstrate/SmokeAndMirrorsSubstrate.uplugin',
     api: 'SMOKEANDMIRRORSSUBSTRATE_API' },
+  { root: PREFIX + 'Plugins/SmokeAndMirrorsSubstrate/Source/SmokeAndMirrorsSubstrateTests',
+    uplugin: PREFIX + 'Plugins/SmokeAndMirrorsSubstrate/SmokeAndMirrorsSubstrate.uplugin',
+    api: 'SMOKEANDMIRRORSSUBSTRATETESTS_API', allowMinimalApi: true },
   { root: PREFIX + 'Plugins/GameFeatures/SMSubstrate/Source/SMSubstrateRuntime',
     uplugin: PREFIX + 'Plugins/GameFeatures/SMSubstrate/SMSubstrate.uplugin',
     // MinimalAPI classes export only their UClass, which is correct for a
@@ -45,7 +48,12 @@ function walk(dir) {
 
 const files = MODULES.flatMap((m) => walk(m.root));
 const headers = files.filter((f) => f.endsWith('.h'));
-const moduleOf = (f) => MODULES.find((m) => f.startsWith(m.root));
+// Longest match, and on a path BOUNDARY. `.../SmokeAndMirrorsSubstrate` is a
+// prefix of `.../SmokeAndMirrorsSubstrateTests`, so a plain startsWith reports
+// the wrong module's API macro — which is a confusing finding, not a real one.
+const moduleOf = (f) => MODULES
+  .filter((m) => f === m.root || f.startsWith(m.root + '/'))
+  .sort((a, b) => b.root.length - a.root.length)[0];
 
 // What each header provides, so transitive includes can be resolved.
 const provides = new Map();
@@ -214,7 +222,11 @@ for (const m of MODULES) {
 //     Game Feature must ship in the dormant state Law 16 depends on.
 for (const m of MODULES) {
   const uplugin = JSON.parse(readFileSync(m.uplugin, 'utf8'));
-  for (const decl of uplugin.Modules) {
+  // Only the module this root actually contains. A .uplugin may declare
+  // several modules living in sibling directories, and checking each root
+  // against all of them reports every sibling as missing.
+  const own = basename(m.root);
+  for (const decl of uplugin.Modules.filter((d) => d.Name === own)) {
     const buildPath = join(m.root, `${decl.Name}.Build.cs`);
     let buildSrc = '';
     try { buildSrc = readFileSync(buildPath, 'utf8'); }

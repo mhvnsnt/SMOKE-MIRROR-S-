@@ -165,6 +165,37 @@ jobs:
       - name: C++ / JavaScript colour parity (Law 8)
         run: node tools/cpp-parity/run.mjs
 
+      - name: The Unreal runtime proof exists and covers what it claims
+        run: |
+          # This cannot RUN the Unreal tests — that needs the pinned engine —
+          # but it can stop the proof from silently disappearing or shrinking.
+          src=Plugins/SmokeAndMirrorsSubstrate/Source/SmokeAndMirrorsSubstrateTests
+          [ -d "$src" ] || { echo "  FAIL  the runtime proof module is gone"; exit 1; }
+
+          n=$(grep -rho '"SmokeAndMirrors\.[A-Za-z0-9_.]*"' "$src" | sort -u | wc -l)
+          echo "  declared runtime tests: $n"
+          [ "$n" -ge 6 ] || { echo "  FAIL  expected at least 6 declared runtime tests, found $n"; exit 1; }
+
+          # Each of the eight points the milestone asked for must be covered by
+          # a named test. A proof that quietly stops checking one of these is
+          # worse than no proof, because it still reports green.
+          for want in \
+            'Runtime.EngineIsExactlyThePinnedVersion' \
+            'Runtime.RetainedIsNotActivated' \
+            'Runtime.ActivatedByTheGameFeaturePath' \
+            'Runtime.CanonicalDataLoadsAndAnchorsSurvive' \
+            'Runtime.OpenByConstructionThroughTheWholeChain' \
+            'Runtime.PersistenceSurvivesReload' \
+            'Runtime.InvalidStateIsRejected'; do
+            grep -rq "$want" "$src" || { echo "  FAIL  no runtime test covers $want"; exit 1; }
+            echo "  OK    $want"
+          done
+
+          # A test that cannot fail is not a test. These must assert, not skip.
+          grep -rq 'This is a failure, not a skip' "$src" \
+            || { echo "  FAIL  the activation tests must fail rather than skip when no GameInstance exists"; exit 1; }
+          echo "  OK    missing activation is a failure, not a skip"
+
   preview:
     name: Act 0 harness
     runs-on: ubuntu-latest

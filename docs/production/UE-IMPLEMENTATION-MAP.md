@@ -203,18 +203,37 @@ JavaScript — deliberately, so the two runtimes cannot quietly diverge:
 
 | Test | Proves |
 | --- | --- |
-| `Colour.AnchorsSurviveTheEngine` | all four anchors round-trip through the engine's own path; invalid input yields a defined fallback, never a silent black |
-| `Colour.BlueEscalationIsContinuous` | no NaN anywhere on the path, and luminance is monotonic — the case `FMath::Pow` would have broken |
-| `Law4.VisibilityAndSolidityAreIndependent` | a fully invisible material is exactly as solid as a floodlit one |
-| `Law17.TheComplexIsAnAnchorNotAPhase` | discovering an outer world gains the complex six roles and takes none away; the path home is physical; no lifecycle state is terminal; the world never labels what a player made |
-| `Substrate.OpenByConstruction` | a colour kind and a condition that did not exist, registered at runtime and used — and an unregistered kind reported rather than crashed on |
-| `Substrate.InteractionChainAndPersistence` | colour → material → geometry → space, with a surface transforming light rather than receiving a coloured lamp, and the region keeping its seed, its history and its way home |
+| `Runtime.EngineIsExactlyThePinnedVersion` | the running engine is 5.3 and the project agrees — a 5.8 build fails here rather than looking successful |
+| `Runtime.RetainedIsNotActivated` | both plugins are discovered by the engine, and the Game Feature is `EnabledByDefault: false` / `ExplicitlyLoaded: true` in the real runtime (Law 16) |
+| `Runtime.ActivatedByTheGameFeaturePath` | **the subsystem was populated by `USMGameFeatureAction_ActivateSubstrate`, not by a test constructing one.** No GameInstance is a FAILURE, not a skip |
+| `Runtime.CanonicalDataLoadsAndAnchorsSurvive` | the same `/data` the Preview reads loads through the engine; all four anchors resolve to exactly their authored hex; `master_palette` is still null |
+| `Runtime.OpenByConstructionThroughTheWholeChain` | a GUID-named colour kind, condition, form, domain and region — absent from the repository by construction — driven through colour → material → geometry → space → persistence, with saturated colours, finite values, a 1e-6 Oklab round trip, the envelope clamping an out-of-range condition, and an axis-aligned composition measuring exactly zero oblique area |
+| `Runtime.PersistenceSurvivesReload` | mutate, save through `USMWorldSubsystem::SaveWorld`, clear, reload, and the mutation, its seed, its accretion and its way home all come back |
+| `Runtime.InvalidStateIsRejected` | ten malformed payloads refused on the load path — a deprecated anchor, a permitted reset, a terminal lifecycle state, a domain claiming it was not present from the first frame, a percent-complete field — and the well-formed one still accepted, so none of it was achieved by weakening validation |
 
-`unreal-builder.yml` in `compile_plugin` mode compiles, then runs these with
-`-nullrhi` (no GPU: the substrate must not need one, per Law 8), parses
-`index.json`, **fails if any test fails and equally if none ran** — a green
-result from an empty queue would be meaningless — and uploads the report as an
-artifact.
+`unreal-builder.yml` in `compile_plugin` mode now does the whole thing:
+
+1. discovers or acquires the pinned engine, refusing a version mismatch
+2. temporarily enables the plugin in the `.uproject` and builds `LyraEditor`
+3. runs `-run=SMCreateExperience`, so the **editor** writes the real
+   `ULyraExperienceDefinition` asset that names `SMSubstrate` — reflection-based,
+   with no compile-time dependency from the substrate on LyraGame
+4. runs the automation with `-game` **and a map**, so a GameInstance exists and
+   the Lyra activation path actually executes
+5. parses `index.json` and fails if any test failed, if none ran, **or if any
+   test declared in the source did not run** — the expected list is read out of
+   the source itself, so the workflow and the tests cannot drift apart and a
+   partially-executed queue cannot report green
+6. restores the `.uproject` and uploads the report as an artifact
+
+`-nullrhi` throughout: no GPU is required, because per Law 8 the substrate must
+not need one.
+
+`validate.yml` cannot run any of that, but it asserts on every push that the
+proof still exists, still declares at least six tests, still covers each of the
+seven named points, and still treats a missing GameInstance as a failure rather
+than a skip. A proof that quietly stops checking something is worse than no
+proof, because it still reports green.
 
 So the single dispatch produces the proof, not just a compile.
 

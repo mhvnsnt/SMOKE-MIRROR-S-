@@ -27,6 +27,10 @@ on:
         description: 'compile_plugin = build the Smoke & Mirrors substrate module only (minutes). full_package = BuildCookRun to an installable build (hours).'
         required: true
         default: 'compile_plugin'
+      test_map:
+        description: 'Map to load for the runtime proof. A GameInstance must exist or the Lyra activation path never runs.'
+        required: false
+        default: '/Game/System/DefaultEditorMap/L_DefaultEditorOverview'
       allow_engine_source_build:
         description: 'If no installed engine is found, clone mhvnsnt/UnrealEngine and build it. This takes hours and ~150 GB. Leave false unless you mean it.'
         required: false
@@ -316,13 +320,31 @@ jobs:
           # JavaScript, inside the real editor, against the real module — so a
           # single dispatch answers the whole question rather than half of it.
           $editor = Join-Path $engine 'Engine/Binaries/Win64/UnrealEditor-Cmd.exe'
+
+          # Create the minimum real Lyra Experience that names SMSubstrate.
+          # A .uasset is a binary package: the EDITOR writes it, here, rather
+          # than anyone faking one as text.
+          Copy-Item $Project "$Project.bak" -Force
+          $up | ConvertTo-Json -Depth 10 | Set-Content $Project -Encoding UTF8
+          try {
+            & $editor "$Project" -run=SMCreateExperience -unattended -nopause -nullrhi
+            if ($LASTEXITCODE -ne 0) {
+              Write-Warning "The Experience commandlet returned $LASTEXITCODE. Continuing: the runtime proof reports precisely what did and did not activate."
+            }
+          } finally {
+            Move-Item "$Project.bak" $Project -Force
+          }
           $report = Join-Path $env:GITHUB_WORKSPACE 'AutomationReport'
           New-Item -ItemType Directory -Force -Path $report | Out-Null
 
           Copy-Item $Project "$Project.bak" -Force
           $up | ConvertTo-Json -Depth 10 | Set-Content $Project -Encoding UTF8
           try {
-            & $editor "$Project" `
+            # -game with a map so a GameInstance actually exists. Several of
+            # these tests assert the substrate was brought up by the Lyra Game
+            # Feature path, and without a game instance that path never runs —
+            # which would look like a skip and read like a pass.
+            & $editor "$Project" ${{ github.event.inputs.test_map }} -game `
               -ExecCmds="Automation RunTests SmokeAndMirrors" `
               -ReportOutputPath="$report" `
               -unattended -nopause -nosplash -nullrhi `
@@ -348,6 +370,29 @@ jobs:
             }
             if ($r.failed -gt 0) { Write-Error "$($r.failed) automation test(s) failed."; exit 1 }
             if ($r.succeeded -lt 1) { Write-Error "No automation tests ran. A green result here would be meaningless."; exit 1 }
+
+            # EVERY declared test must have RUN and SUCCEEDED. The expected list
+            # is read out of the source, so the workflow and the tests cannot
+            # drift apart, and a partially-executed queue cannot report green.
+            $srcDir = Join-Path $env:GITHUB_WORKSPACE 'Plugins/SmokeAndMirrorsSubstrate/Source/SmokeAndMirrorsSubstrateTests'
+            $expected = Select-String -Path (Join-Path $srcDir '*/*.cpp') -Pattern '"(SmokeAndMirrors\.[A-Za-z0-9_.]+)"' -AllMatches |
+                        ForEach-Object { $_.Matches } | ForEach-Object { $_.Groups[1].Value } |
+                        Sort-Object -Unique
+            if (-not $expected) { Write-Error "Could not read the expected test list from the source. Refusing to pass."; exit 1 }
+
+            Write-Host ""
+            Write-Host "Expected $($expected.Count) declared test(s):"
+            $missing = @()
+            foreach ($name in $expected) {
+              $t = $r.tests | Where-Object { $_.fullTestPath -eq $name -or $_.testDisplayName -eq $name }
+              if (-not $t)                    { Write-Host "  DID NOT RUN  $name"; $missing += $name }
+              elseif ($t.state -ne 'Success') { Write-Host "  FAILED       $name"; $missing += $name }
+              else                            { Write-Host "  ok           $name" }
+            }
+            if ($missing.Count) {
+              Write-Error "$($missing.Count) declared runtime test(s) did not run or did not pass. This is a failure."
+              exit 1
+            }
             Write-Host ""
             Write-Host "THE SUBSTRATE IS EXECUTING INSIDE LYRA."
           } else {

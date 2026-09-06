@@ -48,9 +48,39 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Smoke & Mirrors|World")
 	void DeclareDomain(FName Id, FName State);
 
+	/**
+	 * THE ACTUAL PERSISTENCE PATH. Law 7: the world does not reset.
+	 *
+	 * Writes to Saved/SmokeAndMirrors/<Slot>.json in the same shape
+	 * src/substrate/world.js writes, so neither runtime can drift into a
+	 * private format.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Smoke & Mirrors|World")
+	bool SaveWorld(const FString& Slot);
+
+	UFUNCTION(BlueprintCallable, Category = "Smoke & Mirrors|World")
+	bool LoadWorld(const FString& Slot);
+
+	UFUNCTION(BlueprintPure, Category = "Smoke & Mirrors|World")
+	FString GetSavePath(const FString& Slot) const;
+
+	/**
+	 * True once a Game Feature activation populated this subsystem.
+	 *
+	 * A test that constructs a USMWorldState by hand proves nothing about the
+	 * Lyra path, so the runtime proof asserts THIS rather than merely that an
+	 * object exists.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Smoke & Mirrors|World")
+	bool WasActivatedByGameFeature() const { return bActivatedByGameFeature; }
+
+	/** Called only by USMGameFeatureAction_ActivateSubstrate. */
+	void MarkActivatedByGameFeature() { bActivatedByGameFeature = true; }
+
 private:
 	UPROPERTY()
 	TObjectPtr<USMWorldState> WorldState;
 
 	bool bDataLoaded = false;
+	bool bActivatedByGameFeature = false;
 };

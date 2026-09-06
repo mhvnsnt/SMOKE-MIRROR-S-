@@ -8,6 +8,7 @@
 #include "Serialization/JsonSerializer.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "HAL/PlatformFileManager.h"
 
 void USMWorldSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -125,4 +126,41 @@ bool USMWorldSubsystem::LoadCanonicalData(const FString& DataDirectory)
 	bDataLoaded = TokenCount > 0;
 	UE_LOG(LogTemp, Log, TEXT("[S&M] Loaded %d colour token(s) from %s"), TokenCount, *DataDirectory);
 	return bDataLoaded;
+}
+
+FString USMWorldSubsystem::GetSavePath(const FString& Slot) const
+{
+	return FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("SmokeAndMirrors"), Slot + TEXT(".json"));
+}
+
+bool USMWorldSubsystem::SaveWorld(const FString& Slot)
+{
+	if (!WorldState) { return false; }
+
+	// Refuse to write a world that violates its own invariants. A save is the
+	// one artifact that outlives the session; writing a broken one would make
+	// the violation permanent.
+	TArray<FString> Errors;
+	if (!WorldState->Validate(Errors))
+	{
+		for (const FString& E : Errors) { UE_LOG(LogTemp, Error, TEXT("[S&M] Refusing to save: %s"), *E); }
+		return false;
+	}
+
+	return FFileHelper::SaveStringToFile(WorldState->ToJson(), *GetSavePath(Slot));
+}
+
+bool USMWorldSubsystem::LoadWorld(const FString& Slot)
+{
+	if (!WorldState) { return false; }
+
+	FString Json;
+	if (!FFileHelper::LoadFileToString(Json, *GetSavePath(Slot)))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[S&M] No save at %s"), *GetSavePath(Slot));
+		return false;
+	}
+
+	// FromJson leaves the live world untouched if the payload is invalid.
+	return WorldState->FromJson(Json);
 }

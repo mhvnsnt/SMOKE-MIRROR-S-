@@ -200,4 +200,28 @@ public:
 
 	/** Not a UFUNCTION. Callers must not hold this across a mutation of Regions. */
 	FSMRegion* FindRegion(FName Id);
+
+	/**
+	 * PERSISTENCE (Law 7, Law 17).
+	 *
+	 * Serialises to plain JSON — the same shape src/substrate/world.js writes,
+	 * so a save is readable by both runtimes and neither can drift into a
+	 * private format. A region stores its SEED and its accreted history, never
+	 * its resolved geometry: reload re-derives from the seed and applies the
+	 * history on top, which is authoritative where the two disagree.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Smoke & Mirrors|World")
+	FString ToJson() const;
+
+	/** Returns false and leaves the state untouched if the payload is invalid. */
+	UFUNCTION(BlueprintCallable, Category = "Smoke & Mirrors|World")
+	bool FromJson(const FString& Json);
+
+	/** Law 17. A place accumulates states and none of them is terminal. */
+	UFUNCTION(BlueprintCallable, Category = "Smoke & Mirrors|World")
+	void RecordLifecycle(FName RegionId, FName State, FName Author);
+
+	/** A wall is never Wall(position, material). */
+	UFUNCTION(BlueprintCallable, Category = "Smoke & Mirrors|World")
+	void Accrete(FName RegionId, FName Kind, FName Author);
 };
