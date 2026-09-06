@@ -40,6 +40,14 @@ P_RHI_REAL='vulkan.*(device|instance).*(created|initialis|initializ)|physical de
 # An explicit GPU-less refusal. A genuine engine verdict; outranks everything.
 P_RHI_REFUSED='no (compatible )?(gpu|vulkan|physical device)|failed to (create|initialize|initialise) (a )?(device|rhi|vulkan)|no supported rhi|unable to create.*device'
 
+# A component could not activate because a required SERVICE is absent. This is
+# neither an RHI refusal nor a crash of the engine's own making: it says a
+# dependency the component needs was never registered. Run 34042394415 hit it
+# with AtomViewportDisplayInfoSystemComponent, which wants a viewport service
+# that has no window system to register against. Kept separate because
+# "missing service" and "no GPU" are different answers with different fixes.
+P_MODULE_ACTIVATION='Modules Entities cannot be activated|missing another required service|HandleDependencySortError'
+
 # The probe handed a binary arguments it does not accept. A harness defect, and
 # it must never be read as an engine result.
 P_BAD_ARGS='Fail to open shared library|FAILED to load library|unrecognized option|unknown argument|Returning code: 10[0-9]'

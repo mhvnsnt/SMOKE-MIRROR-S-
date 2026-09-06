@@ -580,9 +580,71 @@ try_rhi() {
 }
 
 try_rhi "$RUNTIME_BIN" "assetproc"
+
+# THE DISCRIMINATING EXPERIMENT.
+#
+# Run 34042394415 finally said WHY the Editor dies, and it is not a GPU
+# complaint:
+#
+#   Module Manager: Modules Entities cannot be activated.
+#   Component 'AtomViewportDisplayInfoSystemComponent' is missing another
+#   required service: 0xf2add773
+#
+# A viewport component could not activate because a service it requires was
+# never registered. Under QT_QPA_PLATFORM=minimal there is no window system for
+# such a service to attach to. So two very different hypotheses are still live:
+#
+#   H1  the blocker is NO WINDOW SYSTEM  -> a virtual display fixes it, and the
+#                                          null RHI is never the problem
+#   H2  the blocker is NO GPU            -> a virtual display changes nothing,
+#                                          and we should see an actual RHI
+#                                          refusal, which is a REAL verdict
+#
+# Xvfb settles it: a real X11 server, no GPU. Running the same binary under it
+# with QT_QPA_PLATFORM=xcb (which this build ships) distinguishes "the engine
+# needs a window" from "the engine needs a graphics device". Those need
+# different answers and must never be reported as the same finding.
+if command -v xvfb-run >/dev/null 2>&1 || sudo apt-get install -y -qq xvfb >/dev/null 2>&1; then
+  if command -v xvfb-run >/dev/null 2>&1; then
+    echo "  [xvfb] a virtual display is available; retrying the Editor with a real window system"
+    XVFB_OK=1
+  else
+    echo "  [xvfb] install reported success but xvfb-run is absent"; XVFB_OK=0
+  fi
+else
+  echo "  [xvfb] unavailable on this runner; H1 vs H2 stays unresolved"; XVFB_OK=0
+fi
 # Run 34042089372: "QT CommandLine Parser ... Unknown option 'autotest-mode'".
 # Another argument I assumed rather than checked. Invoked bare now.
 try_rhi "$BINDIR/Editor" "editor"
+
+if [ "${XVFB_OK:-0}" = "1" ] && [ -x "$BINDIR/Editor" ]; then
+  echo "  [editor-xvfb] Editor under Xvfb, QT_QPA_PLATFORM=xcb, --rhi=null"
+  QT_QPA_PLATFORM=xcb timeout 600 xvfb-run -a --server-args="-screen 0 1280x720x24" \
+    "$BINDIR/Editor" --project-path "$PROJ" --rhi=null > "$ART/rhi.editor-xvfb.out" 2>&1
+  XRC=$?
+  XNB=$(stat -c%s "$ART/rhi.editor-xvfb.out" 2>/dev/null || echo 0)
+  echo "      exit=$XRC, ${XNB} bytes"
+  grep -iE "$P_EVIDENCE" "$ART/rhi.editor-xvfb.out" 2>/dev/null | head -60 \
+    | sed "s/^/[editor-xvfb] /" >> "$ART/rhi-lines.txt" || true
+  grep -qE  "$P_RHI_MODULES" "$ART/rhi.editor-xvfb.out" && RHI_MODULES=1
+  grep -qiE "$P_RHI_DEVICE"  "$ART/rhi.editor-xvfb.out" && RHI_DEVICE=1
+  grep -qiE "$P_RHI_NULL"    "$ART/rhi.editor-xvfb.out" && RHI_NULL=1
+  grep -qiE "$P_RHI_REAL"    "$ART/rhi.editor-xvfb.out" && RHI_REAL=1
+  grep -qiE "$P_RHI_REFUSED" "$ART/rhi.editor-xvfb.out" && RHI_REFUSED=1
+  if grep -qiE "$P_MODULE_ACTIVATION" "$ART/rhi.editor-xvfb.out"; then
+    echo "      -> STILL a module activation failure WITH a real window system:"
+    echo "         the missing service is not the window system. H1 is refuted."
+  else
+    echo "      -> module activation no longer fails; the window system WAS the blocker (H1)"
+  fi
+  if [ "$XRC" -ge 128 ]; then
+    echo "      --- last 12 lines (exit $XRC = signal $((XRC - 128))) ---"
+    tail -12 "$ART/rhi.editor-xvfb.out" | cut -c1-200 | sed 's/^/      | /'
+  else
+    tail -8 "$ART/rhi.editor-xvfb.out" | cut -c1-200 | sed 's/^/      | /'
+  fi
+fi
 # AzTestRunner is deliberately NOT invoked. Run 34038858461 passed it
 # --project-path and it answered "Fail to open shared library:
 # --project-path.so" — it takes a LIBRARY as its first argument and is a unit

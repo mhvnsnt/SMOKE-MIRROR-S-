@@ -1,0 +1,7 @@
+# captured: run 34042394415, Editor --project-path <proj> --rhi=null, exit 139 (SIGSEGV)
+ /data/workspace/o3de/Code/Framework/AzCore/AzCore/Asset/AssetManager.cpp(666): 'void AZ::Data::AssetManager::RegisterHandler(AZ::Data::AssetHandler *, const AZ::Data::AssetType &)'
+AssetDatabase: Asset type {9B7C8459-471E-4EAD-A363-7990CC4065A9} already has a handler registered! New registration ignored!
+Module Manager: Trace::Error
+ /data/workspace/o3de/Code/Framework/AzCore/AzCore/Module/ModuleManager.cpp(621): 'void AZ::ModuleManager::HandleDependencySortError(const Entity::DependencySortOutcome &)'
+Module Manager: Modules Entities cannot be activated.
+Component 'AtomViewportDisplayInfoSystemComponent' is missing another required service: 0xf2add773

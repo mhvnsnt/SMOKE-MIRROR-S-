@@ -56,6 +56,15 @@ expect aztest-bad-args.txt    P_RHI_REFUSED  "$P_RHI_REFUSED"  no
 expect aztest-bad-args.txt    P_RHI_DEVICE   "$P_RHI_DEVICE"   no
 expect rhi-modules.txt        P_BAD_ARGS     "$P_BAD_ARGS"     no
 
+# A missing service is its own diagnosis and must not be read as an RHI refusal
+# or as a GPU verdict. This is the distinction the xvfb experiment turns on.
+expect module-activation-fail.txt P_MODULE_ACTIVATION "$P_MODULE_ACTIVATION" yes
+expect module-activation-fail.txt P_RHI_REFUSED       "$P_RHI_REFUSED"       no
+expect module-activation-fail.txt P_RHI_DEVICE        "$P_RHI_DEVICE"        no
+expect module-activation-fail.txt P_FRAMEWORK         "$P_FRAMEWORK"         yes
+expect rhi-modules.txt            P_MODULE_ACTIVATION "$P_MODULE_ACTIVATION" no
+expect qt-abort.txt               P_MODULE_ACTIVATION "$P_MODULE_ACTIVATION" no
+
 # Nothing here is a runner-size problem, and claiming so would hide the truth.
 for f in qt-abort.txt rhi-modules.txt runtime-no-project.txt aztest-bad-args.txt; do
   expect "$f" P_RUNNER "$P_RUNNER" no
