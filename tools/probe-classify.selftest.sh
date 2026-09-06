@@ -65,6 +65,15 @@ expect module-activation-fail.txt P_FRAMEWORK         "$P_FRAMEWORK"         yes
 expect rhi-modules.txt            P_MODULE_ACTIVATION "$P_MODULE_ACTIVATION" no
 expect qt-abort.txt               P_MODULE_ACTIVATION "$P_MODULE_ACTIVATION" no
 
+# The refutation fixture: a real window system present, same missing service.
+# It must still classify as a module-activation failure and must NOT be read as
+# an RHI refusal — if it ever did, the probe would report a GPU verdict for a
+# component-dependency problem.
+expect xvfb-still-fails.txt P_MODULE_ACTIVATION "$P_MODULE_ACTIVATION" yes
+expect xvfb-still-fails.txt P_RHI_REFUSED       "$P_RHI_REFUSED"       no
+expect xvfb-still-fails.txt P_RHI_DEVICE        "$P_RHI_DEVICE"        no
+expect xvfb-still-fails.txt P_QT                "$P_QT"                no
+
 # Nothing here is a runner-size problem, and claiming so would hide the truth.
 for f in qt-abort.txt rhi-modules.txt runtime-no-project.txt aztest-bad-args.txt; do
   expect "$f" P_RUNNER "$P_RUNNER" no

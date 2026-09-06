@@ -124,6 +124,91 @@ should not be assumed from the 23.10.3 result.
 
 That measurement is the next experiment for row 4, and it is no longer cheap.
 
+## The RHI ladder, and where it stopped
+
+Five levels, because collapsing them is how a probe reports more than it
+measured:
+
+| Level | Meaning | Reached |
+| --- | --- | --- |
+| 1 | O3DE starts — framework output | **yes**, runs 34037067638 / 34037422240 |
+| 2 | RHI modules load (`libAtom_RHI*.so`) | **yes**, runs 34038086434 onward |
+| 3 | A device initialises on the **null** backend | **no** |
+| 4 | A device initialises on a **real** backend | no — and would mean `--rhi=null` was ignored, so it is classified `PROBE_FAILURE`, not success |
+| 5 | Exits with no device at all | this is where every run ends |
+
+Level 2 is real but narrower than it sounds. The DX12 **and Metal** builder
+modules load on Linux, which is the tell: they load to compile shaders per
+target platform. That is the asset-build side of the RHI. It is not a rendering
+device, and `AssetProcessorBatch` structurally cannot create one.
+
+## Why level 3 was not reached — measured, not guessed
+
+Three candidates were driven against a created, registered project. The cause
+took four runs to find because the probe was printing the **head** of each crash
+log, which shows module loads succeeding and hides the failure entirely.
+
+Reading the **tail** produced it immediately (run 34042394415):
+
+    Module Manager: Trace::Error
+     ModuleManager.cpp(621): HandleDependencySortError
+    Module Manager: Modules Entities cannot be activated.
+    Component 'AtomViewportDisplayInfoSystemComponent' is missing another
+    required service: 0xf2add773
+
+Not a GPU complaint. A viewport component could not activate because a service
+it requires was never registered; the SIGSEGV follows from that.
+
+**Two hypotheses, settled by experiment** (run 34042749446). Xvfb provides a
+real X11 server with no GPU, which separates them cleanly:
+
+| | Hypothesis | Result |
+| --- | --- | --- |
+| H1 | the blocker is no window system | **REFUTED** |
+| H2 | the blocker is no GPU | not supported either — no RHI refusal was ever emitted |
+
+Under `xvfb-run` with `QT_QPA_PLATFORM=xcb`, the Editor produced the **identical**
+missing service. The display did help — output grew from 4139 to 4546 bytes and
+execution reached the asset catalog (174 assets) and an asset-processor
+connection attempt (`AzSockError::eASE_ECONNREFUSED`) — but it was not the
+blocker.
+
+**The evidence points at neither display nor GPU, but at `--rhi=null` itself
+not registering the viewport services the Editor's components require.** That is
+arguably correct behaviour: the null RHI exists for asset processing and
+automated tests, not for running a GUI editor. The Editor is the wrong vehicle
+for this question.
+
+### The remaining route, and why it merges with row 4
+
+Reaching level 3 needs a binary that creates a device without a viewport — in
+practice a **project Launcher**. The probe searched for one and found only
+`Resources/LegacyLogoLauncher.bmp`, **a bitmap**. No launcher exists, because a
+prebuilt engine snap ships none until a project is **built**.
+
+Building a project requires the engine SDK and a compiler pass. So the route to
+level 3 runs through the same source-build measurement as row 4 of the verdict.
+**The two remaining O3DE questions have merged into one experiment**, and
+iterating over more prebuilt binaries cannot answer either.
+
+### Four probe defects found along the way, all mine
+
+None was an O3DE result. Recorded because the probe's value is in what its
+failures mean:
+
+| Defect | Consequence |
+| --- | --- |
+| `find -type f` rejects symlinks | reported "no executable" for an engine that was on disk |
+| `snap info` queried before snapd seeded | reported "no acquisition route" for a package that was there |
+| tested `/snap/bin/o3de`, the Qt GUI launcher | a window failing to open, read as an engine result |
+| `set -e` switched on by `set +e`/`set -e` pairs | script died with no verdict at all, after the *previous fix* removed the ERROR line a `grep` was matching |
+
+And three arguments guessed while the answer was already in a log:
+`offscreen:minimal` (the engine had printed `Available platform plugins are:
+minimal, xcb`), `--autotest-mode` (`Unknown option 'autotest-mode'`), and
+`AzTestRunner --project-path` (it takes a **library**, and tried to
+`dlopen("--project-path.so")`).
+
 ## What this licenses, and what it does not
 
 **Licensed.** O3DE can be acquired and its runtime can be executed on free
@@ -134,10 +219,12 @@ reached at all — and the answer is positive.
 Smoke & Mirrors running on O3DE. Two experiments stand between here and a
 rendering slice, in this order:
 
-1. Supply a real project so the binary gets past asset resolution and actually
-   reaches the RHI. This answers the third row.
-2. Obtain a current release — via a newer channel if one exists, else from
-   source — and re-run the identical probe. This answers the fourth row.
+1. ~~Supply a real project so the binary reaches the RHI.~~ **Done.** A project
+   was created and registered; execution reached RHI module loading and stopped
+   at a component-service dependency, not at a GPU or display limit.
+2. **Build a project from source to obtain a Launcher, and run the identical
+   probe against it.** This is now the *only* route to level 3, and it is the
+   same measurement row 4 needs. The two questions have merged.
 
 Neither touches game architecture. The substrate remains engine-neutral, and
 no adapter has been written.

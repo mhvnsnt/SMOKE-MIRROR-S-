@@ -1,0 +1,12 @@
+# captured: run 34042749446, Editor under xvfb-run, QT_QPA_PLATFORM=xcb,
+# --rhi=null, exit 139 (SIGSEGV). A REAL X11 window system was present.
+# This fixture is the refutation of H1: the missing service is not the window
+# system. Note the run got FURTHER than without Xvfb (4546 vs 4139 bytes) and
+# reached asset catalog and asset-processor connection, so the display did help
+# — it simply was not the blocker.
+Component 'AtomViewportDisplayInfoSystemComponent' is missing another required service: 0xf2add773
+AssetCatalog: Initializing asset catalog with root "/home/runner/work/_temp/o3de-rhi-probe/RhiProbe/Cache/linux"
+AssetCatalog: Loaded registry containing 174 assets.
+Asset System Connection: Asset Processor Connection IP: 127.0.0.1, port: 45643, branch token 0x0943125B
+AssetProcessorConnection: Network connection attempt failure, Connect returned error AzSockError::eASE_ECONNREFUSED
+AssetSystem: Ping time to asset processor: 2.08 milliseconds
