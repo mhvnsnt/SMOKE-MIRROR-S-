@@ -16,10 +16,10 @@ name: Probe O3DE viability
 on:
   workflow_dispatch:
     inputs:
-      attempt_install:
-        description: 'Download and install O3DE (several GB). false = report the download surface only.'
+      note:
+        description: 'Optional note recorded with this run.'
         required: false
-        default: 'true'
+        default: ''
 
 permissions:
   contents: read
@@ -35,15 +35,32 @@ jobs:
 
       - name: Measure
         env:
-          ATTEMPT_INSTALL: ${{ github.event.inputs.attempt_install }}
+          ART_DIR: ${{ runner.temp }}/o3de-probe
         run: bash tools/probe-o3de.sh
+
+      - name: Upload the probe's artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: o3de-probe-evidence
+          path: ${{ runner.temp }}/o3de-probe
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Verdict
         if: always()
         run: |
-          echo "The question: does a free hosted runner have the disk, the time,"
-          echo "and the ability to run an engine headlessly?"
+          v="${{ runner.temp }}/o3de-probe/verdict.txt"
+          if [ -f "$v" ]; then cat "$v"; else
+            echo "result=PROBE_FAILURE"
+            echo "reason=the probe did not reach its own verdict step"
+          fi
           echo
-          echo "Read the measurements above. A step that failed is a real answer,"
-          echo "not a setback — it is the difference between a measured plan and"
-          echo "a hopeful one."
+          echo "Outcomes are classified deliberately, because 'it did not work'"
+          echo "hides four different facts:"
+          echo "  PASS               an O3DE binary reached a runtime state headlessly"
+          echo "  HEADLESS_FAILURE   engine ran but rejected GPU-less operation"
+          echo "  RUNNER_LIMITATION  the runner is too small (cores/RAM/disk)"
+          echo "  PROBE_FAILURE      a stage could not be proven either way"
+          echo
+          echo "Only PASS justifies adapter work."

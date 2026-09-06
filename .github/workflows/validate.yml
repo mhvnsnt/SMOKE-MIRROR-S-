@@ -100,6 +100,39 @@ jobs:
           sys.exit(1 if bad else 0)
           PY
 
+      - name: The O3DE probe cannot report a false green
+        run: |
+          # The first version of this probe scraped for a URL, found none,
+          # printed a paragraph and exited 0 — a 2.5-minute green run that
+          # never touched an engine. The result was INCONCLUSIVE and was
+          # reported as PASS. These assertions stop that shape recurring.
+          p=tools/probe-o3de.sh
+          fail=0
+          need() { if grep -q "$1" "$p"; then echo "  OK    $2"; else echo "  FAIL  $2"; fail=1; fi; }
+
+          n=$(grep -cE 'finish 0 "PASS"' "$p")
+          if [ "$n" = "1" ]; then echo "  OK    exactly one PASS path"; else echo "  FAIL  $n PASS paths (want 1)"; fail=1; fi
+
+          # The single PASS must be gated on a recognised runtime marker, not
+          # on a process merely exiting 0.
+          grep -B2 'finish 0 "PASS"' "$p" | grep -q 'ORAN' \
+            && echo "  OK    PASS is gated on a runtime marker" \
+            || { echo "  FAIL  PASS is not gated on a runtime marker"; fail=1; }
+
+          need 'rhi=null' 'execution uses --rhi=null'
+          need 'require ' 'stages require prior artifacts'
+          need 'HEADLESS_FAILURE' 'GPU rejection is classified separately'
+          need 'RUNNER_LIMITATION' 'runner limits are classified separately'
+          need 'PROBE_FAILURE' 'an unproven stage is classified as probe failure'
+          need 'too small to be an engine' 'a suspiciously small download is rejected'
+          need 'produced no output at all' 'a silent binary is not treated as proof'
+
+          # No bare `exit 0` outside the single classified PASS.
+          bare=$(grep -nE '^\s*exit 0\s*$' "$p" | wc -l)
+          if [ "$bare" = "0" ]; then echo "  OK    no unclassified exit 0"; else echo "  FAIL  $bare bare 'exit 0'"; fail=1; fi
+
+          exit $fail
+
       - name: Shell scripts parse
         run: |
           bad=0
