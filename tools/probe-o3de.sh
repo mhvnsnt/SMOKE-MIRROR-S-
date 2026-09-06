@@ -109,13 +109,35 @@ say "stage 2 — discover a real artifact URL"
 # Snap needs no URL at all, so it is tried first: nothing to guess, nothing to
 # scrape, and it either resolves in the store or it does not.
 
+# A store query against a freshly booted runner is NOT a fact about the store.
+# Run 34035001071 got full metadata from `snap info o3de` and installed the
+# package; run 34036303026, eight minutes later on an identical runner, got
+# `error: no snap found for "o3de"` from the same command. The package did not
+# vanish — snapd had not finished seeding, which is also why run 4's install
+# logged "Waiting for automatic snapd restart..." four times. So the query is
+# only allowed to speak once snapd says it is ready, and one refusal is not
+# taken as an answer.
 if command -v snap >/dev/null 2>&1; then
   echo "  snapd present: $(snap version 2>/dev/null | head -1)"
-  if sudo snap info o3de > "$ART/snap-info.txt" 2>&1; then
-    head -12 "$ART/snap-info.txt" | sed 's/^/    /'
-    grep -qiE 'name:\s*o3de' "$ART/snap-info.txt" && echo "snap|store|o3de" >> "$ART/candidates.txt"
-  else
-    echo "  snap info o3de failed:"; head -4 "$ART/snap-info.txt" | sed 's/^/    /'
+  echo "  waiting for snapd to finish seeding"
+  sudo snap wait system seed.loaded 2>&1 | sed 's/^/    /'
+
+  SNAP_OK=0
+  for attempt in 1 2 3 4; do
+    if sudo snap info o3de > "$ART/snap-store-query.txt" 2>&1 \
+       && grep -qiE '^name:[[:space:]]*o3de' "$ART/snap-store-query.txt"; then
+      SNAP_OK=1
+      echo "  snap store resolved o3de on attempt $attempt"
+      head -12 "$ART/snap-store-query.txt" | sed 's/^/    /'
+      echo "snap|store|o3de" >> "$ART/candidates.txt"
+      break
+    fi
+    echo "  attempt $attempt: $(head -2 "$ART/snap-store-query.txt" | tr '\n' ' ')"
+    [ "$attempt" -lt 4 ] && sleep $((attempt * 10))
+  done
+  # Distinguish "snapd was never ready" from "the store genuinely lacks it".
+  if [ "$SNAP_OK" = "0" ]; then
+    echo "  snap route unresolved after 4 attempts over ~60s"
   fi
 else
   echo "  snapd not available on this runner"
@@ -234,12 +256,12 @@ case "$ACQUIRED" in
   snap*)
     # `snap info` lists the commands the package itself declares. That is the
     # package's own statement about what it exposes, not a path we hoped for.
-    snap info o3de > "$ART/snap-info.txt" 2>&1
+    snap info o3de > "$ART/snap-info-installed.txt" 2>&1
     SNAP_VER=$(snap list o3de 2>/dev/null | awk 'NR==2{print $2}')
     [ -n "$SNAP_VER" ] && echo "  FINDING: the snap channel ships O3DE $SNAP_VER"
     CMDS=$(awk '/^commands:/{f=1;next}
                 f && /^[[:space:]]+-[[:space:]]/{sub(/^[[:space:]]+-[[:space:]]*/,"");print;next}
-                f{exit}' "$ART/snap-info.txt")
+                f{exit}' "$ART/snap-info-installed.txt")
     if [ -n "$CMDS" ]; then
       echo "  snap declares commands:"; echo "$CMDS" | sed 's/^/    /'
       while IFS= read -r c; do
@@ -273,7 +295,7 @@ sort -u "$ART/binaries.txt" -o "$ART/binaries.txt"
 echo "  invocable candidates:"; sed 's/^/    /' "$ART/binaries.txt"
 
 if [ ! -s "$ART/binaries.txt" ]; then
-  finish 30 "PROBE_FAILURE" "acquisition via $ACQUIRED wrote ${consumed} MB, so the engine is on disk, but stage 4 could not name a single invocable command. See install-evidence.txt and snap-info.txt in the run artifact — this is a probe defect, not an O3DE result"
+  finish 30 "PROBE_FAILURE" "acquisition via $ACQUIRED wrote ${consumed} MB, so the engine is on disk, but stage 4 could not name a single invocable command. See install-evidence.txt and snap-info-installed.txt in the run artifact — this is a probe defect, not an O3DE result"
 fi
 require binaries.txt 5
 df -h / | tail -1
