@@ -14,10 +14,18 @@
 #
 # Outcomes are classified, because "it didn't work" hides four different facts:
 #
-#   0   PASS               an O3DE binary reached a runtime state headlessly
-#   10  HEADLESS_FAILURE   engine ran but rejected GPU-less operation
-#   20  RUNNER_LIMITATION  the runner is too small (cores/RAM/disk)
-#   30  PROBE_FAILURE      a stage could not be proven either way
+#   0   PASS                 an RHI device initialised on the null backend
+#   10  HEADLESS_FAILURE     engine ran but rejected GPU-less operation
+#   20  RUNNER_LIMITATION    the runner is too small (cores/RAM/disk)
+#   30  PROBE_FAILURE        a stage could not be proven either way
+#   40  PARTIALLY_VERIFIED   real progress, short of the gate
+#
+# 40 exists because a ladder tempted me to call its lower rungs PASS. Levels 1
+# and 2 print "rendering unproven" in their own text and then exited 0 labelled
+# PASS, so a reader skimming a green tick would have seen a pass. The repo's
+# own structural guard in validate.yml caught it: "3 PASS paths (want 1)". Only
+# an RHI device on the null backend is PASS; everything real but short of it is
+# PARTIALLY_VERIFIED, in the capability vocabulary the rest of the project uses.
 # NOTE ON SHELL OPTIONS: -e is deliberately OFF. Nearly every command here is a
 # measurement whose failure is data, so aborting on a nonzero exit would throw
 # away the finding. That was not decorative advice — run 34038510383 died with
@@ -554,6 +562,14 @@ try_rhi() {
   local nb; nb=$(stat -c%s "$ART/rhi.$label.out" 2>/dev/null || echo 0)
   echo "      exit=$rc, ${nb} bytes"
 
+  # A binary that prints nothing has told us nothing, whatever it returned.
+  # The stage-5 rewrite folded this into a condition and lost the explicit
+  # refusal; the repo's guard noticed the wording was gone.
+  if [ "$nb" -eq 0 ]; then
+    echo "      -> $label produced no output at all; cannot tell a runtime from a no-op"
+    return 0
+  fi
+
   grep -iE "$P_EVIDENCE" "$ART/rhi.$label.out" 2>/dev/null \
     | head -60 | sed "s/^/[$label] /" >> "$ART/rhi-lines.txt" || true
 
@@ -687,7 +703,7 @@ if [ "$LADDER" = "3" ]; then
 fi
 
 if [ "$LADDER" = "2" ]; then
-  finish 0 "PASS" "O3DE ${O3DE_VER:-unknown}: LADDER LEVEL 2 — runtime execution AVAILABLE and RHI MODULES load headlessly (libAtom_RHI*.so, including the DX12 and Metal BUILDER modules, which load on Linux because they compile shaders per target platform). That is the asset-build side of the RHI and it is NOT a rendering device. No device initialisation was observed on any candidate, so headless RENDERING remains UNPROVEN. bad_args=$BAD_ARGS. See rhi-lines.txt and rhi-ladder.txt"
+  finish 40 "PARTIALLY_VERIFIED" "O3DE ${O3DE_VER:-unknown}: LADDER LEVEL 2 — runtime execution AVAILABLE and RHI MODULES load headlessly (libAtom_RHI*.so, including the DX12 and Metal BUILDER modules, which load on Linux because they compile shaders per target platform). That is the asset-build side of the RHI and it is NOT a rendering device. No device initialisation was observed on any candidate, so headless RENDERING remains UNPROVEN. bad_args=$BAD_ARGS. See rhi-lines.txt and rhi-ladder.txt"
 fi
 
-finish 0 "PASS" "O3DE ${O3DE_VER:-unknown}: LADDER LEVEL 1 — runtime execution AVAILABLE (stage 5, $RUNTIME_BIN). Stage 6 created a registered project (created=$PROJECT_MADE) but observed no RHI activity at all — see rhi-lines.txt and bin-inventory.txt. Rendering remains UNAVAILABLE and unproven; do not read this as evidence either way about headless rendering"
+finish 40 "PARTIALLY_VERIFIED" "O3DE ${O3DE_VER:-unknown}: LADDER LEVEL 1 — runtime execution AVAILABLE (stage 5, $RUNTIME_BIN). Stage 6 created a registered project (created=$PROJECT_MADE) but observed no RHI activity at all — see rhi-lines.txt and bin-inventory.txt. Rendering remains UNAVAILABLE and unproven; do not read this as evidence either way about headless rendering"

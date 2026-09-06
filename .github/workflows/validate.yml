@@ -115,7 +115,7 @@ jobs:
 
           # The single PASS must be gated on a recognised runtime marker, not
           # on a process merely exiting 0.
-          grep -B2 'finish 0 "PASS"' "$p" | grep -q 'ORAN' \
+          grep -B3 'finish 0 "PASS"' "$p" | grep -qE 'RHI_DEVICE|LADDER.*3' \
             && echo "  OK    PASS is gated on a runtime marker" \
             || { echo "  FAIL  PASS is not gated on a runtime marker"; fail=1; }
 
@@ -126,6 +126,7 @@ jobs:
           need 'PROBE_FAILURE' 'an unproven stage is classified as probe failure'
           need 'too small to be an engine' 'a suspiciously small download is rejected'
           need 'produced no output at all' 'a silent binary is not treated as proof'
+          need 'PARTIALLY_VERIFIED' 'progress short of the gate is not called PASS'
 
           # No bare `exit 0` outside the single classified PASS.
           bare=$(grep -nE '^\s*exit 0\s*$' "$p" | wc -l)

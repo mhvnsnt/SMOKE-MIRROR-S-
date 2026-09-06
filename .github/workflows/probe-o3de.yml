@@ -62,5 +62,9 @@ jobs:
           echo "  HEADLESS_FAILURE   engine ran but rejected GPU-less operation"
           echo "  RUNNER_LIMITATION  the runner is too small (cores/RAM/disk)"
           echo "  PROBE_FAILURE      a stage could not be proven either way"
+          echo "  PARTIALLY_VERIFIED real progress, short of the gate"
           echo
-          echo "Only PASS justifies adapter work."
+          echo "Only PASS justifies adapter work. PARTIALLY_VERIFIED is real"
+          echo "progress and is deliberately NOT green: a ladder's lower rungs"
+          echo "were briefly reported as PASS, and the repo's own structural"
+          echo "guard caught it before anyone read a green tick as a result."
