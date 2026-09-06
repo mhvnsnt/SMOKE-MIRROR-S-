@@ -33,61 +33,107 @@ supported mobile tier and on a desktop*.
 
 ## What the mature external options actually offer
 
-Both of these are documented, verifiable capabilities rather than claims.
+This section was rewritten after measuring the candidates instead of
+describing them. The Jolt numbers below come from its own repository and from
+a build executed here; nothing in this section is quoted from a summary.
 
-| | Jolt Physics | Rapier |
-| --- | --- | --- |
-| Language | C++ | Rust (JS/WASM bindings) |
-| Licence | MIT | Apache-2.0 |
-| Cross-platform determinism | `CROSS_PLATFORM_DETERMINISTIC` CMake option | `enhanced-determinism` feature |
-| Cost | ~8% slower | documented as a slower configuration |
-| Guarantee | deterministic regardless of the compiler used | bit-level across platforms complying with IEEE 754-2008 |
+### Jolt — measured, not described
 
-### The caveats, because neither is magic
+Clone and history (`jrouwe/JoltPhysics`, read 2026-09-06):
 
-- **Jolt** requires that the APIs modifying the simulation are called in
-  *exactly* the same order, with bodies and constraints added, removed and
-  modified in the same order, so the state at the start of a step is identical.
-  It also documents avoiding certain standard-library functions in favour of
-  its own platform-independent trigonometry, sorting and hashing — a real
-  historical example being `std::push_heap` / `pop_heap` behaving differently on
-  macOS when elements compare equal, which broke the cross-platform build.
-- **Rapier** requires platforms that comply with IEEE 754-2008.
+| | |
+| --- | --- |
+| Licence | MIT (verified in `LICENSE`, not from a badge) |
+| First commit | 2021-08-12 |
+| Last commit | 2026-09-05 — the day before this reading |
+| Commits | 1728 total, 281 in the last 12 months, 55 in the last 3 |
+| Authors | 90 all-time, 25 active in the last 12 months |
+| Releases | 16 tags, v3.0.0 (2023-04) through v5.6.0 (2026-07), every 3–6 months |
+| Unit tests | 71 files, 644 `TEST_CASE`s |
 
-Both caveats are the same shape as the ones the optics simulation already
-lives under (`06`): fixed iteration order, fixed-step accumulation, seeded
-scatter. That is not a coincidence — it is what determinism costs.
+`CROSS_PLATFORM_DETERMINISTIC` is a real CMake option (`Build/CMakeLists.txt:21`,
+default OFF). Turning it on sets `/fp:precise` instead of `/fp:fast` on MSVC and
+`-ffp-contract=off` elsewhere — FMA contraction is the thing being suppressed,
+because a fused multiply-add and a separate multiply-then-add do not give the
+same bits. Eight source files under `Jolt/` branch on
+`JPH_CROSS_PLATFORM_DETERMINISTIC`.
 
-## The revised recommendation
+**The part that decides it.** Jolt has a dedicated CI workflow,
+`.github/workflows/determinism_check.yml`, that is not a build check. Five
+scene hashes are literal constants at the top of the file:
 
-**Physics that touches gameplay should be a deterministic library behind our own
-seam, not the host engine's built-in.**
+    CONVEX_VS_MESH_HASH: '0x918f27cacae9752b'
+    HIGH_SPEED_HASH:     '0x58d8d892536f4021'
+    RAGDOLL_HASH:        '0x3be6ea76c07a2ac8'
+    PYRAMID_HASH:        '0x74d0118836ac0892'
+    CHARACTER_VIRTUAL_HASH: '0xc1d4e05b164b1221'
 
-    substrate (engine-neutral data + rules)
-              │
-        physics backend interface        ← ours, plain types
-              │
-      ┌───────┴───────┐
-      ↓               ↓
-    Jolt            Rapier
-    (C++, MIT,      (Rust, Apache-2.0,
-     shipped
-     cross-platform  bit-level
-     determinism)    cross-platform)
+Seventeen jobs then assert **the same constants** — not each platform against
+itself, one number for all of them:
 
-The host engine's own physics — Chaos, PhysX, whatever O3DE or Godot default to
-— remains available for **non-gameplay** simulation: debris, cloth, cosmetic
-destruction, anything whose outcome no puzzle depends on. That split is the same
-one `06` already draws between the renderer's optics and the deterministic
-gameplay optics, applied to matter instead of light.
+    Linux Clang · Linux Clang double · Linux Clang AVX512 · Linux GCC
+    MSVC · MSVC 32-bit · macOS · macOS double
+    ARM Clang · ARM Clang 32-bit · ARM GCC
+    RISC-V GCC · RISC-V Clang RVV · PowerPC LE GCC · LoongArch GCC
+    Emscripten WASM32 · Emscripten WASM64
 
-**Jolt is the first candidate** on licence (MIT), language (C++, so it survives
-whichever native engine wins), and an explicit shipped option rather than an
-emergent property.
+That is the exact architecture of the test I said we would have to build
+ourselves: one expected state digest, asserted identically everywhere. It
+already exists, it runs on every push to master, and it covers more
+architectures than we ship to.
 
-**Status: SURVEYED — NOT VERIFIED.** Nothing is adopted. Verification means
-building it with the determinism option on and running the same scene on two
-platforms to a matching state digest. That test does not exist yet.
+**Executed here, not read.** Built at v5.6.0-31-gd1c1b4d, Distribution,
+`-DCROSS_PLATFORM_DETERMINISTIC=ON`, x86-64 Linux, clang 18.1.3:
+
+    UnitTests           584 test cases, 514,356 assertions, 0 failed
+    ConvexVsMesh        0x918f27cacae9752b   MATCH
+    HighSpeed           0x58d8d892536f4021   MATCH
+    Ragdoll             0x3be6ea76c07a2ac8   MATCH
+    Pyramid             0x74d0118836ac0892   MATCH
+    CharacterVirtual    0xc1d4e05b164b1221   MATCH
+
+Five for five, on different hardware, in a different container, at a different
+time from the CI run that published those constants.
+
+**Be precise about what that proves.** It proves the option works as
+documented and reproduces upstream's published constants outside upstream's
+own CI. It does **not** prove cross-platform determinism *by me* — I read the
+seventeen-job matrix, I ran one platform of it, and that platform uses the
+same compiler family as their `linux_clang` job. The cross-platform claim
+rests on their matrix, which is evidence I inspected rather than evidence I
+produced.
+
+### What Jolt says is NOT deterministic
+
+Recorded because it is load-bearing for how we would use it, and because a
+library that enumerates its own exceptions is more trustworthy than one that
+does not (`Docs/Architecture.md`, "Deterministic Simulation"):
+
+- **Broadphase queries** are not deterministic — the broad phase is modified
+  from multiple threads and bounding boxes stay widened until a later
+  maintenance update. Determinstic use requires a custom `CollisionCollector`
+  that re-tests against `Body::GetWorldSpaceBounds` and orders results.
+- **Listener callbacks** (`ContactListener`, `PhysicsStepListener`,
+  `BodyActivationListener`, `SoftBodyContactListener`) arrive from multiple
+  threads in non-deterministic order. Logic spanning callbacks must store and
+  sort.
+- **`PhysicsSystem::GetActiveBodies`** returns a non-deterministic order.
+- API calls that modify the simulation must occur in *exactly* the same order.
+
+Every one of those is a constraint on our code, not a defect in theirs, and
+each has the same shape as the constraints `06-OPTICS.md` already imposes:
+fixed iteration order, fixed-step accumulation, seeded scatter. Jolt also
+ships a self-check — a `Check Determinism` mode that records state, rewinds
+and re-steps every frame to catch violations. That is a tool we would use
+during integration, not just a claim.
+
+### Rapier
+
+Not yet measured to the same standard. Recorded as a candidate, not a
+comparison: Rust, Apache-2.0, `enhanced-determinism` feature documented as
+bit-level across IEEE 754-2008 platforms. Rust is the friction — it does not
+drop into a C++ engine the way Jolt does. It is worth measuring only if Jolt
+fails on integration grounds.
 
 ## Why this matters beyond physics
 
