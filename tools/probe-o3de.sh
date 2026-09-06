@@ -567,12 +567,22 @@ try_rhi() {
     BAD_ARGS=1
     echo "      -> the probe passed arguments this binary does not accept; HARNESS DEFECT, not an engine result"
   fi
-  sed -n '1,8p' "$ART/rhi.$label.out" | sed 's/^/      | /'
+  echo "      --- first 6 lines ---"
+  sed -n '1,6p' "$ART/rhi.$label.out" | cut -c1-200 | sed 's/^/      | /'
+  # Where it DIED, not where it started. A head-only view of a crash log shows
+  # module loads succeeding and hides the failure entirely — which is exactly
+  # what the last two runs showed me.
+  if [ "$rc" -ge 128 ]; then
+    echo "      --- last 12 lines (exit $rc = signal $((rc - 128))) ---"
+    tail -12 "$ART/rhi.$label.out" | cut -c1-200 | sed 's/^/      | /'
+  fi
   return 0
 }
 
 try_rhi "$RUNTIME_BIN" "assetproc"
-try_rhi "$BINDIR/Editor" "editor" --autotest-mode
+# Run 34042089372: "QT CommandLine Parser ... Unknown option 'autotest-mode'".
+# Another argument I assumed rather than checked. Invoked bare now.
+try_rhi "$BINDIR/Editor" "editor"
 # AzTestRunner is deliberately NOT invoked. Run 34038858461 passed it
 # --project-path and it answered "Fail to open shared library:
 # --project-path.so" — it takes a LIBRARY as its first argument and is a unit
@@ -591,6 +601,11 @@ LADDER=1
 [ "$RHI_MODULES" = "1" ] && LADDER=2
 [ "$RHI_DEVICE" = "1" ] && [ "$RHI_NULL" = "1" ] && LADDER=3
 [ "$RHI_DEVICE" = "1" ] && [ "$RHI_REAL" = "1" ] && LADDER=4
+echo "  launcher search (a built project would produce one):"
+find -L "$BINDIR" "$PROJ" -maxdepth 3 -name '*Launcher*' -o -maxdepth 3 -name '*GameLauncher*' 2>/dev/null \
+  | head -5 | sed 's/^/    /' | tee "$ART/launchers.txt" || true
+[ -s "$ART/launchers.txt" ] || echo "    none — no built project launcher exists in this snap"
+
 echo "  RHI ladder: level=$LADDER (modules=$RHI_MODULES device=$RHI_DEVICE null=$RHI_NULL real=$RHI_REAL refused=$RHI_REFUSED bad_args=$BAD_ARGS)"
 echo "  $(wc -l < "$ART/rhi-lines.txt") RHI-related lines recorded"
 { echo "ladder=$LADDER"; echo "modules=$RHI_MODULES"; echo "device=$RHI_DEVICE"
