@@ -196,6 +196,42 @@ jobs:
             || { echo "  FAIL  the activation tests must fail rather than skip when no GameInstance exists"; exit 1; }
           echo "  OK    missing activation is a failure, not a skip"
 
+      - name: The definitive dispatch cannot report a false green
+        run: |
+          # The builder runs on a machine this CI cannot reach, so its
+          # GUARANTEES are asserted here instead. Every line below is a way the
+          # dispatch could report success without having proven anything.
+          wf=.github/workflows/unreal-builder.yml
+          fail=0
+          need() {
+            if grep -q "$1" "$wf"; then echo "  OK    $2"; else echo "  FAIL  $2"; fail=1; fi
+          }
+
+          # empty queue != success
+          need 'No automation tests ran' 'an empty test queue fails'
+          # partial queue != success
+          need 'did not run or did not pass' 'a partially-executed queue fails'
+          need 'Could not read the expected test list' 'an unreadable expected list fails rather than passes'
+          # compile-only != success
+          need 'Automation RunTests SmokeAndMirrors' 'the dispatch runs the runtime proof, not just a compile'
+          need 'No automation report was produced' 'a missing report is a failure, not a pass'
+          # the activation path can actually execute
+          need '\-game' 'the editor runs with -game so a GameInstance exists'
+          need 'test_map' 'a map is loaded'
+          need 'run=SMCreateExperience' 'the editor creates the real Experience asset'
+          # D2
+          need 'ENGINE VERSION MISMATCH' 'an engine version mismatch is refused'
+          need 'is NOT a substitute' 'and 5.8 is explicitly not accepted'
+          # hygiene
+          need 'Move-Item .*Project.bak' 'the .uproject is restored afterwards'
+          need 'nullrhi' 'no GPU is required (Law 8)'
+
+          # D2 itself, in the canonical project.
+          v=$(python3 -c "import json;print(json.load(open('Lyra.uproject'))['EngineAssociation'])")
+          if [ "$v" = "5.3" ]; then echo "  OK    D2 still pins the engine at 5.3"; else echo "  FAIL  EngineAssociation is $v, not 5.3"; fail=1; fi
+
+          exit $fail
+
   preview:
     name: Act 0 harness
     runs-on: ubuntu-latest

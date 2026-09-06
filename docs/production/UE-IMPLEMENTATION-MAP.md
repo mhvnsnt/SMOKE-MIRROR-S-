@@ -24,7 +24,35 @@ against the wrong version rather than silently changing the pinned engine. That
 refusal is deliberate: quietly building against 5.8 would be the worst outcome,
 because it would look like success.
 
-## THE SINGLE AUTHORIZATION BOUNDARY
+## THE EXECUTION TARGET — established, not assumed
+
+An earlier version of this document said to "sign in on the runner machine".
+That was loose and, as it turns out, wrong: **there is no such machine.**
+
+| Question | Answer |
+| --- | --- |
+| `runs-on` | `[self-hosted, unreal]` |
+| Hosted or self-hosted? | **self-hosted** |
+| Labels | `self-hosted`, `unreal` |
+| Is a matching runner online? | **No.** |
+| Evidence | Run `33976281846` has been queued **11.6 hours** and never claimed. GitHub dispatches to an idle matching runner within seconds; an indefinitely queued self-hosted job means no online runner carries both labels. |
+| Can this session query the runners API? | No — `repos/.../actions/runners` returns 403 *"Access to this GitHub Actions path is not permitted through this proxy"*. That is a proxy policy, not a missing scope, so the queue age is the evidence rather than the endpoint. |
+| Where is the Epic-linked auth expected? | In the git credential store **on that self-hosted machine**, used by the builder's `git fetch upstream 5.3`. |
+| Can the workflow reach that credential? | Only once the machine exists. It does not, so no. |
+
+**A phone can dispatch the workflow, authorize GitHub, and read the results. It
+is not the execution target and cannot be.** The Unreal build has to happen on a
+computer that can run UE 5.3.
+
+So the Epic authorization is real but it is the *second* blocker. The first is
+that nothing is currently registered to execute `unreal-builder.yml` at all.
+
+`app/applet/scripts/connect-runner.ps1` already exists for this: it registers a
+Windows machine with exactly the labels `self-hosted,unreal`, is self-contained,
+and needs no repository access. Once such a machine is registered *and* signed
+in to git with the Epic-linked account, the dispatch is fully automatic.
+
+## THE AUTHORIZATION BOUNDARY, ONCE A MACHINE EXISTS
 
 Everything in the pipeline is automated except one thing, and it is an
 authorization, not a chore:

@@ -19,6 +19,7 @@ cpSync(join(root, 'Plugins'), join(scratch, 'Plugins'), { recursive: true });
 
 const GF = join(scratch, 'Plugins/GameFeatures/SMSubstrate');
 const SUB = join(scratch, 'Plugins/SmokeAndMirrorsSubstrate/Source/SmokeAndMirrorsSubstrate');
+const TESTS = join(scratch, 'Plugins/SmokeAndMirrorsSubstrate/Source/SmokeAndMirrorsSubstrateTests');
 
 // One deliberate defect per rule we rely on. If a rule stops firing, its entry
 // here fails and names the rule that went quiet.
@@ -46,6 +47,32 @@ const DEFECTS = [
       (d) => { d.ExplicitlyLoaded = false; }) },
   { rule: 'game-feature-state', apply: () => editJson(`${GF}/SMSubstrate.uplugin`,
       (d) => { d.BuiltInInitialFeatureState = 'Active'; }) },
+  // MODULE BOUNDARY REGRESSION.
+  //
+  //   .../SmokeAndMirrorsSubstrate
+  // is a textual prefix of
+  //   .../SmokeAndMirrorsSubstrateTests
+  //
+  // so a startsWith() comparison hands every file in the Tests module to the
+  // Runtime module, and the linter then demands the wrong API macro. These two
+  // cases inject the SAME defect in each module and assert the message names
+  // that module's own macro — which only passes if ownership is decided on a
+  // real path boundary, longest match first.
+  { rule: 'api-macro-missing', label: 'module-boundary: Runtime file -> SMOKEANDMIRRORSSUBSTRATE_API',
+    expect: 'SMOKEANDMIRRORSSUBSTRATE_API nor MinimalAPI',
+    apply: () => edit(`${SUB}/Public/SMWorld.h`,
+      (s) => s.replace('struct SMOKEANDMIRRORSSUBSTRATE_API FSMDomain', 'struct FSMDomain')) },
+  { rule: 'api-macro-missing', label: 'module-boundary: Tests file -> SMOKEANDMIRRORSSUBSTRATETESTS_API',
+    expect: 'SMOKEANDMIRRORSSUBSTRATETESTS_API nor MinimalAPI',
+    apply: () => edit(`${TESTS}/Public/SMCreateExperienceCommandlet.h`,
+      (s) => s.replace('UCLASS(MinimalAPI)', 'UCLASS()')) },
+
+  // LAYERING.
+  { rule: 'runtime-module-layering', apply: () => edit(`${SUB}/SmokeAndMirrorsSubstrate.Build.cs`,
+      (s) => s.replace('"GameplayTags",', '"GameplayTags",\n\t\t\t"UnrealEd",')) },
+  { rule: 'inverted-layering', apply: () => edit(`${SUB}/SmokeAndMirrorsSubstrate.Build.cs`,
+      (s) => s.replace('"GameplayTags",', '"GameplayTags",\n\t\t\t"LyraGame",')) },
+
   { rule: 'declared-but-not-defined', apply: () => edit(`${SUB}/Private/SMOptics.cpp`,
       (s) => { const i = s.indexOf('FSMRay ASMLightEmitter::BuildGameplayRay');
                const j = s.indexOf('ASMPhotonReceptor::ASMPhotonReceptor');
@@ -78,13 +105,20 @@ if (baseline.code !== 0) {
   console.log('  ok    pristine copy lints clean');
 }
 
-for (const { rule, apply } of DEFECTS) {
+for (const { rule, apply, expect, label } of DEFECTS) {
   cpSync(join(root, 'Plugins'), join(scratch, 'Plugins'), { recursive: true, force: true });
   apply();
   const r = lint();
-  const caught = r.code !== 0 && r.out.includes(rule);
+  const fired = r.code !== 0 && r.out.includes(rule);
+  // `expect` asserts WHAT the rule said, not merely that it said something.
+  // A rule that fires with the wrong module's name is still a broken rule.
+  const right = !expect || r.out.includes(expect);
+  const caught = fired && right;
   if (!caught) failed++;
-  console.log(`  ${caught ? 'ok  ' : 'FAIL'}  ${rule}${caught ? '' : '  — the rule did not fire on a deliberate defect'}`);
+  const why = !fired ? '  — the rule did not fire on a deliberate defect'
+            : !right ? `  — fired, but did not report "${expect}"`
+            : '';
+  console.log(`  ${caught ? 'ok  ' : 'FAIL'}  ${label || rule}${why}`);
 }
 
 rmSync(scratch, { recursive: true, force: true });

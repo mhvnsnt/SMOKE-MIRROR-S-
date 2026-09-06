@@ -218,6 +218,45 @@ for (const m of MODULES) {
   }
 }
 
+// 9c. MODULE LAYERING.
+//     A Runtime module that pulls in editor-only code does not package, and it
+//     drags tooling into the shipped game. Law 8 wants the substrate free of
+//     anything it does not need to be correct on the lowest tier.
+const EDITOR_ONLY = ['UnrealEd', 'AssetRegistry', 'AssetTools', 'EditorSubsystem',
+                     'LevelEditor', 'Kismet', 'BlueprintGraph', 'ToolMenus', 'EditorStyle'];
+for (const m of MODULES) {
+  const own = basename(m.root);
+  const buildPath = join(m.root, `${own}.Build.cs`);
+  let buildSrc = '';
+  try { buildSrc = readFileSync(buildPath, 'utf8'); } catch { continue; }
+
+  const uplugin = JSON.parse(readFileSync(m.uplugin, 'utf8'));
+  const decl = uplugin.Modules.find((d) => d.Name === own);
+  const type = decl?.Type ?? 'Runtime';
+  const editorish = ['Editor', 'DeveloperTool', 'UncookedOnly', 'EditorNoCommandlet'].includes(type);
+
+  const used = EDITOR_ONLY.filter((dep) => new RegExp(`"${dep}"`).test(buildSrc));
+
+  if (!editorish && used.length) {
+    add(buildPath, 'runtime-module-layering',
+      `module "${own}" is Type "${type}" but depends on editor-only module(s): ${used.join(', ')}. ` +
+      `A Runtime module that pulls in editor code will not package.`);
+  }
+  if (editorish && !used.length && /Tests?$/.test(own)) {
+    // Not fatal in principle, but for THIS project an editor test module that
+    // needs no editor code is a sign the tests stopped exercising the editor.
+    add(buildPath, 'editor-module-layering',
+      `module "${own}" is Type "${type}" but uses no editor module — is it still testing the editor path?`);
+  }
+  // The reverse direction: the substrate must never be made to depend on the
+  // game. Lyra should not have to know the substrate exists for it to build.
+  if (/"LyraGame"/.test(buildSrc)) {
+    add(buildPath, 'inverted-layering',
+      `module "${own}" depends on LyraGame. The substrate must not depend on the game — ` +
+      `look Lyra's types up by path instead, as SMCreateExperienceCommandlet does.`);
+  }
+}
+
 // 10. Every module a .uplugin declares must have matching ModuleRules, and a
 //     Game Feature must ship in the dormant state Law 16 depends on.
 for (const m of MODULES) {
