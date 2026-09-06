@@ -14,7 +14,7 @@ a separate claim with its own evidence.
 | O3DE is obtainable on free infrastructure without an account | `AVAILABLE` | `snap install --classic o3de`, 4640 MB, 419s, no gate |
 | Its runtime framework executes headlessly, GPU-less | `AVAILABLE` | AzCore internals in output, 2 cores, 7 GB RAM, no display |
 | The `--rhi=null` rendering path works headlessly | `UNAVAILABLE` | never reached — see below |
-| Any of the above is true of current O3DE **2605.0** | `UNAVAILABLE` | the snap ships **23.10.3**, revision 17, built May 2024 |
+| Any of the above is true of current O3DE **2605.0** | `UNAVAILABLE` | every snap channel ships **23.10.3** rev 17, May 2024; no newer track exists |
 
 ## What executed
 
@@ -93,9 +93,36 @@ GB, which means building from source — the same cost that made UE 5.3
 unreachable on free infrastructure. So "O3DE is cheap to obtain" is currently
 true **only of the stale build**.
 
-The probe now records the store's full channel map, because if a newer track
-exists, testing current O3DE costs one more probe run rather than a source
-build. That check is the cheap next experiment and it is not yet answered.
+**The cheap path is closed. Measured, run 34037642895:**
+
+    latest/stable:    23.10.3 2024-05-07 (17) 4.74GB classic
+    latest/candidate: ^
+    latest/beta:      23.10.3 2024-05-07 (17) 4.74GB classic
+    latest/edge:      ^
+
+Every channel serves the same revision 17. `candidate` and `edge` follow
+stable, `beta` is explicitly identical. **There is no newer snap track, so the
+snap route cannot deliver current O3DE at any channel.** Testing 2605.0 means
+the git-lfs source build, and nothing cheaper exists.
+
+### What that does to the comparison against UE
+
+The three options, with what is actually measured against each:
+
+| Route | Size | Time | Account gate | State |
+| --- | --- | --- | --- | --- |
+| UE 5.3 | ~150 GB | 10–20 h | **Epic-linked required** | unreachable on free infra |
+| O3DE 23.10.3 (snap) | 4.74 GB | 419 s | none | **proven reachable and executing** |
+| O3DE 2605.0 (source) | ~1.96 GB archive | **unmeasured** | none | unknown |
+
+The middle row is the whole result. The bottom row is the honest gap: a 1.96 GB
+source archive is an order of magnitude smaller than UE's, and it carries no
+account gate, but *build time on a 2-core hosted runner is unmeasured* and
+GitHub-hosted jobs are capped at 6 hours. Whether current O3DE is reachable on
+free infrastructure is therefore **an open question, not a solved one**, and it
+should not be assumed from the 23.10.3 result.
+
+That measurement is the next experiment for row 4, and it is no longer cheap.
 
 ## What this licenses, and what it does not
 
