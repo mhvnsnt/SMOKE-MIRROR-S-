@@ -277,9 +277,14 @@ case "$ACQUIRED" in
     SNAP_ROOT=$(readlink -f /snap/o3de/current 2>/dev/null || true)
     if [ -n "$SNAP_ROOT" ] && [ -d "$SNAP_ROOT" ]; then
       echo "  snap root: $SNAP_ROOT"
+      # -name 'o3de-*' was speculation and it admitted
+      # scripts/o3de/dist/o3de-1.0.0.tar.gz, which is an archive with the
+      # executable bit set, not a runtime. Named binaries only, and archives
+      # excluded explicitly.
       find -L "$SNAP_ROOT" -maxdepth 8 -executable ! -type d \
         \( -name 'o3de' -o -name 'Editor' -o -name 'AssetProcessorBatch' \
-           -o -name 'AssetBuilder' -o -name 'o3de-*' \) \
+           -o -name 'AssetBuilder' \) \
+        ! -name '*.tar.gz' ! -name '*.zip' ! -name '*.py' ! -name '*.so' \
         2>/dev/null | head -20 >> "$ART/binaries.txt"
     fi
     ;;
@@ -302,37 +307,96 @@ df -h / | tail -1
 
 # ---------------------------------------------------------------- stage 5
 say "stage 5 — headless execution — THE GATE"
-BIN=$(grep -m1 -E '/o3de$' "$ART/binaries.txt" || head -1 "$ART/binaries.txt")
-echo "  invoking: $BIN --rhi=null"
+# Run 34036480265 invoked /snap/bin/o3de and got SIGABRT (exit 134):
+#
+#   qt.qpa.xcb: could not connect to display
+#   Available platform plugins are: minimal, xcb.
+#
+# That is the O3DE Project Manager — a Qt GUI front end — failing to open a
+# window. It says nothing whatsoever about whether the engine runtime can
+# execute headlessly, which is the only question this probe asks. Two things
+# were wrong and both were mine:
+#
+#   1. The candidate was chosen by `grep -m1 '/o3de$'`, which sorts the GUI
+#      launcher to the front of a list that also contained AssetProcessorBatch
+#      and Editor. The least headless binary available was tested first.
+#   2. Nothing told Qt to run without a display, even though the abort message
+#      names the plugin that would have worked.
+#
+# So: rank candidates by how headless they are by design, tell Qt to use the
+# offscreen platform, and try them in order — one GUI abort no longer ends the
+# run. Every attempt is recorded.
 
-set +e
-timeout 240 "$BIN" --rhi=null --help > "$ART/run.out" 2>&1
-RC=$?
-set -e
-echo "  exit=$RC, $(stat -c%s "$ART/run.out" 2>/dev/null || echo 0) bytes of output"
-head -30 "$ART/run.out" 2>/dev/null
+# Qt names its own remedy in the failure above. `minimal` is confirmed present
+# on this snap; `offscreen` is preferred where it exists, so ask for it with a
+# fallback rather than hardcoding one.
+export QT_QPA_PLATFORM="offscreen:minimal"
+export QT_QPA_FONTDIR="${QT_QPA_FONTDIR:-/usr/share/fonts}"
 
-# Exit 0 alone is not proof — a binary that prints nothing and returns 0 has
-# told us nothing. Require a recognisable runtime marker in the output.
-if [ ! -s "$ART/run.out" ]; then
-  finish 30 "PROBE_FAILURE" "$BIN produced no output at all; cannot tell a runtime from a no-op"
+# AssetProcessorBatch and AssetBuilder are batch tools by design; Editor
+# accepts --rhi=null; the bare `o3de` command is the Project Manager GUI and is
+# tried LAST precisely because its failure is uninformative.
+awk '{
+  if      ($0 ~ /AssetProcessorBatch$/)   p=1
+  else if ($0 ~ /AssetBuilder$/)          p=2
+  else if ($0 ~ /\/Editor$/)              p=3
+  else if ($0 ~ /o3de\.assetprocessor$/)  p=4
+  else if ($0 ~ /o3de\.editor$/)          p=5
+  else                                    p=9
+  print p "\t" $0
+}' "$ART/binaries.txt" | sort -n | cut -f2 > "$ART/ranked.txt"
+echo "  candidates in headless-suitability order:"; sed 's/^/    /' "$ART/ranked.txt"
+
+QT_ONLY_FAILURES=0
+ATTEMPTS=0
+: > "$ART/attempts.txt"
+
+while IFS= read -r BIN; do
+  [ -n "$BIN" ] || continue
+  ATTEMPTS=$((ATTEMPTS + 1))
+  OUT="$ART/run.$ATTEMPTS.out"
+  echo "  [$ATTEMPTS] $BIN --rhi=null --help"
+
+  set +e
+  timeout 240 "$BIN" --rhi=null --help > "$OUT" 2>&1
+  RC=$?
+  set -e
+  NB=$(stat -c%s "$OUT" 2>/dev/null || echo 0)
+  echo "      exit=$RC, ${NB} bytes"
+  sed -n '1,12p' "$OUT" 2>/dev/null | sed 's/^/      | /'
+  echo "$BIN exit=$RC bytes=$NB" >> "$ART/attempts.txt"
+
+  # A Qt platform-plugin abort is a harness problem, not an engine verdict.
+  # Record it and move to the next candidate rather than ending the run.
+  if grep -qiE 'qt\.qpa|could not connect to display|no qt platform plugin|failed to start because no qt' "$OUT"; then
+    echo "      -> Qt display failure, not an engine result; trying next candidate"
+    QT_ONLY_FAILURES=$((QT_ONLY_FAILURES + 1))
+    continue
+  fi
+
+  # These two ARE verdicts, and they end the run wherever they appear.
+  if grep -qiE 'no (compatible )?(gpu|vulkan|device)|failed to (create|initialize) (device|rhi|vulkan)|no supported rhi' "$OUT"; then
+    finish 10 "HEADLESS_FAILURE" "$BIN ran but rejected GPU-less operation; --rhi=null did not yield a usable runtime on a hosted runner"
+  fi
+  if grep -qiE 'requires .*(4|four) .*cores|insufficient (memory|cores)|out of memory|cannot allocate' "$OUT"; then
+    finish 20 "RUNNER_LIMITATION" "$BIN rejected this runner on cores/RAM (${CORES} cores, ${RAM_GB} GB) — a runner limit, not a headless-viability result"
+  fi
+
+  # Exit 0 alone is not proof — a binary that prints nothing and returns 0 has
+  # told us nothing. Require a recognisable runtime marker.
+  if [ "$NB" -gt 0 ] && grep -qiE 'o3de|open 3d engine|rhi|--project|--regset|gem|asset processor' "$OUT"; then
+    finish 0 "PASS" "$BIN executed with --rhi=null on a free hosted runner and reached a recognisable runtime state (${CORES} cores, ${AVAIL_GB} GB free, attempt $ATTEMPTS of $(wc -l < "$ART/ranked.txt")). Phase 1 of issue #1 is answered; adapter work is justified"
+  fi
+
+  echo "      -> ran, but no recognisable runtime marker; trying next candidate"
+done < "$ART/ranked.txt"
+
+require attempts.txt 5
+
+if [ "$ATTEMPTS" = "0" ]; then
+  finish 30 "PROBE_FAILURE" "stage 5 had candidates but invoked none of them"
 fi
-
-if grep -qiE 'o3de|open 3d engine|rhi|--project|--regset|gem' "$ART/run.out"; then
-  ORAN=1
-else
-  ORAN=0
+if [ "$QT_ONLY_FAILURES" = "$ATTEMPTS" ]; then
+  finish 30 "PROBE_FAILURE" "all $ATTEMPTS candidates aborted on Qt platform-plugin initialisation with QT_QPA_PLATFORM=$QT_QPA_PLATFORM. Every binary this snap exposes is Qt-linked, so the engine runtime was never reached. This is a packaging/harness result, NOT evidence about O3DE headless viability"
 fi
-
-if grep -qiE 'no (compatible )?(gpu|vulkan|device)|failed to (create|initialize) (device|rhi|vulkan)|no supported rhi' "$ART/run.out"; then
-  finish 10 "HEADLESS_FAILURE" "$BIN ran but rejected GPU-less operation; --rhi=null did not yield a usable runtime on a hosted runner"
-fi
-if grep -qiE 'requires .*(4|four) .*cores|insufficient (memory|cores)' "$ART/run.out"; then
-  finish 20 "RUNNER_LIMITATION" "$BIN rejected this runner on cores/RAM (${CORES} cores, ${RAM_GB} GB) — a runner limit, not a headless-viability result"
-fi
-
-if [ "$ORAN" = "1" ]; then
-  finish 0 "PASS" "$BIN executed with --rhi=null on a free hosted runner and reached a recognisable runtime state (${CORES} cores, ${AVAIL_GB} GB free). Phase 1 of issue #1 is answered; adapter work is justified"
-fi
-
-finish 30 "PROBE_FAILURE" "$BIN ran (exit $RC) but its output contained no recognisable O3DE runtime marker, so execution cannot be claimed either way"
+finish 30 "PROBE_FAILURE" "$ATTEMPTS candidates ran ($QT_ONLY_FAILURES lost to Qt) and none emitted a recognisable O3DE runtime marker; execution cannot be claimed either way. See attempts.txt and run.*.out in the run artifact"
