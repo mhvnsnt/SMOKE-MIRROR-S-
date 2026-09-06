@@ -260,6 +260,16 @@ case "$ACQUIRED" in
     SNAP_VER=$(snap list o3de 2>/dev/null | awk 'NR==2{print $2}')
     O3DE_VER="$SNAP_VER"
     [ -n "$SNAP_VER" ] && echo "  FINDING: the snap channel ships O3DE $SNAP_VER"
+    # A PASS on latest/stable says nothing about the current release, so record
+    # every channel the store offers. If a newer track exists, testing current
+    # O3DE costs one more probe run instead of a 1.96 GB git-lfs source build.
+    awk '/^channels:/{f=1;next} f&&/^[[:space:]]/{print;next} f{exit}' \
+        "$ART/snap-store-query.txt" > "$ART/channels.txt"
+    if [ -s "$ART/channels.txt" ]; then
+      echo "  channels offered by the store:"; sed 's/^/  /' "$ART/channels.txt"
+    else
+      echo "  store query returned no channels section"
+    fi
     CMDS=$(awk '/^commands:/{f=1;next}
                 f && /^[[:space:]]+-[[:space:]]/{sub(/^[[:space:]]+-[[:space:]]*/,"");print;next}
                 f{exit}' "$ART/snap-info-installed.txt")

@@ -1,0 +1,116 @@
+# O3DE INFRASTRUCTURE PROBE — RESULT
+
+**Runs 34037067638 and 34037422240, 2026-09-06.** Two independent runs on
+separate fresh hosted runners, the second under a deliberately stricter gate.
+Phase 1 of issue #1 is answered.
+
+## The verdict, split
+
+One flat label would hide four different facts, so it is not used. Each row is
+a separate claim with its own evidence.
+
+| Claim | State | Evidence |
+| --- | --- | --- |
+| O3DE is obtainable on free infrastructure without an account | `AVAILABLE` | `snap install --classic o3de`, 4640 MB, 419s, no gate |
+| Its runtime framework executes headlessly, GPU-less | `AVAILABLE` | AzCore internals in output, 2 cores, 7 GB RAM, no display |
+| The `--rhi=null` rendering path works headlessly | `UNAVAILABLE` | never reached — see below |
+| Any of the above is true of current O3DE **2605.0** | `UNAVAILABLE` | the snap ships **23.10.3**, revision 17, built May 2024 |
+
+## What executed
+
+`/snap/o3de/17/23.10.3/bin/Linux/profile/Default/AssetProcessorBatch`, first of
+seven ranked candidates, exit 1, 4397 bytes of output:
+
+    Application: Couldn't find a valid asset cache folder after 128 attempts...
+    AssetProcessor: Trace::Error
+     .../AssetProcessor/native/utilities/BatchApplicationManager.cpp(70)
+    AssetProcessor: Path '.../Default' is not a valid project path.
+    ComponentApplicationLifecycle: .../ComponentApplicationLifecycle.cpp(33)
+     Cannot signal event FileIOUnavailable ... "/O3DE/Application/LifecycleEvents"
+
+`BatchApplicationManager`, `AZ::ComponentApplicationLifecycle` and
+`AZ::SettingsRegistryInterface` are engine framework internals. Those lines
+exist only if the component application initialised and ran. The process
+resolved an asset cache path, entered its lifecycle, consulted its settings
+registry, and then refused for a stated reason.
+
+**Exit 1 is the correct answer, not a crash.** No project was supplied. A
+binary that declines coherently has demonstrated more than one that returns 0
+in silence.
+
+## What did NOT execute, and why it matters
+
+**The renderer was never reached.** The binary stopped at project/asset
+resolution *before* any RHI decision. `--rhi=null` was accepted as an argument
+and never exercised. Nothing here is evidence about headless rendering, and
+the verdict text says so in those words.
+
+This is the single most important limit on the result. It is why the third row
+above is `UNAVAILABLE` rather than `PARTIALLY_VERIFIED`: the code path did not
+run at all.
+
+## The three failures that preceded this, all mine
+
+Recorded because the probe's value is in what its failures now mean. None was
+an O3DE result, and each was classified `PROBE_FAILURE` correctly rather than
+being reported as an engine verdict.
+
+| Run | Reported | Actual cause |
+| --- | --- | --- |
+| 34035001071 | no executable found | `find -type f` rejects symlinks; snap publishes commands as symlinks in `/snap/bin`. The engine was on disk — 4640 MB of it |
+| 34036303026 | no acquisition route | `snap info` queried before snapd finished seeding; the same command had worked eight minutes earlier |
+| 34036480265 | ran, no runtime marker | tested `/snap/bin/o3de`, the Qt Project Manager GUI, which aborted on `could not connect to display`. A window failing to open, not an engine failing to run |
+
+The third is the instructive one. Same infrastructure, same engine, same
+install — the only difference between that failure and this PASS is *which
+binary the probe chose to test*. Ranking candidates by how headless they are
+by design converted an uninformative abort into a measurement.
+
+## The gate was tightened after the first PASS, not before
+
+Run 34037067638 passed a marker regex that accepted `/o3de/i` — a substring of
+the binary's own path, `/snap/o3de/17/...`, which appears inside almost any
+error message it can emit. The evidence in that run was strong (real AzCore
+trace output), but the gate would also have passed on a path echo.
+
+That is the same defect class as the original false green, so it was fixed
+while the result was favourable rather than after it was not. The marker now
+requires framework evidence — `ComponentApplicationLifecycle`,
+`BatchApplicationManager`, `SettingsRegistry`, `AzCore`, `Trace::Error` — and
+was self-tested both ways: a bare path echo is rejected, real trace output
+passes. Run 34037422240 is the confirmation under that gate.
+
+**A PASS that only held under the loose gate was never a PASS.**
+
+## The stale-channel problem
+
+The snap channel ships **23.10.3, revision 17, built May 2024** — roughly two
+years behind **2605.0 (2026-05-27)**, the current release. An adapter built
+against what the snap ships would target an engine nobody is shipping.
+
+The GitHub release assets for 2605.0 are git-lfs **source** archives at ~1.96
+GB, which means building from source — the same cost that made UE 5.3
+unreachable on free infrastructure. So "O3DE is cheap to obtain" is currently
+true **only of the stale build**.
+
+The probe now records the store's full channel map, because if a newer track
+exists, testing current O3DE costs one more probe run rather than a source
+build. That check is the cheap next experiment and it is not yet answered.
+
+## What this licenses, and what it does not
+
+**Licensed.** O3DE can be acquired and its runtime can be executed on free
+hosted infrastructure. That was the bottleneck question — UE 5.3 could not be
+reached at all — and the answer is positive.
+
+**Not licensed.** Any claim about rendering, about current O3DE, or about
+Smoke & Mirrors running on O3DE. Two experiments stand between here and a
+rendering slice, in this order:
+
+1. Supply a real project so the binary gets past asset resolution and actually
+   reaches the RHI. This answers the third row.
+2. Obtain a current release — via a newer channel if one exists, else from
+   source — and re-run the identical probe. This answers the fourth row.
+
+Neither touches game architecture. The substrate remains engine-neutral, and
+no adapter has been written.
