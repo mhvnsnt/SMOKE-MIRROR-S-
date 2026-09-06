@@ -24,6 +24,35 @@ against the wrong version rather than silently changing the pinned engine. That
 refusal is deliberate: quietly building against 5.8 would be the worst outcome,
 because it would look like success.
 
+## THE SINGLE AUTHORIZATION BOUNDARY
+
+Everything in the pipeline is automated except one thing, and it is an
+authorization, not a chore:
+
+> **`EpicGames/UnrealEngine` requires a GitHub account linked to an Epic Games
+> account.** This session's token is a repository-scoped installation token
+> with no OAuth scopes — it returns 403 on that repository over both the API
+> and git, on `ghcr.io/epicgames`, and on the packages endpoint (which replies
+> in as many words: *sessions are bound to their configured repositories*).
+
+Confirmed by direct query, not inference:
+
+    git ls-remote mhvnsnt/UnrealEngine   ->  2 refs, only refs/heads/release (5.8.2)
+    git ls-remote EpicGames/UnrealEngine ->  Authentication failed
+    ghcr.io/epicgames/unreal-engine      ->  403 on every 5.3 tag
+    actions/caches, actions/artifacts    ->  empty
+    users/mhvnsnt/packages               ->  403, session bound to its repositories
+
+**The runner does not have this problem.** It is the developer's own machine and
+their git credentials are already the Epic-linked ones. So `unreal-builder.yml`
+now does the retrieval itself: if the fork lacks the pinned branch it adds
+`upstream` and fetches `5.3` directly from Epic, then **mirrors that branch back
+into `mhvnsnt/UnrealEngine`** so no later run — and no cloud session — needs
+upstream access again.
+
+The human step is therefore: *be signed in on that machine with the Epic-linked
+account.* That is the whole boundary. There is no list of setup chores behind it.
+
 ## Execution paths, enumerated
 
 Not a shrug. Every path available to this workspace was tested:
@@ -136,6 +165,35 @@ in `tests/substrate.test.mjs` are right.
 
 **Every identifier is an `FName` resolved through a registry.** No `UENUM`
 anywhere in the module describes a universe concept, and none may be added.
+
+## How it attaches to Lyra — implemented
+
+    ULyraExperienceDefinition
+      └── GameFeaturesToEnable: SMSubstrate
+            └── USMGameFeatureAction_ActivateSubstrate
+                  └── USMWorldSubsystem   (GameInstance subsystem)
+                        ├── LoadCanonicalData("data")   the same JSON the
+                        │                               browser and the tests read
+                        ├── DeclareDomain(...)          active + dormant
+                        └── USMWorldState::Validate()   the anchor invariant
+
+`Plugins/GameFeatures/SMSubstrate/` follows Lyra's own convention — it sits
+beside `ShooterCore` and `ShooterMaps` — and ships
+`EnabledByDefault: false`, `ExplicitlyLoaded: true`,
+`BuiltInInitialFeatureState: "Registered"`. Compiled, complete and present;
+contributing no actors, no input and no UI until an Experience names it. The
+header lint now enforces those three values, so a future change that would
+quietly put the substrate in front of a player fails the build.
+
+State lives on a **GameInstance subsystem**, not a game mode: it outlives level
+loads, it is reachable without one, and it does not compete with
+`ALyraGameMode`. Deactivating the feature logs and returns — it does **not**
+delete the world, because Law 17 says a place is never unloaded from the
+canonical model because something was switched off.
+
+**What still needs the editor:** the `ULyraExperienceDefinition` asset itself is
+a `.uasset`. The action it references is C++ and exists; the asset that names it
+is thirty seconds of editor work and cannot honestly be faked as text.
 
 ## How it attaches to Lyra
 

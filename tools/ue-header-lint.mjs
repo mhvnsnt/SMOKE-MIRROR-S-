@@ -13,7 +13,23 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, basename } from 'node:path';
 
-const ROOT = 'Plugins/SmokeAndMirrorsSubstrate/Source/SmokeAndMirrorsSubstrate';
+// Every module we author. A Game Feature module is exactly as subject to UHT
+// as the runtime module is, and its API macro differs — so it has to be linted
+// with its own module name rather than assumed to match.
+// Relocatable so tools/ue-header-lint.selftest.mjs can lint a scratch copy with
+// deliberate defects injected. A checker that cannot be shown to fail is worth
+// as little as a test suite that exits 0 on failure.
+const PREFIX = process.env.SM_LINT_ROOT ? process.env.SM_LINT_ROOT.replace(/\/$/, '') + '/' : '';
+const MODULES = [
+  { root: PREFIX + 'Plugins/SmokeAndMirrorsSubstrate/Source/SmokeAndMirrorsSubstrate',
+    uplugin: PREFIX + 'Plugins/SmokeAndMirrorsSubstrate/SmokeAndMirrorsSubstrate.uplugin',
+    api: 'SMOKEANDMIRRORSSUBSTRATE_API' },
+  { root: PREFIX + 'Plugins/GameFeatures/SMSubstrate/Source/SMSubstrateRuntime',
+    uplugin: PREFIX + 'Plugins/GameFeatures/SMSubstrate/SMSubstrate.uplugin',
+    // MinimalAPI classes export only their UClass, which is correct for a
+    // Game Feature action: nothing links against it directly.
+    api: 'SMSUBSTRATERUNTIME_API', allowMinimalApi: true },
+];
 const findings = [];
 const add = (file, rule, msg) => findings.push({ file, rule, msg });
 
@@ -27,8 +43,9 @@ function walk(dir) {
   return out;
 }
 
-const files = walk(ROOT);
+const files = MODULES.flatMap((m) => walk(m.root));
 const headers = files.filter((f) => f.endsWith('.h'));
+const moduleOf = (f) => MODULES.find((m) => f.startsWith(m.root));
 
 // What each header provides, so transitive includes can be resolved.
 const provides = new Map();
@@ -101,6 +118,8 @@ for (const file of headers) {
     ['UBoxComponent', 'Components/BoxComponent.h'],
     ['FRandomStream', 'Math/RandomStream.h'],
     ['AActor', 'GameFramework/Actor.h'],
+    ['UGameFeatureAction', 'GameFeatureAction.h'],
+    ['UGameInstanceSubsystem', 'Subsystems/GameInstanceSubsystem.h'],
   ];
   for (const [type, header] of NEEDS) {
     const used = new RegExp(`\\b${type}\\b`).test(src);
@@ -118,11 +137,16 @@ for (const file of headers) {
   }
 
   // 7. Reflected classes exported from a module need the API macro.
-  for (const m of src.matchAll(/^\s*(?:UCLASS|USTRUCT)\s*\([^)]*\)\s*\n\s*(class|struct)\s+(\w+)/gm)) {
-    if (m[2] !== 'SMOKEANDMIRRORSSUBSTRATE_API') {
+  const mod = moduleOf(file);
+  for (const m of src.matchAll(/^\s*(UCLASS|USTRUCT)\s*\(([^)]*)\)\s*\n\s*(class|struct)\s+(\w+)/gm)) {
+    const [, kind, specifiers, decl, first] = m;
+    // MinimalAPI exports the UClass without exporting every member. It is the
+    // right choice for a type nothing links against, and it is not a mistake.
+    const minimal = /\bMinimalAPI\b/.test(specifiers) && mod?.allowMinimalApi;
+    if (first !== mod?.api && !minimal) {
       const line = src.slice(0, m.index).split('\n').length;
       add(file, 'api-macro-missing',
-        `${m[1]} at line ${line} has no SMOKEANDMIRRORSSUBSTRATE_API — it will not link from another module`);
+        `${decl} at line ${line} has neither ${mod?.api} nor MinimalAPI — it will not link from another module`);
     }
   }
 
@@ -139,15 +163,32 @@ for (const file of headers) {
   }
 }
 
-// 10. Module rules must match the .uplugin module name.
-const uplugin = JSON.parse(readFileSync('Plugins/SmokeAndMirrorsSubstrate/SmokeAndMirrorsSubstrate.uplugin', 'utf8'));
-const buildCs = files.find((f) => f.endsWith('.Build.cs'))
-  || readdirSync(ROOT).find((f) => f.endsWith('.Build.cs'));
-const buildSrc = readFileSync(join(ROOT, 'SmokeAndMirrorsSubstrate.Build.cs'), 'utf8');
-for (const mod of uplugin.Modules) {
-  if (!buildSrc.includes(`class ${mod.Name} : ModuleRules`)) {
-    add('SmokeAndMirrorsSubstrate.Build.cs', 'module-name-mismatch',
-      `.uplugin declares module "${mod.Name}" but no matching ModuleRules class was found`);
+// 10. Every module a .uplugin declares must have matching ModuleRules, and a
+//     Game Feature must ship in the dormant state Law 16 depends on.
+for (const m of MODULES) {
+  const uplugin = JSON.parse(readFileSync(m.uplugin, 'utf8'));
+  for (const decl of uplugin.Modules) {
+    const buildPath = join(m.root, `${decl.Name}.Build.cs`);
+    let buildSrc = '';
+    try { buildSrc = readFileSync(buildPath, 'utf8'); }
+    catch { add(m.uplugin, 'module-rules-missing', `no ${decl.Name}.Build.cs for declared module "${decl.Name}"`); continue; }
+    if (!buildSrc.includes(`class ${decl.Name} : ModuleRules`)) {
+      add(buildPath, 'module-name-mismatch',
+        `.uplugin declares module "${decl.Name}" but no matching ModuleRules class was found`);
+    }
+  }
+  // LAW 16 — retained is not activated. A plugin that ships enabled would put
+  // actors and UI in front of a player who has taken no step in the dark.
+  if (uplugin.EnabledByDefault !== false) {
+    add(m.uplugin, 'law-16-enabled-by-default', 'EnabledByDefault must be false — retained is not activated');
+  }
+  if (uplugin.ExplicitlyLoaded !== true) {
+    add(m.uplugin, 'law-16-not-explicitly-loaded', 'ExplicitlyLoaded must be true');
+  }
+  if (uplugin.Modules.some((d) => d.Type === 'Runtime') && m.uplugin.includes('GameFeatures')
+      && uplugin.BuiltInInitialFeatureState !== 'Registered') {
+    add(m.uplugin, 'game-feature-state',
+      'a Game Feature must ship BuiltInInitialFeatureState: "Registered"');
   }
 }
 

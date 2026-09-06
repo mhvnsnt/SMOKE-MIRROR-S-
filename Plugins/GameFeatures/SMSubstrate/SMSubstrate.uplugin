@@ -1,0 +1,30 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1",
+  "FriendlyName": "SM Substrate",
+  "Description": "Game Feature that activates the Smoke & Mirrors world substrate. Named by a Lyra Experience; contributes nothing until it is.",
+  "Category": "Smoke & Mirrors",
+  "CreatedBy": "Smoke & Mirrors",
+  "CanContainContent": true,
+  "IsBetaVersion": false,
+  "Installed": false,
+
+  "EnabledByDefault": false,
+  "ExplicitlyLoaded": true,
+  "BuiltInInitialFeatureState": "Registered",
+
+  "Modules": [
+    {
+      "Name": "SMSubstrateRuntime",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ],
+
+  "Plugins": [
+    { "Name": "ModularGameplay", "Enabled": true },
+    { "Name": "GameFeatures", "Enabled": true },
+    { "Name": "SmokeAndMirrorsSubstrate", "Enabled": true }
+  ]
+}

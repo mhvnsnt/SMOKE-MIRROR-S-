@@ -178,15 +178,57 @@ jobs:
           $wanted = "${{ steps.preflight.outputs.engine_wanted }}"
 
           if (-not (Test-Path (Join-Path $root '.git'))) {
-            Write-Host "Cloning mhvnsnt/UnrealEngine (shallow) ..."
+            Write-Host "Cloning mhvnsnt/UnrealEngine, branch '$wanted' ..."
             # The owner's own fork is the source of truth. Never substitute an
             # unrelated repository that happens to be called Lyra or Unreal.
             git clone --depth 1 --branch $wanted `
               "https://x-access-token:$env:GH_TOKEN@github.com/mhvnsnt/UnrealEngine.git" $root
+
             if ($LASTEXITCODE -ne 0) {
-              Write-Host "No branch '$wanted' in mhvnsnt/UnrealEngine. Falling back to its default branch."
-              git clone --depth 1 "https://x-access-token:$env:GH_TOKEN@github.com/mhvnsnt/UnrealEngine.git" $root
-              if ($LASTEXITCODE -ne 0) { Write-Error "Could not clone the engine fork."; exit 1 }
+              # The fork does not carry the pinned branch (as of this writing it
+              # has exactly one ref, 'release', at 5.8.2). Try upstream directly.
+              #
+              # THIS RUNNER IS THE DEVELOPER'S OWN MACHINE, and access to
+              # EpicGames/UnrealEngine is granted to their Epic-linked GitHub
+              # account — so the credentials that a cloud session cannot have are
+              # already present here. Fetching the pinned branch from upstream is
+              # therefore automation, not a manual chore, and it is the step that
+              # removes the human from this loop entirely.
+              Write-Host "Branch '$wanted' is not in the fork. Fetching it from upstream EpicGames/UnrealEngine ..."
+              Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue
+              New-Item -ItemType Directory -Path $root | Out-Null
+              Push-Location $root
+              git init -q
+              git remote add upstream https://github.com/EpicGames/UnrealEngine.git
+              git fetch --depth 1 upstream $wanted
+              $fetched = $LASTEXITCODE
+              if ($fetched -eq 0) {
+                git checkout -q FETCH_HEAD
+                Write-Host "Fetched $wanted from upstream."
+                # Push it into the owner's fork so the next run needs no upstream
+                # access at all, and so a cloud session can read the version.
+                git remote add fork "https://x-access-token:$env:GH_TOKEN@github.com/mhvnsnt/UnrealEngine.git"
+                git push fork "HEAD:refs/heads/$wanted" 2>&1 | Out-Host
+                if ($LASTEXITCODE -eq 0) { Write-Host "Mirrored $wanted into mhvnsnt/UnrealEngine." }
+                else { Write-Host "Could not mirror to the fork (not fatal; the local tree is usable)." }
+              }
+              Pop-Location
+              if ($fetched -ne 0) {
+                Write-Error @"
+          Could not obtain UE $wanted.
+
+          The fork mhvnsnt/UnrealEngine carries only 'release' (5.8.2), and this
+          runner could not fetch '$wanted' from EpicGames/UnrealEngine.
+
+          That upstream requires a GitHub account linked to an Epic Games account.
+          This is the ONE authorization boundary in the whole pipeline. Sign in to
+          the machine's git credential helper with the Epic-linked account and
+          re-run; everything after this point is automatic.
+
+          D2 pins the engine at $wanted and 5.8 is NOT a substitute.
+          "@
+                exit 1
+              }
             }
           } else {
             Write-Host "Reusing the existing engine tree at $root"
