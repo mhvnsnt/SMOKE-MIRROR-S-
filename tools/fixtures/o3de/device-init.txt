@@ -1,0 +1,8 @@
+# NOT CAPTURED. This fixture is SYNTHETIC and marked as such deliberately.
+# No run has yet produced RHI device initialisation, so there is no real output
+# to test against. These lines are a hypothesis about what it would look like,
+# and the self-test asserts only that the DEVICE pattern would fire on them --
+# it does NOT assert that O3DE emits these strings, because nobody has seen it.
+# When a real device init is captured, this file is replaced with the real text.
+RHISystem: Initializing RHI
+RHI::Device created for null backend

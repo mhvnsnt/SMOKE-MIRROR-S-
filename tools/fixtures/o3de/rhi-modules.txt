@@ -1,0 +1,8 @@
+# captured: run 34038086434, AssetProcessorBatch --project-path <proj> --rhi=null, exit 1
+AssetProcessor: AssetProcessor will process assets from project root /home/runner/work/_temp/o3de-rhi-probe/RhiProbe.
+AssetBuilder: Module: Attempting to load module:/snap/o3de/17/23.10.3/bin/Linux/profile/Default/libAtom_RHI.Private.so
+AssetBuilder: Module: Success!
+AssetBuilder: Module: Attempting to load module:/snap/o3de/17/23.10.3/bin/Linux/profile/Default/libAtom_RHI_DX12.Builders.so
+AssetBuilder: Module: Success!
+AssetBuilder: Module: Attempting to load module:/snap/o3de/17/23.10.3/bin/Linux/profile/Default/libAtom_RHI_Metal.Builders.so
+AssetBuilder: Module: Success!

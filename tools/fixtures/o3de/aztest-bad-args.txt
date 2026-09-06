@@ -1,0 +1,8 @@
+# captured: run 34038858461, AzTestRunner --project-path <proj> --rhi=null, exit 102
+cwd = /home/runner/work/SMOKE-MIRROR-S-/SMOKE-MIRROR-S-
+LIB: --project-path
+Loading: --project-path
+Fail to open shared library: --project-path.so
+Error from dlopen(): --project-path.so: cannot open shared object file: No such file or directory
+FAILED to load library: --project-path
+Returning code: 102

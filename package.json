@@ -13,7 +13,8 @@
     "derive:families": "node tools/generate-color-families.mjs > data/palette-families.json",
     "lint:ue": "node tools/ue-header-lint.mjs",
     "test:parity": "node tools/cpp-parity/run.mjs",
-    "lint:ue:selftest": "node tools/ue-header-lint.selftest.mjs"
+    "lint:ue:selftest": "node tools/ue-header-lint.selftest.mjs",
+    "probe:selftest": "bash tools/probe-classify.selftest.sh"
   },
   "dependencies": {
     "@react-three/drei": "^9.96.1",

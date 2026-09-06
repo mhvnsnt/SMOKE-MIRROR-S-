@@ -209,6 +209,9 @@ jobs:
       - name: Substrate tests
         run: node --test tests/substrate.test.mjs tests/physics-seam.test.mjs
 
+      - name: Probe classifier self-test
+        run: bash tools/probe-classify.selftest.sh
+
       # The UE module cannot be compiled here — see UE-IMPLEMENTATION-MAP.md —
       # but these two checks cover the part of it that does not need an engine,
       # and they run on every push rather than waiting for a build machine.

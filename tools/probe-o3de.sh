@@ -30,6 +30,12 @@ set -uo pipefail
 ART="${ART_DIR:-/tmp/o3de-probe}"
 mkdir -p "$ART"
 
+# Classification patterns live in ONE place, shared with
+# tools/probe-classify.selftest.sh, which exercises each of them against real
+# captured O3DE output. Two copies would drift, and a drifted classifier
+# reports verdicts its evidence does not support.
+. "$(dirname "$0")/probe-patterns.sh"
+
 # Fail-closed is a property of the WHOLE script, not just of its stages. If it
 # dies anywhere — an unset variable, a bad path, a signal — the run must still
 # say so in the same classified vocabulary rather than exiting silently and
@@ -369,7 +375,12 @@ say "stage 5 — headless execution — THE GATE"
 # Qt names its own remedy in the failure above. `minimal` is confirmed present
 # on this snap; `offscreen` is preferred where it exists, so ask for it with a
 # fallback rather than hardcoding one.
-export QT_QPA_PLATFORM="offscreen:minimal"
+# The engine named its own remedy in run 34036480265:
+#   "Available platform plugins are: minimal, xcb."
+# offscreen is NOT among them, and Qt's colon separates a platform from its
+# OPTIONS, not a fallback list — so "offscreen:minimal" asked for a plugin this
+# build does not ship. That was a guess made with the answer already in the log.
+export QT_QPA_PLATFORM="minimal"
 export QT_QPA_FONTDIR="${QT_QPA_FONTDIR:-/usr/share/fonts}"
 
 # AssetProcessorBatch and AssetBuilder are batch tools by design; Editor
@@ -405,7 +416,7 @@ while IFS= read -r BIN; do
 
   # A Qt platform-plugin abort is a harness problem, not an engine verdict.
   # Record it and move to the next candidate rather than ending the run.
-  if grep -qiE 'qt\.qpa|could not connect to display|no qt platform plugin|failed to start because no qt' "$OUT"; then
+  if grep -qiE "$P_QT" "$OUT"; then
     echo "      -> Qt display failure, not an engine result; trying next candidate"
     QT_ONLY_FAILURES=$((QT_ONLY_FAILURES + 1))
     continue
@@ -430,8 +441,7 @@ while IFS= read -r BIN; do
   #
   # These are AzCore/O3DE framework internals. They appear only if the
   # component application actually initialised and ran.
-  FRAMEWORK='ComponentApplicationLifecycle|BatchApplicationManager|SettingsRegistry|AzFramework|AzCore|AZ::|Trace::(Error|Warning|Assert)|AssetProcessor:|--regset|--project-path'
-  if [ "$NB" -gt 0 ] && grep -qE "$FRAMEWORK" "$OUT"; then
+  if [ "$NB" -gt 0 ] && grep -qE "$P_FRAMEWORK" "$OUT"; then
     # Record what was and was not exercised, because a nonzero exit here is a
     # deliberate refusal (no project supplied), not a crash — and the RHI path
     # is NOT reached when the binary stops at project resolution.
@@ -533,9 +543,7 @@ echo "  project path: $PROJ (created=$PROJECT_MADE)"
 # target platform (DX12 and Metal load on Linux, which is the tell) and never
 # creates a device. The Editor is the binary that would.
 : > "$ART/rhi-lines.txt"
-RHI_MODULES=0
-RHI_DEVICE=0
-RHI_REFUSED=0
+RHI_MODULES=0; RHI_DEVICE=0; RHI_NULL=0; RHI_REAL=0; RHI_REFUSED=0; BAD_ARGS=0
 
 try_rhi() {
   local bin="$1" label="$2"; shift 2
@@ -546,38 +554,63 @@ try_rhi() {
   local nb; nb=$(stat -c%s "$ART/rhi.$label.out" 2>/dev/null || echo 0)
   echo "      exit=$rc, ${nb} bytes"
 
-  # Record every RHI-mentioning line as evidence rather than trusting one regex.
-  grep -iE 'rhi|atom|device|vulkan|renderer' "$ART/rhi.$label.out" 2>/dev/null \
-    | head -60 | sed "s/^/[$label] /" >> "$ART/rhi-lines.txt"
+  grep -iE "$P_EVIDENCE" "$ART/rhi.$label.out" 2>/dev/null \
+    | head -60 | sed "s/^/[$label] /" >> "$ART/rhi-lines.txt" || true
 
-  # Module load — real, but it is the BUILDER side. Not a device.
-  grep -qE 'libAtom_RHI[^[:space:]]*\.so' "$ART/rhi.$label.out" && RHI_MODULES=1
-  # Device / system initialisation — the thing that actually answers the row.
-  grep -qiE 'RHISystem|RHI::Device|creating.*rhi.*device|null.*device.*(created|initialis|initializ)|device.*created.*null|RHI \[null\]|selected rhi|rhi backend.*null' \
-    "$ART/rhi.$label.out" && RHI_DEVICE=1
-  # An explicit refusal outranks everything above.
-  grep -qiE 'no (compatible )?(gpu|vulkan|physical device)|failed to (create|initialize|initialise) (a )?(device|rhi|vulkan)|no supported rhi|unable to create.*device' \
-    "$ART/rhi.$label.out" && RHI_REFUSED=1
+  grep -qE  "$P_RHI_MODULES" "$ART/rhi.$label.out" && RHI_MODULES=1
+  grep -qiE "$P_RHI_DEVICE"  "$ART/rhi.$label.out" && RHI_DEVICE=1
+  grep -qiE "$P_RHI_NULL"    "$ART/rhi.$label.out" && RHI_NULL=1
+  grep -qiE "$P_RHI_REAL"    "$ART/rhi.$label.out" && RHI_REAL=1
+  grep -qiE "$P_RHI_REFUSED" "$ART/rhi.$label.out" && RHI_REFUSED=1
+  # Our own mistake must never be filed as an engine result.
+  if grep -qiE "$P_BAD_ARGS" "$ART/rhi.$label.out"; then
+    BAD_ARGS=1
+    echo "      -> the probe passed arguments this binary does not accept; HARNESS DEFECT, not an engine result"
+  fi
   sed -n '1,8p' "$ART/rhi.$label.out" | sed 's/^/      | /'
+  return 0
 }
 
 try_rhi "$RUNTIME_BIN" "assetproc"
 try_rhi "$BINDIR/Editor" "editor" --autotest-mode
-try_rhi "$BINDIR/AzTestRunner" "aztest"
+# AzTestRunner is deliberately NOT invoked. Run 34038858461 passed it
+# --project-path and it answered "Fail to open shared library:
+# --project-path.so" — it takes a LIBRARY as its first argument and is a unit
+# test runner, not a renderer. That was my error, and the honest fix is to stop
+# calling it rather than to keep calling it with better-looking arguments.
 
-echo "  RHI evidence: modules=$RHI_MODULES device=$RHI_DEVICE refused=$RHI_REFUSED"
+# THE LADDER. Five distinguishable states, because collapsing them is how a
+# probe reports more than it measured:
+#
+#   1  O3DE starts                     framework output          (stage 5)
+#   2  RHI modules load                libAtom_RHI*.so           builder side
+#   3  device initialises on NULL      the row that matters
+#   4  device initialises on a REAL    would mean --rhi=null was ignored
+#   5  exits without any device        ran fine, rendered nothing
+LADDER=1
+[ "$RHI_MODULES" = "1" ] && LADDER=2
+[ "$RHI_DEVICE" = "1" ] && [ "$RHI_NULL" = "1" ] && LADDER=3
+[ "$RHI_DEVICE" = "1" ] && [ "$RHI_REAL" = "1" ] && LADDER=4
+echo "  RHI ladder: level=$LADDER (modules=$RHI_MODULES device=$RHI_DEVICE null=$RHI_NULL real=$RHI_REAL refused=$RHI_REFUSED bad_args=$BAD_ARGS)"
 echo "  $(wc -l < "$ART/rhi-lines.txt") RHI-related lines recorded"
+{ echo "ladder=$LADDER"; echo "modules=$RHI_MODULES"; echo "device=$RHI_DEVICE"
+  echo "null=$RHI_NULL"; echo "real=$RHI_REAL"; echo "refused=$RHI_REFUSED"
+  echo "bad_args=$BAD_ARGS"; } > "$ART/rhi-ladder.txt"
 
 if [ "$RHI_REFUSED" = "1" ]; then
-  finish 10 "HEADLESS_FAILURE" "O3DE ${O3DE_VER:-unknown} runtime executes headlessly (stage 5, AVAILABLE) but its RHI REFUSED GPU-less operation with a real registered project: see rhi-lines.txt. --rhi=null does not yield a usable rendering runtime on free hosted infrastructure. This is a genuine engine result, not a harness defect"
+  finish 10 "HEADLESS_FAILURE" "O3DE ${O3DE_VER:-unknown} runtime executes headlessly (stage 5, AVAILABLE) but its RHI REFUSED GPU-less operation against a real registered project: see rhi-lines.txt. --rhi=null does not yield a usable rendering runtime on free hosted infrastructure. This is a genuine engine result, not a harness defect"
 fi
 
-if [ "$RHI_DEVICE" = "1" ]; then
-  finish 0 "PASS" "O3DE ${O3DE_VER:-unknown}: runtime execution AVAILABLE and an RHI DEVICE was initialised with the null backend on ${CORES} cores with no GPU and no display, against a real registered project. Both rows are answered for this build. This remains a statement about ${O3DE_VER:-23.10.3} only; current-release viability is separate and unanswered"
+if [ "$LADDER" = "4" ]; then
+  finish 30 "PROBE_FAILURE" "an RHI device initialised on a REAL backend, which means --rhi=null was not honoured. That answers a different question from the one asked, so it is not reported as headless viability. See rhi-lines.txt"
 fi
 
-if [ "$RHI_MODULES" = "1" ]; then
-  finish 0 "PASS" "O3DE ${O3DE_VER:-unknown}: runtime execution AVAILABLE (stage 5). RHI MODULES load successfully headlessly — libAtom_RHI*.so, including the DX12 and Metal BUILDER modules, which load on Linux because they compile shaders per target platform. That is the asset-build side of the RHI, and it is NOT a rendering device. No device initialisation was observed, so headless RENDERING remains UNPROVEN. See rhi-lines.txt for every RHI line the run produced"
+if [ "$LADDER" = "3" ]; then
+  finish 0 "PASS" "O3DE ${O3DE_VER:-unknown}: LADDER LEVEL 3 — an RHI device initialised on the NULL backend, headlessly, on ${CORES} cores with no GPU and no display, against a real registered project. Runtime execution AND headless rendering-path initialisation are both answered for this build. This remains a statement about ${O3DE_VER:-23.10.3} only; current-release viability is separate and unanswered"
 fi
 
-finish 0 "PASS" "O3DE ${O3DE_VER:-unknown}: runtime execution AVAILABLE (stage 5, $RUNTIME_BIN). Stage 6 created a project (created=$PROJECT_MADE) but observed no RHI activity at all — see rhi-lines.txt and bin-inventory.txt. Rendering remains UNAVAILABLE and unproven; do not read this as evidence either way about headless rendering"
+if [ "$LADDER" = "2" ]; then
+  finish 0 "PASS" "O3DE ${O3DE_VER:-unknown}: LADDER LEVEL 2 — runtime execution AVAILABLE and RHI MODULES load headlessly (libAtom_RHI*.so, including the DX12 and Metal BUILDER modules, which load on Linux because they compile shaders per target platform). That is the asset-build side of the RHI and it is NOT a rendering device. No device initialisation was observed on any candidate, so headless RENDERING remains UNPROVEN. bad_args=$BAD_ARGS. See rhi-lines.txt and rhi-ladder.txt"
+fi
+
+finish 0 "PASS" "O3DE ${O3DE_VER:-unknown}: LADDER LEVEL 1 — runtime execution AVAILABLE (stage 5, $RUNTIME_BIN). Stage 6 created a registered project (created=$PROJECT_MADE) but observed no RHI activity at all — see rhi-lines.txt and bin-inventory.txt. Rendering remains UNAVAILABLE and unproven; do not read this as evidence either way about headless rendering"

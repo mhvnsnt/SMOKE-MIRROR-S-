@@ -1,0 +1,6 @@
+# captured: run 34037067638, AssetProcessorBatch --rhi=null --help, exit 1
+Application: Couldn't find a valid asset cache folder after 128 attempts. Setting cache folder to /snap/o3de/17/23.10.3/bin/Linux/profile/Default/user/Cache
+AssetProcessor: Trace::Error
+ /data/workspace/o3de/Code/Tools/AssetProcessor/native/utilities/BatchApplicationManager.cpp(70): 'virtual void BatchApplicationManager::OnErrorMessage(const char *)'
+AssetProcessor: Path '/snap/o3de/17/23.10.3/bin/Linux/profile/Default' is not a valid project path.
+ComponentApplicationLifecycle: Cannot signal event FileIOUnavailable because it is not a field of object "/O3DE/Application/LifecycleEvents"
