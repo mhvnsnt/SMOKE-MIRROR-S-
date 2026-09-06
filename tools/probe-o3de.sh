@@ -473,14 +473,31 @@ fi
 PROJ="$WORK/RhiProbe"
 PROJECT_MADE=0
 if [ -n "$CLI" ]; then
+  # Run 34038086434 created a project successfully but logged:
+  #   [ERROR] o3de.cmake: Engine with identifier o3de-sdk==2.2.2 is not registered.
+  # An unregistered engine cannot be resolved by a project, so register it
+  # first. This is the snap's own CLI naming its own missing prerequisite.
+  echo "  registering the engine"
+  set +e
+  timeout 180 "$CLI" register --this-engine > "$ART/register.log" 2>&1
+  echo "    exit=$?"; sed -n '1,6p' "$ART/register.log" | sed 's/^/    | /'
+  set -e
+
   echo "  creating disposable project at $PROJ"
   set +e
   timeout 300 "$CLI" create-project --project-path "$PROJ" --project-name RhiProbe \
     > "$ART/create-project.log" 2>&1
   CPRC=$?
   set -e
-  echo "    exit=$CPRC"; sed -n '1,10p' "$ART/create-project.log" | sed 's/^/    | /'
+  echo "    exit=$CPRC"; grep -iE 'error|warn|registered' "$ART/create-project.log" | head -6 | sed 's/^/    | /'
   [ -f "$PROJ/project.json" ] && PROJECT_MADE=1
+
+  if [ "$PROJECT_MADE" = "1" ]; then
+    set +e
+    timeout 180 "$CLI" register --project-path "$PROJ" > "$ART/register-project.log" 2>&1
+    echo "  registered project: exit=$?"
+    set -e
+  fi
 fi
 
 if [ "$PROJECT_MADE" = "0" ]; then
@@ -489,29 +506,59 @@ if [ "$PROJECT_MADE" = "0" ]; then
 fi
 echo "  project path: $PROJ (created=$PROJECT_MADE)"
 
-# Now re-run the runtime binary WITH a project, so it can get past asset
-# resolution and reach a rendering decision.
-echo "  [rhi] $RUNTIME_BIN --project-path $PROJ --rhi=null"
-set +e
-timeout 600 "$RUNTIME_BIN" --project-path "$PROJ" --rhi=null \
-  > "$ART/rhi.out" 2>&1
-RHIRC=$?
-set -e
-RNB=$(stat -c%s "$ART/rhi.out" 2>/dev/null || echo 0)
-echo "    exit=$RHIRC, ${RNB} bytes"
-sed -n '1,25p' "$ART/rhi.out" 2>/dev/null | sed 's/^/    | /'
+# Try each binary that could plausibly reach a rendering decision, in order of
+# how likely it is to create a DEVICE rather than merely load builder modules.
+# AssetProcessorBatch compiles assets; it loads RHI *builder* modules for every
+# target platform (DX12 and Metal load on Linux, which is the tell) and never
+# creates a device. The Editor is the binary that would.
+: > "$ART/rhi-lines.txt"
+RHI_MODULES=0
+RHI_DEVICE=0
+RHI_REFUSED=0
 
-# Classify what the RHI actually did. These are ordered: an explicit refusal is
-# a real verdict and outranks "we saw the word rhi somewhere".
-if grep -qiE 'no (compatible )?(gpu|vulkan|physical device)|failed to (create|initialize|initialise) (a )?(device|rhi|vulkan)|no supported rhi|rhi.*not supported|unable to create.*device' "$ART/rhi.out"; then
-  finish 10 "HEADLESS_FAILURE" "O3DE ${O3DE_VER:-unknown} runtime executes headlessly (stage 5, AVAILABLE) but its RHI REFUSED GPU-less operation with a real project: see rhi.out. --rhi=null does not yield a usable rendering runtime on free hosted infrastructure. This is a genuine engine result, not a harness defect"
+try_rhi() {
+  local bin="$1" label="$2"; shift 2
+  [ -x "$bin" ] || { echo "  [$label] not present, skipping"; return; }
+  echo "  [$label] $(basename "$bin") --project-path <proj> --rhi=null $*"
+  set +e
+  timeout 600 "$bin" --project-path "$PROJ" --rhi=null "$@" > "$ART/rhi.$label.out" 2>&1
+  local rc=$?
+  set -e
+  local nb; nb=$(stat -c%s "$ART/rhi.$label.out" 2>/dev/null || echo 0)
+  echo "      exit=$rc, ${nb} bytes"
+
+  # Record every RHI-mentioning line as evidence rather than trusting one regex.
+  grep -iE 'rhi|atom|device|vulkan|renderer' "$ART/rhi.$label.out" 2>/dev/null \
+    | head -60 | sed "s/^/[$label] /" >> "$ART/rhi-lines.txt"
+
+  # Module load — real, but it is the BUILDER side. Not a device.
+  grep -qE 'libAtom_RHI[^[:space:]]*\.so' "$ART/rhi.$label.out" && RHI_MODULES=1
+  # Device / system initialisation — the thing that actually answers the row.
+  grep -qiE 'RHISystem|RHI::Device|creating.*rhi.*device|null.*device.*(created|initialis|initializ)|device.*created.*null|RHI \[null\]|selected rhi|rhi backend.*null' \
+    "$ART/rhi.$label.out" && RHI_DEVICE=1
+  # An explicit refusal outranks everything above.
+  grep -qiE 'no (compatible )?(gpu|vulkan|physical device)|failed to (create|initialize|initialise) (a )?(device|rhi|vulkan)|no supported rhi|unable to create.*device' \
+    "$ART/rhi.$label.out" && RHI_REFUSED=1
+  sed -n '1,8p' "$ART/rhi.$label.out" | sed 's/^/      | /'
+}
+
+try_rhi "$RUNTIME_BIN" "assetproc"
+try_rhi "$BINDIR/Editor" "editor" --autotest-mode
+try_rhi "$BINDIR/AzTestRunner" "aztest"
+
+echo "  RHI evidence: modules=$RHI_MODULES device=$RHI_DEVICE refused=$RHI_REFUSED"
+echo "  $(wc -l < "$ART/rhi-lines.txt") RHI-related lines recorded"
+
+if [ "$RHI_REFUSED" = "1" ]; then
+  finish 10 "HEADLESS_FAILURE" "O3DE ${O3DE_VER:-unknown} runtime executes headlessly (stage 5, AVAILABLE) but its RHI REFUSED GPU-less operation with a real registered project: see rhi-lines.txt. --rhi=null does not yield a usable rendering runtime on free hosted infrastructure. This is a genuine engine result, not a harness defect"
 fi
 
-RHI_INIT=0
-grep -qiE 'rhi.*(null|initialis|initializ|registered|loaded)|null.*(rhi|device|renderer)|AZ::RHI|RHISystem|shader.*platform' "$ART/rhi.out" && RHI_INIT=1
-
-if [ "$RHI_INIT" = "1" ]; then
-  finish 0 "PASS" "O3DE ${O3DE_VER:-unknown}: runtime execution AVAILABLE and the RHI path was REACHED with a real project (created=$PROJECT_MADE, exit $RHIRC) on ${CORES} cores with no GPU and no display. Both stage-5 and stage-6 rows are answered for this build. This remains a statement about 23.10.3 only; current-release viability is a separate, unanswered question"
+if [ "$RHI_DEVICE" = "1" ]; then
+  finish 0 "PASS" "O3DE ${O3DE_VER:-unknown}: runtime execution AVAILABLE and an RHI DEVICE was initialised with the null backend on ${CORES} cores with no GPU and no display, against a real registered project. Both rows are answered for this build. This remains a statement about ${O3DE_VER:-23.10.3} only; current-release viability is separate and unanswered"
 fi
 
-finish 0 "PASS" "O3DE ${O3DE_VER:-unknown}: runtime execution AVAILABLE (stage 5, $RUNTIME_BIN, AzCore internals, ${CORES} cores, no GPU/display). RHI still NOT REACHED at stage 6 (project created=$PROJECT_MADE, exit $RHIRC, ${RNB} bytes) — see rhi.out and bin-inventory.txt for what this build actually ships. Rendering remains UNAVAILABLE and unproven; do not read this as evidence either way about headless rendering"
+if [ "$RHI_MODULES" = "1" ]; then
+  finish 0 "PASS" "O3DE ${O3DE_VER:-unknown}: runtime execution AVAILABLE (stage 5). RHI MODULES load successfully headlessly — libAtom_RHI*.so, including the DX12 and Metal BUILDER modules, which load on Linux because they compile shaders per target platform. That is the asset-build side of the RHI, and it is NOT a rendering device. No device initialisation was observed, so headless RENDERING remains UNPROVEN. See rhi-lines.txt for every RHI line the run produced"
+fi
+
+finish 0 "PASS" "O3DE ${O3DE_VER:-unknown}: runtime execution AVAILABLE (stage 5, $RUNTIME_BIN). Stage 6 created a project (created=$PROJECT_MADE) but observed no RHI activity at all — see rhi-lines.txt and bin-inventory.txt. Rendering remains UNAVAILABLE and unproven; do not read this as evidence either way about headless rendering"
