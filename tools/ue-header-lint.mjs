@@ -163,6 +163,53 @@ for (const file of headers) {
   }
 }
 
+// 9b. A DECLARATION WITH NO DEFINITION.
+//     UHT will not catch this and neither will a header review: it surfaces as
+//     an unresolved-external link error after the whole module has compiled,
+//     which is the most expensive moment to find it. It has already bitten this
+//     module twice.
+for (const m of MODULES) {
+  const modFiles = walk(m.root);
+  const cpp = modFiles.filter((f) => f.endsWith('.cpp')).map((f) => readFileSync(f, 'utf8')).join('\n');
+
+  for (const file of modFiles.filter((f) => f.endsWith('.h'))) {
+    const src = readFileSync(file, 'utf8');
+    // Track which class each declaration belongs to.
+    let current = null;
+    for (const line of src.split('\n')) {
+      const cls = line.match(/^\s*(?:class|struct)\s+(?:\w+_API\s+)?(\w+)\s*(?::|$)/);
+      if (cls) { current = cls[1]; continue; }
+      if (!current) continue;
+
+      // A member declaration: a RETURN TYPE, then a name, then parentheses,
+      // ending in ';' with no inline body. Requiring the return type is what
+      // stops a statement inside a body — checkf(...); — from being read as a
+      // declaration, which was this rule's first false positive.
+      const withType = line.match(/^\s*(?:static\s+|virtual\s+|explicit\s+|inline\s+)*[A-Za-z_][\w:<>,&*\s]*?[\w>&*]\s+(\w+)\s*\([^;{]*\)\s*(?:const\s*)?(?:override\s*)?;\s*$/);
+      // Constructors and destructors have no return type, and a missing body
+      // for either is the same link error.
+      const ctor = line.match(new RegExp(`^\\s*(?:explicit\\s+)?(~?${current})\\s*\\([^;{]*\\)\\s*;\\s*$`));
+      const decl = withType || ctor;
+      if (!decl) continue;
+      const name = decl[1];
+
+      // Not a definition problem: pure virtuals, defaults, deletes, inline
+      // bodies, typedefs, and the reflection macros.
+      if (/=\s*(0|default|delete)/.test(line)) continue;
+      if (/\b(GENERATED_BODY|UPROPERTY|DECLARE_|IMPLEMENT_|friend|typedef|using)\b/.test(line)) continue;
+      const escaped = name.replace('~', '\\~');
+      const defined = new RegExp(`\\b${current}::${escaped}\\s*\\(`).test(cpp)
+        // An inline body elsewhere in the same header also counts.
+        || new RegExp(`\\b${escaped}\\s*\\([^;]*\\)[^;]*\\{`).test(src);
+
+      if (!defined) {
+        add(file, 'declared-but-not-defined',
+          `${current}::${name}() is declared with no definition in this module — unresolved external at link time`);
+      }
+    }
+  }
+}
+
 // 10. Every module a .uplugin declares must have matching ModuleRules, and a
 //     Game Feature must ship in the dormant state Law 16 depends on.
 for (const m of MODULES) {

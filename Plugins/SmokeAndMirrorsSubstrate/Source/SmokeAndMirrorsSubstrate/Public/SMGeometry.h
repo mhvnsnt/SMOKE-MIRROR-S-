@@ -98,6 +98,13 @@ struct SMOKEANDMIRRORSSUBSTRATE_API FSMPlaneOpposition
 	UPROPERTY(BlueprintReadOnly, Category = "Geometry") float Oblique = 0.f;
 
 	UPROPERTY(BlueprintReadOnly, Category = "Geometry") int32 Measured = 0;
+
+	/** Most and least beam-aligned face normal found. MinAlign starts at 1 so
+	 *  the first measurement lowers it; starting at 0 would report every
+	 *  composition as maximally opposed, which is a lie in the safe direction. */
+	UPROPERTY(BlueprintReadOnly, Category = "Geometry") float MaxAlign = 0.f;
+	UPROPERTY(BlueprintReadOnly, Category = "Geometry") float MinAlign = 1.f;
+	UPROPERTY(BlueprintReadOnly, Category = "Geometry") float Spread = 0.f;
 };
 
 UCLASS()

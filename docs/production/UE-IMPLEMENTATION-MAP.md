@@ -195,6 +195,29 @@ canonical model because something was switched off.
 a `.uasset`. The action it references is C++ and exists; the asset that names it
 is thirty seconds of editor work and cannot honestly be faked as text.
 
+## The runtime proof is written and waiting
+
+`SMSubstrateAutomationTests.cpp` runs inside the real editor, against the real
+module, and checks the same invariants `tests/substrate.test.mjs` checks in
+JavaScript — deliberately, so the two runtimes cannot quietly diverge:
+
+| Test | Proves |
+| --- | --- |
+| `Colour.AnchorsSurviveTheEngine` | all four anchors round-trip through the engine's own path; invalid input yields a defined fallback, never a silent black |
+| `Colour.BlueEscalationIsContinuous` | no NaN anywhere on the path, and luminance is monotonic — the case `FMath::Pow` would have broken |
+| `Law4.VisibilityAndSolidityAreIndependent` | a fully invisible material is exactly as solid as a floodlit one |
+| `Law17.TheComplexIsAnAnchorNotAPhase` | discovering an outer world gains the complex six roles and takes none away; the path home is physical; no lifecycle state is terminal; the world never labels what a player made |
+| `Substrate.OpenByConstruction` | a colour kind and a condition that did not exist, registered at runtime and used — and an unregistered kind reported rather than crashed on |
+| `Substrate.InteractionChainAndPersistence` | colour → material → geometry → space, with a surface transforming light rather than receiving a coloured lamp, and the region keeping its seed, its history and its way home |
+
+`unreal-builder.yml` in `compile_plugin` mode compiles, then runs these with
+`-nullrhi` (no GPU: the substrate must not need one, per Law 8), parses
+`index.json`, **fails if any test fails and equally if none ran** — a green
+result from an empty queue would be meaningless — and uploads the report as an
+artifact.
+
+So the single dispatch produces the proof, not just a compile.
+
 ## How it attaches to Lyra
 
 The substrate is a **runtime module**, not a game mode. Lyra's entry point is

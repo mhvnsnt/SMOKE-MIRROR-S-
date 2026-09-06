@@ -46,6 +46,10 @@ const DEFECTS = [
       (d) => { d.ExplicitlyLoaded = false; }) },
   { rule: 'game-feature-state', apply: () => editJson(`${GF}/SMSubstrate.uplugin`,
       (d) => { d.BuiltInInitialFeatureState = 'Active'; }) },
+  { rule: 'declared-but-not-defined', apply: () => edit(`${SUB}/Private/SMOptics.cpp`,
+      (s) => { const i = s.indexOf('FSMRay ASMLightEmitter::BuildGameplayRay');
+               const j = s.indexOf('ASMPhotonReceptor::ASMPhotonReceptor');
+               return s.slice(0, i) + s.slice(j); }) },
   { rule: 'module-name-mismatch', apply: () => edit(`${GF}/Source/SMSubstrateRuntime/SMSubstrateRuntime.Build.cs`,
       (s) => s.replace('class SMSubstrateRuntime : ModuleRules', 'class Renamed : ModuleRules')) },
 ];

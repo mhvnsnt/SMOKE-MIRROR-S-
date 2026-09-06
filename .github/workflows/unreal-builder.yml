@@ -311,6 +311,50 @@ jobs:
           if ($code -ne 0) { Write-Error "Compilation failed with exit code $code"; exit $code }
           Write-Host "The substrate module compiles against UE and Lyra."
 
+          # THE RUNTIME PROOF. Compiling only shows the C++ is well formed. These
+          # run the same invariants tests/substrate.test.mjs checks in
+          # JavaScript, inside the real editor, against the real module — so a
+          # single dispatch answers the whole question rather than half of it.
+          $editor = Join-Path $engine 'Engine/Binaries/Win64/UnrealEditor-Cmd.exe'
+          $report = Join-Path $env:GITHUB_WORKSPACE 'AutomationReport'
+          New-Item -ItemType Directory -Force -Path $report | Out-Null
+
+          Copy-Item $Project "$Project.bak" -Force
+          $up | ConvertTo-Json -Depth 10 | Set-Content $Project -Encoding UTF8
+          try {
+            & $editor "$Project" `
+              -ExecCmds="Automation RunTests SmokeAndMirrors" `
+              -ReportOutputPath="$report" `
+              -unattended -nopause -nosplash -nullrhi `
+              -testexit="Automation Test Queue Empty" `
+              -log -abslog="$env:GITHUB_WORKSPACE\AutomationLog.txt"
+            $testCode = $LASTEXITCODE
+          } finally {
+            Move-Item "$Project.bak" $Project -Force
+          }
+
+          # -nullrhi so no GPU is required: these tests are about the substrate,
+          # not about rendering, and Law 8 says the substrate must not need one.
+          $idx = Join-Path $report 'index.json'
+          if (Test-Path $idx) {
+            $r = Get-Content $idx -Raw | ConvertFrom-Json
+            Write-Host ""
+            Write-Host "Automation: $($r.succeeded) passed, $($r.failed) failed, $($r.succeededWithWarnings) with warnings"
+            foreach ($t in $r.tests) {
+              if ($t.state -ne 'Success') {
+                Write-Host "  FAIL  $($t.fullTestPath)"
+                foreach ($e in $t.entries) { if ($e.event.type -eq 'Error') { Write-Host "        $($e.event.message)" } }
+              }
+            }
+            if ($r.failed -gt 0) { Write-Error "$($r.failed) automation test(s) failed."; exit 1 }
+            if ($r.succeeded -lt 1) { Write-Error "No automation tests ran. A green result here would be meaningless."; exit 1 }
+            Write-Host ""
+            Write-Host "THE SUBSTRATE IS EXECUTING INSIDE LYRA."
+          } else {
+            Write-Error "No automation report was produced at $idx — treat this as a failure, not a pass."
+            exit 1
+          }
+
       - name: Build, cook, stage, package
         if: github.event.inputs.mode == 'full_package'
         id: uat_build
@@ -403,6 +447,17 @@ jobs:
           path: build-manifest.env
           retention-days: 30
           if-no-files-found: warn
+
+      - name: Upload the automation report
+        if: always() && github.event.inputs.mode == 'compile_plugin'
+        uses: actions/upload-artifact@v4
+        with:
+          name: automation-report
+          path: |
+            AutomationReport/
+            AutomationLog.txt
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Archive build logs
         if: always()
