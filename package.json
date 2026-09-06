@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test tests/substrate.test.mjs",
+    "test": "node --test tests/substrate.test.mjs tests/physics-seam.test.mjs",
     "test:harness": "node app/preview/test/act0.spec.mjs",
     "derive:palette": "node tools/derive-palette.mjs > data/palette-derived.json",
     "derive:families": "node tools/generate-color-families.mjs > data/palette-families.json",

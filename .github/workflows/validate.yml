@@ -207,7 +207,7 @@ jobs:
           echo "  OK    every schema is open by construction"
 
       - name: Substrate tests
-        run: node --test tests/substrate.test.mjs
+        run: node --test tests/substrate.test.mjs tests/physics-seam.test.mjs
 
       # The UE module cannot be compiled here — see UE-IMPLEMENTATION-MAP.md —
       # but these two checks cover the part of it that does not need an engine,
