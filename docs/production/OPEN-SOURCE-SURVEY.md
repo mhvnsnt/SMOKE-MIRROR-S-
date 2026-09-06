@@ -129,9 +129,16 @@ a runtime dependency.
 
 ## 11. Destruction and construction
 
+> **SUPERSEDED in part — see `DETERMINISM-AND-PHYSICS.md` (2026-09-06).**
+> This row assigned gameplay physics to Chaos. Chaos does not provide
+> cross-platform determinism, which Law 8 requires of anything a puzzle
+> depends on. Gameplay physics should sit behind our own seam on a
+> deterministic library (Jolt first candidate); the engine's own physics keeps
+> the non-gameplay work.
+
 | Field | Value |
 | --- | --- |
-| Decision | **UE-NATIVE (Chaos) + OURS** |
+| Decision | ~~**UE-NATIVE (Chaos) + OURS**~~ → **DETERMINISTIC LIBRARY BEHIND OUR SEAM + OURS** |
 | Ours | `UStructuralPropertiesComponent` and **one** resolution pass. Construction and destruction are the same resolution read in two directions (`09`); building a separate destruction plugin would violate Law 5 on day one. |
 
 ## 12. Persistence, world events, AI, audio, input
@@ -160,7 +167,7 @@ a runtime dependency.
 | Niagara / VFX | UE-NATIVE |
 | Terrain / environment | UE-NATIVE PCG for placement, **ours** for constraints |
 | Optical ray simulation | **OURS**, not surveyable |
-| Destruction / construction | Chaos + our single structural pass |
+| Destruction / construction | deterministic library behind our seam + our single structural pass (revised) |
 | Persistence, events, input, audio | ours / UE-NATIVE |
 
 **One dependency is proposed. Everything else is the engine we already have or
