@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smoke &amp; Mirrors — Preview Harness</title>
+<link rel="icon" href="data:,">
+<meta http-equiv="refresh" content="0; url=/app/preview/index.html">
+<!--
+  This URL arrived on main; the page itself arrived on this branch at
+  app/preview/index.html. Both were the same fix for the same bug — the harness
+  lost its entry page when the React preview took over the repository-root
+  index.html.
+
+  Rather than keep two full pages that would drift apart, this preserves the
+  /harness.html URL and redirects to the one that lives beside the harness it
+  serves. Nothing that linked to either path breaks.
+-->
+</head>
+<body>
+  <p>Redirecting to <a href="/app/preview/index.html">the preview harness</a>…</p>
+</body>
+</html>

@@ -62,3 +62,51 @@ The original list of capabilities needing a decision, now answered there:
 Prefer engine-native. Prefer our own small C++ over a large dependency. Adopt a
 third party only where it saves real months, and never for anything that
 Law 8's determinism requirement touches.
+
+### Mobile Input Helpers
+| Field | Value |
+| --- | --- |
+| Purpose | On-screen touch controls and mobile input handling |
+| Repository | N/A (Engine Native) |
+| License | Epic Games EULA |
+| UE Compatibility | UE 5.3 (Verified) |
+| Platform Compatibility | Android / iOS |
+| Dependencies | Enhanced Input |
+| Capability Added | Touch joysticks, buttons, gestures |
+| Lyra Overlap | Replaces or extends Lyra's touch widgets |
+| Integration Surface | UMG / Enhanced Input |
+| Maintenance/Activity | Active (Epic Games) |
+| Status | **VERIFIED - NATIVE** |
+| Notes | Lyra already includes a robust touch interface. Enhanced Input suffices. No third-party plugin needed. |
+
+### Controller Glyph Asset Sets
+| Field | Value |
+| --- | --- |
+| Purpose | Universal controller button prompts (Xbox, PlayStation, Switch) |
+| Repository | Nicolae Berbece's Xelu Free Controller Prompts (or similar) |
+| License | CC0 (Public Domain) |
+| UE Compatibility | Any (Texture Assets) |
+| Platform Compatibility | All |
+| Dependencies | None |
+| Capability Added | Recognizable UI glyphs for input bindings |
+| Lyra Overlap | Overrides Lyra's default common UI input brushes |
+| Integration Surface | CommonUI / CommonInput |
+| Maintenance/Activity | N/A (Static Assets) |
+| Status | **CANDIDATE** |
+| Notes | Essential for accessibility and cross-platform UX. CC0 license ensures no shipping issues. |
+
+### Procedural Audio
+| Field | Value |
+| --- | --- |
+| Purpose | Dynamic sound synthesis and reactive audio environments |
+| Repository | MetaSounds (Engine Native) |
+| License | Epic Games EULA |
+| UE Compatibility | UE 5.3 (Verified) |
+| Platform Compatibility | All |
+| Dependencies | Audio Modulation Plugin |
+| Capability Added | DSP graph-based sound generation |
+| Lyra Overlap | Expands Lyra's audio design capabilities |
+| Integration Surface | Sound Subsystem |
+| Maintenance/Activity | Active (Epic Games) |
+| Status | **VERIFIED - NATIVE** |
+| Notes | MetaSounds is powerful enough for our needs. Third-party DSP plugins (like FMOD/Wwise) introduce unnecessary licensing and native integration overhead. |
