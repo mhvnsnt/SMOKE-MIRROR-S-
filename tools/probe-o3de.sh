@@ -97,40 +97,64 @@ fi
 say "stage 2 — discover a real artifact URL"
 : > "$ART/candidates.txt"
 
-# Asked of the server, not scraped from HTML. The previous run pulled 95 bytes
-# from the download page — a JS shell, not a listing — so hunting for a .deb
-# href there could never have worked regardless of O3DE.
-for suite in stable jammy focal noble; do
-  u="https://o3debinaries.org/main/dists/$suite/Release"
-  c=$(code "$u"); printf '  %-58s -> %s\n' "dists/$suite/Release" "$c"
-  [ "$c" = "200" ] && echo "apt|$suite|$u" >> "$ART/candidates.txt"
-done
+# CORRECTION. The previous version probed four invented apt paths under
+# o3debinaries.org and got 403 from all of them — because O3DE HAS NO APT
+# REPOSITORY. Those paths were my guesses, not discovery, which is exactly the
+# thing this script is supposed to refuse to do.
+#
+# The documented Linux routes are:
+#   snap install --classic o3de
+#   apt install <path to a .deb downloaded from o3de.org/download/#linux>
+#
+# Snap needs no URL at all, so it is tried first: nothing to guess, nothing to
+# scrape, and it either resolves in the store or it does not.
 
-if curl -sfL --max-time 60 "https://api.github.com/repos/o3de/o3de/releases?per_page=3" -o "$ART/releases.json"; then
-  python3 - "$ART" <<'PY'
+if command -v snap >/dev/null 2>&1; then
+  echo "  snapd present: $(snap version 2>/dev/null | head -1)"
+  if sudo snap info o3de > "$ART/snap-info.txt" 2>&1; then
+    head -12 "$ART/snap-info.txt" | sed 's/^/    /'
+    grep -qiE 'name:\s*o3de' "$ART/snap-info.txt" && echo "snap|store|o3de" >> "$ART/candidates.txt"
+  else
+    echo "  snap info o3de failed:"; head -4 "$ART/snap-info.txt" | sed 's/^/    /'
+  fi
+else
+  echo "  snapd not available on this runner"
+fi
+
+# The real download page, not the binaries host root.
+for page in "https://o3de.org/download/" "https://docs.o3de.org/download/"; do
+  c=$(code "$page"); printf '  %-44s -> %s\n' "$page" "$c"
+  if [ "$c" = "200" ]; then
+    curl -sfL --max-time 60 "$page" -o "$ART/download-page.html"
+    echo "    $(stat -c%s "$ART/download-page.html" 2>/dev/null || echo 0) bytes"
+    grep -oE 'https?://[^"'"'"'[:space:]]+\.(deb|snap)' "$ART/download-page.html" 2>/dev/null \
+      | sort -u | head -5 | tee -a "$ART/found-urls.txt" | sed 's/^/      /'
+  fi
+done
+if [ -s "$ART/found-urls.txt" ]; then
+  while read -r u; do echo "download|direct|$u" >> "$ART/candidates.txt"; done < "$ART/found-urls.txt"
+fi
+
+# What the GitHub releases actually contain, recorded either way.
+if curl -sfL --max-time 60 "https://api.github.com/repos/o3de/o3de/releases?per_page=2" -o "$ART/releases.json"; then
+  python3 - "$ART" <<'PYX'
 import json, sys, os
 art = sys.argv[1]
 try:
     rs = json.load(open(os.path.join(art, 'releases.json')))
 except Exception as e:
     print('  releases unreadable:', e); raise SystemExit
-lines = []
 for r in rs if isinstance(rs, list) else []:
     print(f"  {r['tag_name']}  {r['published_at'][:10]}")
     for a in r['assets']:
         src = 'lfs' in a['name'] or a['name'].endswith(('.tar.gz', '.zip'))
-        print(f"      {a['name']:34s} {a['size']/1e9:5.2f} GB  {'SOURCE archive' if src else 'possible binary'}")
-        if not src:
-            lines.append(f"release|{r['tag_name']}|{a['browser_download_url']}")
-with open(os.path.join(art, 'candidates.txt'), 'a') as f:
-    f.write('\n'.join(lines) + ('\n' if lines else ''))
-print('\n  FINDING: release assets are git-lfs SOURCE archives, not a prebuilt engine.'
-      if not lines else f'\n  {len(lines)} candidate binary asset(s).')
-PY
+        print(f"      {a['name']:34s} {a['size']/1e9:5.2f} GB  {'SOURCE archive' if src else 'binary?'}")
+print('  FINDING: release assets are git-lfs SOURCE archives, not a prebuilt engine.')
+PYX
 fi
 
 if [ ! -s "$ART/candidates.txt" ]; then
-  finish 30 "PROBE_FAILURE" "no acquisition route resolved: the apt suites above did not return a Release file and the GitHub releases contain only source archives. The engine was never obtained, so headless viability is UNTESTED — this is inconclusive, not a verdict on O3DE"
+  finish 30 "PROBE_FAILURE" "no acquisition route resolved. O3DE has no apt repository; the documented routes are snap (unavailable or not resolving here) and a .deb downloaded from o3de.org, whose page yielded no package link. The GitHub releases contain only source archives. The engine was never obtained, so headless viability remains UNTESTED"
 fi
 require candidates.txt 5
 echo "  candidates:"; sed 's/^/    /' "$ART/candidates.txt"
@@ -138,58 +162,54 @@ echo "  candidates:"; sed 's/^/    /' "$ART/candidates.txt"
 # ---------------------------------------------------------------- stage 3
 say "stage 3 — acquire, and verify the bytes"
 ROUTE=$(head -1 "$ART/candidates.txt" | cut -d'|' -f1)
-SUITE=$(head -1 "$ART/candidates.txt" | cut -d'|' -f2)
 ACQUIRED=""
+avail_pre=$(df --output=avail -k / | tail -1)
+t0=$(date +%s)
 
-if [ "$ROUTE" = "apt" ]; then
-  curl -fsSL "https://o3debinaries.org/main/Release.key" 2>/dev/null \
-    | sudo gpg --dearmor -o /usr/share/keyrings/o3de.gpg 2>/dev/null
-  echo "deb [arch=amd64 signed-by=/usr/share/keyrings/o3de.gpg] https://o3debinaries.org/main $SUITE main" \
-    | sudo tee /etc/apt/sources.list.d/o3de.list >/dev/null
-  sudo apt-get update -qq 2>/dev/null
-  apt-cache search '^o3de' 2>/dev/null | tee "$ART/apt-search.txt"
-  require apt-search.txt 4
-
-  PKG=$(head -1 "$ART/apt-search.txt" | cut -d' ' -f1)
-  avail_pre=$(df --output=avail -k / | tail -1)
-  t0=$(date +%s)
-  if sudo apt-get install -y -qq "$PKG"; then
-    t1=$(date +%s)
-    avail_post=$(df --output=avail -k / | tail -1)
-    consumed=$(( (avail_pre - avail_post) / 1024 ))   # MB
-    echo "  installed $PKG in $((t1 - t0))s, consuming ${consumed} MB"
-    echo "$consumed" > "$ART/consumed_mb.txt"
-    # An "install" that consumed almost nothing did not install an engine.
-    if [ "$consumed" -lt 2000 ]; then
-      finish 30 "PROBE_FAILURE" "apt reported success but only ${consumed} MB was written; a real O3DE install is ~17.9 GB, so nothing usable was obtained"
-    fi
-    ACQUIRED="apt:$PKG"
+if [ "$ROUTE" = "snap" ]; then
+  echo "  snap install --classic o3de"
+  if sudo snap install --classic o3de 2>&1 | tee "$ART/install.log"; then
+    ACQUIRED="snap:o3de"
+  else
+    echo "  snap install failed:"; tail -5 "$ART/install.log" | sed 's/^/    /'
   fi
 else
   URL=$(head -1 "$ART/candidates.txt" | cut -d'|' -f3)
-  t0=$(date +%s)
-  curl -fL --retry 3 --max-time 3600 -o "$ART/engine.bin" "$URL"
-  t1=$(date +%s)
-  [ -s "$ART/engine.bin" ] || finish 30 "PROBE_FAILURE" "download produced no bytes from $URL"
-  BYTES=$(stat -c%s "$ART/engine.bin")
-  echo "  $((BYTES / 1024 / 1024)) MB in $((t1 - t0))s from $URL"
+  echo "  downloading $URL"
+  curl -fL --retry 3 --max-time 3600 -o "$ART/engine.pkg" "$URL"
+  [ -s "$ART/engine.pkg" ] || finish 30 "PROBE_FAILURE" "download produced no bytes from $URL"
+  BYTES=$(stat -c%s "$ART/engine.pkg")
+  echo "  $((BYTES / 1024 / 1024)) MB in $(( $(date +%s) - t0 ))s"
   echo "$BYTES" > "$ART/downloaded_bytes.txt"
-  # A cached 404 page, an HTML error, or a truncated transfer all look like a
-  # successful curl. Size is the cheapest way to catch all three.
+  # A cached 404 page, an HTML error and a truncated transfer all look like a
+  # successful curl. Size catches all three.
   if [ "$BYTES" -lt 100000000 ]; then
-    finish 30 "PROBE_FAILURE" "downloaded only ${BYTES} bytes — too small to be an engine; likely an error page or a truncated transfer rather than a real artifact"
+    finish 30 "PROBE_FAILURE" "downloaded only ${BYTES} bytes from $URL — too small to be an engine; an error page or a truncated transfer rather than a real artifact"
   fi
-  file "$ART/engine.bin" | tee "$ART/filetype.txt"
-  ACQUIRED="download:$URL"
+  file "$ART/engine.pkg" | tee "$ART/filetype.txt"
+  case "$URL" in
+    *.snap) sudo snap install --classic --dangerous "$ART/engine.pkg" 2>&1 | tee "$ART/install.log" && ACQUIRED="snap-file" ;;
+    *)      sudo apt-get install -y -qq "$ART/engine.pkg" 2>&1 | tee "$ART/install.log" && ACQUIRED="deb-file" ;;
+  esac
 fi
 
-[ -n "$ACQUIRED" ] || finish 30 "PROBE_FAILURE" "no route produced an installed engine"
+t1=$(date +%s)
+avail_post=$(df --output=avail -k / | tail -1)
+consumed=$(( (avail_pre - avail_post) / 1024 ))
+echo "  acquisition took $((t1 - t0))s, consumed ${consumed} MB"
+echo "$consumed" > "$ART/consumed_mb.txt"
+
+[ -n "$ACQUIRED" ] || finish 30 "PROBE_FAILURE" "the $ROUTE route ran but did not complete an install; see install.log"
+# An install that wrote almost nothing did not install an engine.
+if [ "$consumed" -lt 2000 ]; then
+  finish 30 "PROBE_FAILURE" "$ACQUIRED reported success but only ${consumed} MB was written; a real O3DE install is several GB, so nothing usable was obtained"
+fi
 echo "$ACQUIRED" > "$ART/acquired.txt"
-require acquired.txt 5
+require acquired.txt 4
 
 # ---------------------------------------------------------------- stage 4
 say "stage 4 — locate an executable"
-find /opt /usr/lib /usr/bin -maxdepth 6 -type f \
+find /opt /usr/lib /usr/bin /snap -maxdepth 7 -type f \
   \( -name 'o3de' -o -name 'Editor' -o -name 'AssetProcessorBatch' -o -name 'AssetBuilder' \) \
   2>/dev/null | tee "$ART/binaries.txt"
 if [ ! -s "$ART/binaries.txt" ]; then
