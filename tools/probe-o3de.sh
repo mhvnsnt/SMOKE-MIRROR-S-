@@ -18,10 +18,37 @@
 #   10  HEADLESS_FAILURE   engine ran but rejected GPU-less operation
 #   20  RUNNER_LIMITATION  the runner is too small (cores/RAM/disk)
 #   30  PROBE_FAILURE      a stage could not be proven either way
+# NOTE ON SHELL OPTIONS: -e is deliberately OFF. Nearly every command here is a
+# measurement whose failure is data, so aborting on a nonzero exit would throw
+# away the finding. That was not decorative advice — run 34038510383 died with
+# no verdict at all because `set +e ... set -e` pairs had switched -e ON
+# midway, and then `grep 'error|warn' create-project.log` found nothing (the
+# engine registration fix having removed the very error it was grepping for)
+# and killed the script. The fix for one bug caused the next.
 set -uo pipefail
 
 ART="${ART_DIR:-/tmp/o3de-probe}"
 mkdir -p "$ART"
+
+# Fail-closed is a property of the WHOLE script, not just of its stages. If it
+# dies anywhere — an unset variable, a bad path, a signal — the run must still
+# say so in the same classified vocabulary rather than exiting silently and
+# leaving a reader to guess. A probe that vanishes is indistinguishable from a
+# probe that proved nothing, and that ambiguity is what this file exists to
+# destroy.
+PROBE_DONE=0
+on_exit() {
+  local rc=$?
+  [ "$PROBE_DONE" = "1" ] && return
+  echo
+  echo "  SCRIPT ABORTED (status $rc) before reaching a verdict"
+  {
+    echo "result=PROBE_FAILURE"
+    echo "exit_code=$rc"
+    echo "reason=the probe script aborted with status $rc before reaching any verdict. This is a defect in the probe, NOT a result about O3DE — see the job log for the last stage that printed"
+  } > "$ART/verdict.txt"
+}
+trap on_exit EXIT
 
 say()  { printf '\n== %s ==\n' "$1"; }
 gb()   { echo "$(( $1 / 1024 / 1024 )) GB"; }
@@ -44,6 +71,7 @@ require() {
 
 finish() {
   local rc="$1" label="$2" why="$3"
+  PROBE_DONE=1
   say "verdict"
   df -h / | tail -1
   printf '\n  RESULT: %s\n  WHY:    %s\n' "$label" "$why"
@@ -368,10 +396,8 @@ while IFS= read -r BIN; do
   OUT="$ART/run.$ATTEMPTS.out"
   echo "  [$ATTEMPTS] $BIN --rhi=null --help"
 
-  set +e
   timeout 240 "$BIN" --rhi=null --help > "$OUT" 2>&1
   RC=$?
-  set -e
   NB=$(stat -c%s "$OUT" 2>/dev/null || echo 0)
   echo "      exit=$RC, ${NB} bytes"
   sed -n '1,12p' "$OUT" 2>/dev/null | sed 's/^/      | /'
@@ -478,25 +504,20 @@ if [ -n "$CLI" ]; then
   # An unregistered engine cannot be resolved by a project, so register it
   # first. This is the snap's own CLI naming its own missing prerequisite.
   echo "  registering the engine"
-  set +e
   timeout 180 "$CLI" register --this-engine > "$ART/register.log" 2>&1
   echo "    exit=$?"; sed -n '1,6p' "$ART/register.log" | sed 's/^/    | /'
-  set -e
 
   echo "  creating disposable project at $PROJ"
-  set +e
   timeout 300 "$CLI" create-project --project-path "$PROJ" --project-name RhiProbe \
     > "$ART/create-project.log" 2>&1
   CPRC=$?
-  set -e
-  echo "    exit=$CPRC"; grep -iE 'error|warn|registered' "$ART/create-project.log" | head -6 | sed 's/^/    | /'
+  echo "    exit=$CPRC"
+  grep -iE 'error|warn|registered' "$ART/create-project.log" 2>/dev/null | head -6 | sed 's/^/    | /' || true
   [ -f "$PROJ/project.json" ] && PROJECT_MADE=1
 
   if [ "$PROJECT_MADE" = "1" ]; then
-    set +e
     timeout 180 "$CLI" register --project-path "$PROJ" > "$ART/register-project.log" 2>&1
     echo "  registered project: exit=$?"
-    set -e
   fi
 fi
 
@@ -520,10 +541,8 @@ try_rhi() {
   local bin="$1" label="$2"; shift 2
   [ -x "$bin" ] || { echo "  [$label] not present, skipping"; return; }
   echo "  [$label] $(basename "$bin") --project-path <proj> --rhi=null $*"
-  set +e
   timeout 600 "$bin" --project-path "$PROJ" --rhi=null "$@" > "$ART/rhi.$label.out" 2>&1
   local rc=$?
-  set -e
   local nb; nb=$(stat -c%s "$ART/rhi.$label.out" 2>/dev/null || echo 0)
   echo "      exit=$rc, ${nb} bytes"
 
