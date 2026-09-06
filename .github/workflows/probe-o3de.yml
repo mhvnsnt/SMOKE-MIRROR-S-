@@ -1,0 +1,162 @@
+name: Probe O3DE viability
+
+# ISSUE #1, step one. Before any integration work, answer the question the
+# issue itself makes the success criterion: can O3DE actually remove the
+# execution bottleneck?
+#
+# UE 5.3 could not be reached at all from free infrastructure: ~150 GB and
+# 10-20 h to build from source, prebuilt binaries gated behind an Epic-linked
+# account, and no self-hosted runner exists. O3DE's published numbers are
+# 5.06 GB to download and 17.9 GB installed, Apache-2.0, with no account gate.
+# On paper that fits a cleaned hosted runner. This measures it instead.
+#
+# Free to run. Costs nothing but a few minutes of hosted-runner time, and it
+# replaces an assumption with a fact.
+
+on:
+  workflow_dispatch:
+    inputs:
+      attempt_install:
+        description: 'Download and install O3DE (several GB). false = report the download surface only.'
+        required: false
+        default: 'true'
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: Can O3DE run on free infrastructure?
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Baseline — what this runner has before anything
+        run: |
+          echo "== CPU =="; nproc; grep -m1 'model name' /proc/cpuinfo || true
+          echo "== RAM =="; free -h | head -2
+          echo "== DISK =="; df -h / | tail -1
+          echo "== OS  =="; . /etc/os-release && echo "$PRETTY_NAME"
+          # O3DE's stated minimum is 4+ physical cores. A private repo gets 2.
+          # Recorded rather than glossed over: it matters for the editor, less
+          # for a headless run.
+
+      - name: Reclaim disk the way a real build would have to
+        run: |
+          before=$(df --output=avail -k / | tail -1)
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+          after=$(df --output=avail -k / | tail -1)
+          echo "  freed $(( (after - before) / 1024 / 1024 )) GB"
+          echo "  now available: $(( after / 1024 / 1024 )) GB"
+          df -h / | tail -1
+
+      - name: Locate the official Linux package
+        id: locate
+        run: |
+          # Discovered, not hardcoded. A probe that guesses a URL and fails
+          # tells us nothing about O3DE.
+          set +e
+          echo "== o3de/o3de releases =="
+          curl -sfL --max-time 60 "https://api.github.com/repos/o3de/o3de/releases?per_page=5" \
+            | python3 -c "
+import sys, json
+try:
+    rs = json.load(sys.stdin)
+except Exception as e:
+    print('  releases unreadable:', e); sys.exit(0)
+for r in rs:
+    print(f\"  {r['tag_name']}  {r['published_at'][:10]}  assets={len(r['assets'])}\")
+    for a in r['assets']:
+        print(f\"      {a['name']}  {a['size']/1e9:.2f} GB  {a['browser_download_url']}\")
+"
+          echo "== o3debinaries.org =="
+          curl -sfL --max-time 60 https://o3debinaries.org/ -o /tmp/o3de.html
+          echo "  HTTP $? ; $(wc -c < /tmp/o3de.html 2>/dev/null || echo 0) bytes"
+          grep -oE 'https?://[^"'"'"' ]+\.deb' /tmp/o3de.html | sort -u | head -10 | sed 's/^/      /'
+
+          url=$(grep -oE 'https?://[^"'"'"' ]+\.deb' /tmp/o3de.html | sort -u | head -1)
+          if [ -n "$url" ]; then
+            echo "  selected: $url"
+            echo "deb_url=$url" >> "$GITHUB_OUTPUT"
+          else
+            echo "  no .deb URL discovered on the download page"
+            echo "deb_url=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download and install
+        if: github.event.inputs.attempt_install != 'false' && steps.locate.outputs.deb_url != ''
+        id: install
+        run: |
+          set -e
+          url="${{ steps.locate.outputs.deb_url }}"
+          t0=$(date +%s)
+          curl -fL --retry 3 --max-time 3600 -o /tmp/o3de.deb "$url"
+          t1=$(date +%s)
+          size=$(stat -c%s /tmp/o3de.deb)
+          echo "  downloaded $(( size / 1024 / 1024 )) MB in $(( t1 - t0 ))s"
+
+          avail_before=$(df --output=avail -k / | tail -1)
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq /tmp/o3de.deb || sudo dpkg -i /tmp/o3de.deb || true
+          sudo apt-get -f install -y -qq || true
+          t2=$(date +%s)
+          avail_after=$(df --output=avail -k / | tail -1)
+
+          echo "  install took $(( t2 - t1 ))s"
+          echo "  disk consumed by install: $(( (avail_before - avail_after) / 1024 / 1024 )) GB"
+          echo "  remaining: $(( avail_after / 1024 / 1024 )) GB"
+          rm -f /tmp/o3de.deb
+          echo "elapsed=$(( t2 - t0 ))" >> "$GITHUB_OUTPUT"
+
+      - name: What did we actually get?
+        if: github.event.inputs.attempt_install != 'false'
+        run: |
+          set +e
+          echo "== installed O3DE trees =="
+          for d in /opt/O3DE /opt/o3de /usr/lib/o3de; do
+            [ -d "$d" ] && du -sh "$d" 2>/dev/null && ls "$d" | head
+          done
+          echo "== binaries that matter for a headless proof =="
+          find /opt /usr/lib -maxdepth 6 \
+            \( -name 'o3de' -o -name 'Editor' -o -name 'AssetProcessorBatch' \
+               -o -name '*.GameLauncher' -o -name 'AssetBuilder' \) 2>/dev/null | head -20
+
+      - name: Headless execution — the decisive test
+        if: github.event.inputs.attempt_install != 'false'
+        run: |
+          set +e
+          # A hosted runner has no GPU. O3DE documents --rhi=null for exactly
+          # this, and it is what any CI proof of the substrate would use. If
+          # this cannot run headless, O3DE does not solve our problem either,
+          # and that is worth knowing in five minutes rather than five days.
+          bin=$(find /opt /usr/lib -maxdepth 6 -type f -name 'o3de' 2>/dev/null | head -1)
+          echo "  candidate binary: ${bin:-none found}"
+          if [ -n "$bin" ]; then
+            timeout 180 "$bin" --help --rhi=null 2>&1 | head -30
+            echo "  exit: $?"
+          fi
+
+          ap=$(find /opt /usr/lib -maxdepth 6 -type f -name 'AssetProcessorBatch' 2>/dev/null | head -1)
+          echo "  AssetProcessorBatch: ${ap:-none found}"
+          if [ -n "$ap" ]; then
+            timeout 300 "$ap" --help 2>&1 | head -20
+            echo "  exit: $?"
+          fi
+
+      - name: Verdict
+        if: always()
+        run: |
+          echo "== budget =="
+          df -h / | tail -1
+          echo
+          echo "The question this probe exists to answer: does a free hosted runner"
+          echo "have the disk, the time and the ability to run an engine headlessly?"
+          echo
+          echo "UE 5.3 for comparison: ~150 GB and 10-20 h from source, or prebuilt"
+          echo "binaries behind an Epic-linked account. Neither is reachable here."
+          echo
+          echo "Read the steps above for what O3DE actually did. A step that failed"
+          echo "is a real answer, not a setback — it is the difference between a"
+          echo "measured plan and a hopeful one."
