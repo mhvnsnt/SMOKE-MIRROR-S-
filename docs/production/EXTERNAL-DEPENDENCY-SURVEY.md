@@ -21,16 +21,38 @@ The failure mode this replaces was naming a repository as a harvest target
 based on what its *filename* suggested it might contain, without opening it.
 So the method is now fixed and its first step is not optional.
 
-## Method
+## Method — the standing ladder
 
-    inspect  →  measure  →  compare  →  adopt
+This is not this survey's procedure. It is **the procedure for every major
+subsystem**, and each rung must be climbed before the next is claimed.
 
-1. **Inspect.** Clone it. Read the build system, the tests, the CI, the docs.
-2. **Measure.** Numbers from the repository: commit history, author count,
-   release cadence, test count, licence text.
-3. **Compare.** Against the laws, not against each other in the abstract.
-4. **Adopt.** Only after execution. *Presence is not capability; successful
-   execution is capability.*
+    mature external implementation
+              ↓
+    inspect source + history + tests
+              ↓
+    build it
+              ↓
+    execute it
+              ↓
+    measure its actual capability
+              ↓
+    only then integrate
+
+The rungs are ordered because each one has caught something the one above it
+could not:
+
+| Rung | What it catches that the rung above cannot |
+| --- | --- |
+| inspect | a dead project with a famous name — GGPO, untouched since 2019 |
+| build | a documented option that does not exist, or does not do what it says |
+| execute | a claim that holds only in the maintainer's CI |
+| measure | a capability narrower than the claim it is filed under |
+| integrate | our own constraints, which no upstream test covers |
+
+**Presence is not capability; successful execution is capability.** A README,
+a badge, a release page and a star count are all *presence*. So is a CMake
+option that exists. Capability begins at the "execute" rung and is bounded by
+what the "measure" rung actually observed — never by what the claim said.
 
 Capability states, used throughout:
 
@@ -39,6 +61,13 @@ Capability states, used throughout:
 | `UNAVAILABLE` | not attempted, or attempted and failed |
 | `PARTIALLY_VERIFIED` | inspected, or executed in a narrower case than the claim |
 | `AVAILABLE` | executed here, in the case being claimed |
+
+The phrase *in the case being claimed* is doing real work. A capability
+executed on one platform is `AVAILABLE` for that platform and
+`PARTIALLY_VERIFIED` for the cross-platform claim built on top of it. A
+capability executed on a stale release says nothing about the current one.
+Splitting a claim into rows is always allowed and usually correct; collapsing
+several claims into one flat verdict is what produces a false green.
 
 ## Measurements
 
