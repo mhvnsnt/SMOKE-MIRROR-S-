@@ -409,14 +409,10 @@ while IFS= read -r BIN; do
     # Record what was and was not exercised, because a nonzero exit here is a
     # deliberate refusal (no project supplied), not a crash — and the RHI path
     # is NOT reached when the binary stops at project resolution.
-    RHI_REACHED=0
-    grep -qiE 'rhi|vulkan|null renderer|device' "$OUT" && RHI_REACHED=1
-    if [ "$RHI_REACHED" = "1" ]; then
-      RHI_NOTE="the RHI layer was reached"
-    else
-      RHI_NOTE="the RHI layer was NOT reached — the binary stopped at project/asset resolution first, so --rhi=null is accepted as an argument but is not exercised by this run"
-    fi
-    finish 0 "PASS" "$BIN executed on a free hosted runner (exit $RC) and reached O3DE framework initialisation: its output carries AzCore/AssetProcessor internals, not merely its own path. No GPU, no display, ${CORES} cores, ${AVAIL_GB} GB free, attempt $ATTEMPTS of $(wc -l < "$ART/ranked.txt"). ${RHI_NOTE}. This answers acquisition and headless RUNTIME EXECUTION for O3DE ${O3DE_VER:-unknown}; it does not by itself answer rendering"
+    RUNTIME_BIN="$BIN"; RUNTIME_RC="$RC"; RUNTIME_OUT="$OUT"
+    echo "$BIN" > "$ART/runtime_bin.txt"
+    echo "      -> O3DE framework initialisation reached. Runtime execution: AVAILABLE"
+    break
   fi
 
   echo "      -> ran, but no recognisable runtime marker; trying next candidate"
@@ -427,7 +423,95 @@ require attempts.txt 5
 if [ "$ATTEMPTS" = "0" ]; then
   finish 30 "PROBE_FAILURE" "stage 5 had candidates but invoked none of them"
 fi
-if [ "$QT_ONLY_FAILURES" = "$ATTEMPTS" ]; then
-  finish 30 "PROBE_FAILURE" "all $ATTEMPTS candidates aborted on Qt platform-plugin initialisation with QT_QPA_PLATFORM=$QT_QPA_PLATFORM. Every binary this snap exposes is Qt-linked, so the engine runtime was never reached. This is a packaging/harness result, NOT evidence about O3DE headless viability"
+if [ -z "${RUNTIME_BIN:-}" ]; then
+  if [ "$QT_ONLY_FAILURES" = "$ATTEMPTS" ]; then
+    finish 30 "PROBE_FAILURE" "all $ATTEMPTS candidates aborted on Qt platform-plugin initialisation with QT_QPA_PLATFORM=$QT_QPA_PLATFORM. Every binary this snap exposes is Qt-linked, so the engine runtime was never reached. This is a packaging/harness result, NOT evidence about O3DE headless viability"
+  fi
+  finish 30 "PROBE_FAILURE" "$ATTEMPTS candidates ran ($QT_ONLY_FAILURES lost to Qt) and none emitted a recognisable O3DE runtime marker; execution cannot be claimed either way. See attempts.txt and run.*.out in the run artifact"
 fi
-finish 30 "PROBE_FAILURE" "$ATTEMPTS candidates ran ($QT_ONLY_FAILURES lost to Qt) and none emitted a recognisable O3DE runtime marker; execution cannot be claimed either way. See attempts.txt and run.*.out in the run artifact"
+require runtime_bin.txt 5
+
+# ---------------------------------------------------------------- stage 6
+say "stage 6 — drive the RHI path with a real project"
+# Stage 5 established that the runtime initialises. It could not say anything
+# about rendering, because every candidate stopped at project/asset resolution
+# BEFORE any RHI decision -- --rhi=null was accepted as an argument and never
+# exercised.
+#
+# So give it a project. This is a DISPOSABLE CAPABILITY PROBE, not a Smoke &
+# Mirrors project: its only job is to carry execution far enough that the RHI
+# either initialises or refuses. A probe that dies costs nothing; a real
+# project that dies invites being fixed into existence.
+#
+# Nothing here is guessed. The bin directory is inventoried first, and the
+# project-creation route is discovered from what the snap actually ships.
+
+WORK="${RUNNER_TEMP:-/tmp}/o3de-rhi-probe"
+rm -rf "$WORK"; mkdir -p "$WORK"
+
+BINDIR=$(dirname "$RUNTIME_BIN")
+echo "  inventory of $BINDIR:"
+find -L "$BINDIR" -maxdepth 1 -executable ! -type d -printf '%f\n' 2>/dev/null \
+  | sort | tee "$ART/bin-inventory.txt" | sed 's/^/    /'
+echo "  $(wc -l < "$ART/bin-inventory.txt") executables"
+
+# Discover a project-creation route rather than assuming scripts/o3de.sh exists.
+SNAP_ROOT=$(readlink -f /snap/o3de/current 2>/dev/null || true)
+CLI=""
+for c in "$SNAP_ROOT"/*/scripts/o3de.sh "$SNAP_ROOT"/scripts/o3de.sh /snap/bin/o3de.cli; do
+  [ -x "$c" ] && { CLI="$c"; break; }
+done
+if [ -n "$CLI" ]; then
+  echo "  project CLI: $CLI"
+else
+  echo "  no o3de.sh CLI found; searching:"
+  find -L "$SNAP_ROOT" -maxdepth 4 -name 'o3de.sh' -o -maxdepth 4 -name 'o3de.py' 2>/dev/null \
+    | head -5 | tee "$ART/cli-search.txt" | sed 's/^/    /'
+  CLI=$(head -1 "$ART/cli-search.txt" 2>/dev/null || true)
+fi
+
+PROJ="$WORK/RhiProbe"
+PROJECT_MADE=0
+if [ -n "$CLI" ]; then
+  echo "  creating disposable project at $PROJ"
+  set +e
+  timeout 300 "$CLI" create-project --project-path "$PROJ" --project-name RhiProbe \
+    > "$ART/create-project.log" 2>&1
+  CPRC=$?
+  set -e
+  echo "    exit=$CPRC"; sed -n '1,10p' "$ART/create-project.log" | sed 's/^/    | /'
+  [ -f "$PROJ/project.json" ] && PROJECT_MADE=1
+fi
+
+if [ "$PROJECT_MADE" = "0" ]; then
+  echo "  no project created; running against the engine root instead"
+  PROJ="$SNAP_ROOT"
+fi
+echo "  project path: $PROJ (created=$PROJECT_MADE)"
+
+# Now re-run the runtime binary WITH a project, so it can get past asset
+# resolution and reach a rendering decision.
+echo "  [rhi] $RUNTIME_BIN --project-path $PROJ --rhi=null"
+set +e
+timeout 600 "$RUNTIME_BIN" --project-path "$PROJ" --rhi=null \
+  > "$ART/rhi.out" 2>&1
+RHIRC=$?
+set -e
+RNB=$(stat -c%s "$ART/rhi.out" 2>/dev/null || echo 0)
+echo "    exit=$RHIRC, ${RNB} bytes"
+sed -n '1,25p' "$ART/rhi.out" 2>/dev/null | sed 's/^/    | /'
+
+# Classify what the RHI actually did. These are ordered: an explicit refusal is
+# a real verdict and outranks "we saw the word rhi somewhere".
+if grep -qiE 'no (compatible )?(gpu|vulkan|physical device)|failed to (create|initialize|initialise) (a )?(device|rhi|vulkan)|no supported rhi|rhi.*not supported|unable to create.*device' "$ART/rhi.out"; then
+  finish 10 "HEADLESS_FAILURE" "O3DE ${O3DE_VER:-unknown} runtime executes headlessly (stage 5, AVAILABLE) but its RHI REFUSED GPU-less operation with a real project: see rhi.out. --rhi=null does not yield a usable rendering runtime on free hosted infrastructure. This is a genuine engine result, not a harness defect"
+fi
+
+RHI_INIT=0
+grep -qiE 'rhi.*(null|initialis|initializ|registered|loaded)|null.*(rhi|device|renderer)|AZ::RHI|RHISystem|shader.*platform' "$ART/rhi.out" && RHI_INIT=1
+
+if [ "$RHI_INIT" = "1" ]; then
+  finish 0 "PASS" "O3DE ${O3DE_VER:-unknown}: runtime execution AVAILABLE and the RHI path was REACHED with a real project (created=$PROJECT_MADE, exit $RHIRC) on ${CORES} cores with no GPU and no display. Both stage-5 and stage-6 rows are answered for this build. This remains a statement about 23.10.3 only; current-release viability is a separate, unanswered question"
+fi
+
+finish 0 "PASS" "O3DE ${O3DE_VER:-unknown}: runtime execution AVAILABLE (stage 5, $RUNTIME_BIN, AzCore internals, ${CORES} cores, no GPU/display). RHI still NOT REACHED at stage 6 (project created=$PROJECT_MADE, exit $RHIRC, ${RNB} bytes) — see rhi.out and bin-inventory.txt for what this build actually ships. Rendering remains UNAVAILABLE and unproven; do not read this as evidence either way about headless rendering"
