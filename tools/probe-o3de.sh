@@ -258,6 +258,7 @@ case "$ACQUIRED" in
     # package's own statement about what it exposes, not a path we hoped for.
     snap info o3de > "$ART/snap-info-installed.txt" 2>&1
     SNAP_VER=$(snap list o3de 2>/dev/null | awk 'NR==2{print $2}')
+    O3DE_VER="$SNAP_VER"
     [ -n "$SNAP_VER" ] && echo "  FINDING: the snap channel ships O3DE $SNAP_VER"
     CMDS=$(awk '/^commands:/{f=1;next}
                 f && /^[[:space:]]+-[[:space:]]/{sub(/^[[:space:]]+-[[:space:]]*/,"");print;next}
@@ -382,10 +383,30 @@ while IFS= read -r BIN; do
     finish 20 "RUNNER_LIMITATION" "$BIN rejected this runner on cores/RAM (${CORES} cores, ${RAM_GB} GB) — a runner limit, not a headless-viability result"
   fi
 
-  # Exit 0 alone is not proof — a binary that prints nothing and returns 0 has
-  # told us nothing. Require a recognisable runtime marker.
-  if [ "$NB" -gt 0 ] && grep -qiE 'o3de|open 3d engine|rhi|--project|--regset|gem|asset processor' "$OUT"; then
-    finish 0 "PASS" "$BIN executed with --rhi=null on a free hosted runner and reached a recognisable runtime state (${CORES} cores, ${AVAIL_GB} GB free, attempt $ATTEMPTS of $(wc -l < "$ART/ranked.txt")). Phase 1 of issue #1 is answered; adapter work is justified"
+  # The marker must be the ENGINE TALKING, not its own path echoed back.
+  #
+  # The previous marker accepted /o3de/i, which matches the substring in
+  # "/snap/o3de/17/..." — a path that appears inside almost any error message
+  # the binary emits, including one from a binary that did nothing. Run
+  # 34037067638 passed on strong evidence (real AzCore trace output) through a
+  # weak gate, which is the same defect class as the original false green and
+  # is worth fixing while it is in our favour rather than after it is not.
+  #
+  # These are AzCore/O3DE framework internals. They appear only if the
+  # component application actually initialised and ran.
+  FRAMEWORK='ComponentApplicationLifecycle|BatchApplicationManager|SettingsRegistry|AzFramework|AzCore|AZ::|Trace::(Error|Warning|Assert)|AssetProcessor:|--regset|--project-path'
+  if [ "$NB" -gt 0 ] && grep -qE "$FRAMEWORK" "$OUT"; then
+    # Record what was and was not exercised, because a nonzero exit here is a
+    # deliberate refusal (no project supplied), not a crash — and the RHI path
+    # is NOT reached when the binary stops at project resolution.
+    RHI_REACHED=0
+    grep -qiE 'rhi|vulkan|null renderer|device' "$OUT" && RHI_REACHED=1
+    if [ "$RHI_REACHED" = "1" ]; then
+      RHI_NOTE="the RHI layer was reached"
+    else
+      RHI_NOTE="the RHI layer was NOT reached — the binary stopped at project/asset resolution first, so --rhi=null is accepted as an argument but is not exercised by this run"
+    fi
+    finish 0 "PASS" "$BIN executed on a free hosted runner (exit $RC) and reached O3DE framework initialisation: its output carries AzCore/AssetProcessor internals, not merely its own path. No GPU, no display, ${CORES} cores, ${AVAIL_GB} GB free, attempt $ATTEMPTS of $(wc -l < "$ART/ranked.txt"). ${RHI_NOTE}. This answers acquisition and headless RUNTIME EXECUTION for O3DE ${O3DE_VER:-unknown}; it does not by itself answer rendering"
   fi
 
   echo "      -> ran, but no recognisable runtime marker; trying next candidate"
