@@ -82,6 +82,32 @@ jobs:
       - uses: actions/checkout@v4
         with: { lfs: false }
 
+      - name: Every workflow parses
+        run: |
+          # A workflow with a YAML error does not fail — it silently never
+          # runs, which looks identical to a workflow that has nothing to do.
+          # This was pushed broken once; it will not be pushed broken twice.
+          python3 - <<'PY'
+          import yaml, glob, sys
+          bad = 0
+          for f in sorted(glob.glob('.github/workflows/*.yml') + glob.glob('.github/workflows/*.yaml')):
+              try:
+                  d = yaml.safe_load(open(f))
+                  assert isinstance(d, dict) and 'jobs' in d, 'no jobs block'
+                  print('  OK   ', f)
+              except Exception as e:
+                  print('  FAIL ', f, e); bad += 1
+          sys.exit(1 if bad else 0)
+          PY
+
+      - name: Shell scripts parse
+        run: |
+          bad=0
+          for f in $(git ls-files '*.sh'); do
+            bash -n "$f" && echo "  OK    $f" || { echo "  FAIL  $f"; bad=1; }
+          done
+          exit $bad
+
       - name: Every /data file is valid JSON
         run: |
           python3 - <<'PY'
