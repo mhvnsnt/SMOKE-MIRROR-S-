@@ -253,9 +253,31 @@ say "checkpoint 3 — build the smallest runtime-capable target set"
 budget "build"
 disk 30 "compiled objects and link output"
 
-# The smallest set that can answer the RHI question: a launcher to run, and the
-# asset processor its runtime expects to talk to.
-TARGETS="AutomatedTesting.GameLauncher AssetProcessorBatch"
+# DISCOVER the targets rather than assuming their names. Hardcoding
+# "AutomatedTesting.GameLauncher" would be the same mistake that cost the
+# 23.10.3 line four runs: --autotest-mode, offscreen:minimal and
+# `AzTestRunner --project-path` were all plausible-looking strings invented
+# instead of asked for. A wrong target name here would waste five hours and
+# report nothing about O3DE.
+ninja -C "$BUILD" -t targets all 2>/dev/null | cut -d: -f1 | sort -u > "$ART/all-targets.txt" || true
+if [ ! -s "$ART/all-targets.txt" ]; then
+  cmake --build "$BUILD" --target help 2>/dev/null | sed 's/^\.\.\. //' | sort -u > "$ART/all-targets.txt" || true
+fi
+echo "  $(wc -l < "$ART/all-targets.txt") build targets discovered"
+grep -iE 'launcher|assetprocessorbatch' "$ART/all-targets.txt" 2>/dev/null | head -12 | sed 's/^/    /'
+
+TARGETS=""
+# A GameLauncher is the artefact the whole experiment turns on; take whichever
+# one this tree actually defines.
+L=$(grep -E '(^|/)[A-Za-z0-9_]+\.GameLauncher$' "$ART/all-targets.txt" 2>/dev/null | head -1)
+[ -n "$L" ] && TARGETS="$(basename "$L")"
+A=$(grep -E '(^|/)AssetProcessorBatch$' "$ART/all-targets.txt" 2>/dev/null | head -1)
+[ -n "$A" ] && TARGETS="$TARGETS $(basename "$A")"
+
+if [ -z "$TARGETS" ]; then
+  head -40 "$ART/all-targets.txt" 2>/dev/null | sed 's/^/    /'
+  finish 40 "PARTIALLY_VERIFIED" "acquisition and configure AVAILABLE, but the configured tree defines neither a *.GameLauncher nor AssetProcessorBatch target under the names this probe looks for. See all-targets.txt in the evidence for what it DOES define. This is a target-discovery gap in the probe, NOT an engine limit, and no build time was spent guessing"
+fi
 echo "  targets: $TARGETS"
 echo "  starting with $(avail_gb) GB free, $(hms $(( BUDGET_S - $(elapsed) ))) of budget left"
 
