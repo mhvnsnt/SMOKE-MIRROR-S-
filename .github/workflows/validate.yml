@@ -213,6 +213,9 @@ jobs:
       - name: Probe classifier self-test
         run: bash tools/probe-classify.selftest.sh
 
+      - name: 2605 probe machinery self-test
+        run: bash tools/probe-2605.selftest.sh
+
       # The UE module cannot be compiled here — see UE-IMPLEMENTATION-MAP.md —
       # but these two checks cover the part of it that does not need an engine,
       # and they run on every push rather than waiting for a build machine.

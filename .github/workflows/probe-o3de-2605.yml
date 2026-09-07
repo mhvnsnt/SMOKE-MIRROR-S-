@@ -1,0 +1,109 @@
+name: Probe O3DE 2605 source build
+
+# ISSUE #1, the final question. The 23.10.3 line answered everything it could
+# and stopped at a known cause: a prebuilt snap ships no GameLauncher, so no
+# binary it contains can hold an RHI device. Both remaining rows — headless
+# rendering, and anything at all about the CURRENT release — now depend on one
+# measurement:
+#
+#   Can O3DE 2605.0 be built and executed inside the execution envelope this
+#   project actually has?
+#
+# THE TERMINATION RULE, agreed before the budget is spent:
+#
+#   If O3DE 2605 cannot produce a reproducible runtime-capable build within a
+#   single GitHub-hosted job, the current free infrastructure is insufficient
+#   and THE O3DE LINE STOPS THERE.
+#
+#   No automatic retry. No second six hours. No escalating build tricks whose
+#   only purpose is keeping the hypothesis alive.
+#
+# A negative answer is a RESULT, not a failure: "the open-source engine route
+# was experimentally evaluated and current O3DE cannot be reached within the
+# available execution envelope" closes issue #1 honestly.
+#
+# This is deliberately manual-dispatch only. It is the most expensive thing in
+# the repository and must never fire on a push.
+
+on:
+  workflow_dispatch:
+    inputs:
+      note:
+        description: 'Optional note recorded with this run.'
+        required: false
+        default: ''
+      budget_seconds:
+        description: 'Wall-clock budget before the termination rule fires (default 19200 = 5h20m).'
+        required: false
+        default: '19200'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Can current O3DE be built on free infrastructure?
+    runs-on: ubuntu-latest
+    # The hosted ceiling is 6h. The script stops itself at 5h20m so the verdict,
+    # the capability table and the evidence upload are never what gets cut off —
+    # a run that proves something and cannot say so has proved nothing.
+    timeout-minutes: 355
+    env:
+      ART_DIR: ${{ github.workspace }}/../o3de-2605-evidence
+      BUDGET_S: ${{ github.event.inputs.budget_seconds }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The machinery is proven before six hours are committed to it. The
+      # termination rule especially: a rule that first executes at hour five,
+      # in a job nobody can cheaply re-run, is a rule nobody has seen work.
+      - name: Self-test the probe machinery first
+        run: bash tools/probe-2605.selftest.sh
+
+      - name: Measure
+        id: measure
+        continue-on-error: true
+        run: bash tools/probe-o3de-2605.sh
+
+      # Evidence is uploaded whatever the outcome, because a negative result is
+      # a result and its evidence is the deliverable.
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: o3de-2605-evidence
+          path: ${{ env.ART_DIR }}
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Verdict
+        if: always()
+        run: |
+          v="$ART_DIR/verdict.txt"
+          if [ -f "$v" ]; then cat "$v"; else
+            echo "result=PROBE_FAILURE"
+            echo "reason=the probe did not reach its own verdict step"
+          fi
+          echo
+          echo "capability table:"
+          cat "$ART_DIR/capabilities.env" 2>/dev/null || echo "  (none written)"
+          echo
+          echo "  0   PASS                a 2605 build ran and initialised an RHI device"
+          echo "  10  HEADLESS_FAILURE    it ran and refused GPU-less operation"
+          echo "  20  RUNNER_LIMITATION   time, disk or memory ran out — the envelope, measured"
+          echo "  30  PROBE_FAILURE       a checkpoint could not be proven either way"
+          echo "  40  PARTIALLY_VERIFIED  real progress, short of the gate"
+          echo
+          echo "20 is not a disappointment. It is the measurement this run exists"
+          echo "to make, and under the termination rule it ENDS the O3DE line"
+          echo "rather than justifying another attempt."
+
+      # The job's own status reflects the verdict, so a RUNNER_LIMITATION or a
+      # PARTIALLY_VERIFIED can never be skimmed as green.
+      - name: Fail the job unless the gate was reached
+        if: always()
+        run: |
+          r=$(grep '^result=' "$ART_DIR/verdict.txt" 2>/dev/null | cut -d= -f2)
+          echo "verdict: ${r:-<none>}"
+          [ "$r" = "PASS" ] || exit 1

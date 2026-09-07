@@ -69,6 +69,41 @@ capability executed on a stale release says nothing about the current one.
 Splitting a claim into rows is always allowed and usually correct; collapsing
 several claims into one flat verdict is what produces a false green.
 
+## The capability-claim standard
+
+This is the rule the ladder exists to serve, and it is project-wide rather than
+specific to dependencies:
+
+> **A subsystem may only claim a capability when an independent structural
+> check can distinguish "the capability exists" from "nothing happened."**
+
+"Independent" is the load-bearing word. The check must not be the same thing
+that produces the result, or it will agree with it. Eleven defects in this
+project were caught by such checks and **none** by re-reading the diff that
+introduced them:
+
+| The check | What it caught |
+| --- | --- |
+| a test requiring *sensitivity*, not merely stability | a state digest that hashed only a frame counter, passing every "identical" test while measuring nothing |
+| a schema `const` guard | a boolean narrowing a deliberately open field into a two-value enum |
+| a CI structural invariant written months earlier | a ladder quietly promoting its lower rungs to `PASS` |
+| a self-test with deliberate defects injected | 17 lint rules, each proven to fire rather than assumed to |
+| a second implementation compared at a tolerance | a `pow(x, 1/3)` NaN on saturated colours, invisible in one language alone |
+| an experiment designed to be refutable | a hypothesis about window systems that was simply wrong |
+
+The recurring defect these guard against has one shape: **a default that reads
+as success.** `state.bodies ?? []` read a missing field as "no bodies".
+`!!b.sleeping` read anything at all as one of two values. `set -e` read "grep
+found nothing" as fatal. A probe read "no download link found" as a finished
+answer. In every case the code produced a confident, well-formed, wrong result
+instead of refusing.
+
+So the countermeasure is not more tests over the same surface. It is **making
+absence loud**: validators that throw on a shape they cannot read, schema
+constants whose violation is a schema error, classifications that distinguish
+`PARTIALLY_VERIFIED` from `AVAILABLE`, and verdicts that name what was *not*
+exercised alongside what was.
+
 ## Measurements
 
 All figures from `git` against a fresh clone, 2026-09-06.
