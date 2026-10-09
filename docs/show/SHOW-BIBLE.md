@@ -20,6 +20,16 @@ YOU CANNOT SEE → YOU REVEAL → (understanding is the viewer's, never stated)
 
 What the player thinks they bought — "a dark, quiet, atmospheric first-person exploration game" (constitution `01-IDENTITY.md`) — is also what the viewer gets: dark, quiet, atmospheric first-person exploration footage. The show is not a trailer for the game and not a lore explainer. It is the game's footage behaving as television: short, self-contained, unexplained.
 
+**Story build (owner 2026-10-09):** the show uses the game's story, narrative, and progression as its story build — the game's arc is the show's arc. The owner has given full reins on medium: segments may be animated in 2D or 3D at the studio's discretion, in-engine capture or animated, whichever serves the unit.
+
+## Network tie-ins (owner 2026-10-09)
+
+SMOKE & MIRRORS is plumbed into the network:
+
+- **The Bastard / TRIPPEDD:** cross-embeddings per the TRIPPEDD block assembly — Smoke & Mirrors units cut between Bastard and flagship segments.
+- **Wizard Gang:** the Wizard Gang secret prison dimension — Rick-and-Morty dimension-capsule style. A sealed pocket reality inside the network; Smoke & Mirrors' darkness-and-signal grammar is a natural corridor into it.
+- **In the Bushes (unspoken):** secretly, the unspoken reason Busch came to life — and why other inanimate objects come to life in "In the Bushes." Never stated on screen; it lives in the production bible only, as connective tissue the audience may feel but is never told.
+
 ## The Smoke & Mirrors rule
 
 > **Never explain the trick. Never announce the discovery.**
@@ -129,12 +139,12 @@ The show is built from whatever capture the studio has:
 
 The source of a shot does not determine the identity of the series. The editorial decision does — and the decision here is always restraint.
 
-## Open items (stay TBD — owner decision required)
+## Open items (resolved 2026-10-09 — owner calls)
 
-- Whether the show may ever depict the "green switch" discovery beat itself, or must stay in pre-discovery atmosphere.
-- Series title styling lock ("SMOKE & MIRRORS" vs alternatives).
-- Whether a standalone SMOKE & MIRRORS short may run longer than 60 seconds per unit.
-- Narrator policy is currently VOICELESS — any exception needs the owner's explicit call.
+- ~~Whether the show may ever depict the "green switch" discovery beat itself~~ — **YES.** The green-switch beat is allowed on screen; the segment spine is literally "darkness → movement → green switch → discovery."
+- ~~Series title styling lock~~ — **LOCKED: "SMOKE & MIRRORS".**
+- ~~Whether a standalone short may run longer than 60 seconds~~ — **Standard stays 10–60s per unit** (owner-confirmed); longer standalone cuts need a per-project call.
+- Narrator policy is **VOICELESS** (owner did not override — stands).
 
 ## Status
 
