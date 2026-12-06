@@ -20,7 +20,7 @@ permissions:
 jobs:
   repository:
     name: Repository integrity
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, smoke-mirror-s]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -77,7 +77,7 @@ jobs:
 
   spec:
     name: Canonical spec (/data)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, smoke-mirror-s]
     steps:
       - uses: actions/checkout@v4
         with: { lfs: false }
@@ -179,7 +179,7 @@ jobs:
 
   substrate:
     name: Substrate — open by construction
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, smoke-mirror-s]
     steps:
       - uses: actions/checkout@v4
         with: { lfs: false }
@@ -293,7 +293,7 @@ jobs:
 
   preview:
     name: Act 0 harness
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, smoke-mirror-s]
     steps:
       - uses: actions/checkout@v4
         with: { lfs: false }

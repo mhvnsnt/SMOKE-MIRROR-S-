@@ -27,7 +27,7 @@ permissions:
 jobs:
   probe:
     name: Can O3DE run on free infrastructure?
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, smoke-mirror-s]
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
