@@ -2,7 +2,7 @@
 # GitHub Actions free minutes are exhausted (100% used, Dec 4, 2026). CircleCI
 # Free (30,000 credits/mo) runs the same checks as a SECOND system; it does
 # NOT take over automatically when GitHub Actions dies.
-# Mirrors the check commands from: .github/workflows/probe-capacity.yml, .github/workflows/probe-o3de.yml, .github/workflows/unreal-builder.yml, .github/workflows/validate.yml
+# Mirrors the check commands from: .github/workflows/probe-capacity.yml, .github/workflows/probe-o3de.yml, .github/workflows/validate.yml
 # Connecting this repo needs the CircleCI org + GitHub OAuth tap (Mars).
 # GitHub Actions steps used by the source workflow(s) (not replicated here — the commands above are the check itself):
 #   - actions/checkout@v4
@@ -15,567 +15,263 @@ jobs:
       - image: cimg/node:current
     steps:
       - checkout
-      - run: before=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
-      - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
-      - run: /usr/local/share/boost /usr/local/.ghcup \
-      - run: /usr/share/swift /usr/local/share/powershell \
-      - run: /usr/lib/jvm /opt/hostedtoolcache 2>/dev/null || true
-      - run: sudo docker image prune -af 2>/dev/null || true
-      - run: after=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
-      - run: echo
-      - run: if [ "$after" -ge 120 ]; then echo "RESULT: could build UE from source"
-      - run: elif [ "$after" -ge 100 ]; then echo "RESULT: could run Epic's prebuilt container"
-      - run: elif [ "$after" -ge 40 ]; then echo "RESULT: could hold the source, NOT build it"
-      - run: else echo "RESULT: cannot hold even the UE source checkout"; fi
-      - run: if docker manifest inspect ghcr.io/epicgames/unreal-engine:dev-slim-5.3 >/dev/null 2>&1; then
-      - run: else
-      - run: fi
-      - run: java -version 2>&1 | head -1
+      - run: |
+          before=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
+          echo "before: ${before} GB free on /"
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+          /usr/local/share/boost /usr/local/.ghcup \
+          /usr/share/swift /usr/local/share/powershell \
+          /usr/lib/jvm /opt/hostedtoolcache 2>/dev/null || true
+          sudo docker image prune -af 2>/dev/null || true
+          after=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
+          echo "after:  ${after} GB free on /"
+          echo "freed:  $((after-before)) GB"
+          echo
+          echo "== verdict =="
+          echo "UE source checkout needs   ~40 GB"
+          echo "UE source BUILD needs     ~120 GB"
+          echo "Epic prebuilt container   ~100 GB extracted"
+          if [ "$after" -ge 120 ]; then echo "RESULT: could build UE from source"
+          elif [ "$after" -ge 100 ]; then echo "RESULT: could run Epic's prebuilt container"
+          elif [ "$after" -ge 40 ]; then echo "RESULT: could hold the source, NOT build it"
+          else echo "RESULT: cannot hold even the UE source checkout"; fi
       - run: bash tools/probe-o3de.sh
-      - run: v="${{ runner.temp }}/o3de-probe/verdict.txt"
-      - run: if [ -f "$v" ]; then cat "$v"; else
-      - run: fi
-      - run: echo
-      - run: echo
-      - run: git lfs install --local
-      - run: git lfs pull
-      - run: $count = (git lfs ls-files | Measure-Object -Line).Lines
-      - run: Write-Host "LFS-tracked files: $count"
-      - run: # Discover the .uproject rather than hardcoding a name, so the M1
-      - run: # rename does not silently break this workflow.
-      - run: $proj = Get-ChildItem -Path $env:GITHUB_WORKSPACE -Filter *.uproject -File |
-      - run: Select-Object -First 1
-      - run: if (-not $proj) {
-      - run: Write-Error "No .uproject found at the repository root. Expected Lyra.uproject (D8: project lives at root)."
-      - run: exit 1
-      - run: }
-      - run: Write-Host "Project: $($proj.FullName)"
-      - run: "project_path=$($proj.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-      - run: # The engine is DISCOVERED, never demanded. A workflow that stops
-      - run: # because an environment variable is unset has turned an available
-      - run: # component into a blocker.
-      - run: $wanted = (Get-Content $proj.FullName -Raw | ConvertFrom-Json).EngineAssociation
-      - run: Write-Host "Project pins EngineAssociation = $wanted"
-      - run: "engine_wanted=$wanted" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-      - run: $candidates = New-Object System.Collections.ArrayList
-      - run: if ($env:UNREAL_ENGINE_ROOT) { [void]$candidates.Add($env:UNREAL_ENGINE_ROOT) }
-      - run: # Launcher installs, newest first.
-      - run: foreach ($base in @("$env:ProgramFiles\Epic Games", "C:\Program Files\Epic Games", "D:\Epic Games", "/Users/Shared/Epic Games")) {
-      - run: if (Test-Path $base) {
-      - run: Get-ChildItem $base -Directory -Filter 'UE_*' -ErrorAction SilentlyContinue |
-      - run: Sort-Object Name -Descending | ForEach-Object { [void]$candidates.Add($_.FullName) }
-      - run: }
-      - run: }
-      - run: # Registry-registered builds, including source builds the launcher knows about.
-      - run: foreach ($key in @('HKLM:\SOFTWARE\EpicGames\Unreal Engine', 'HKCU:\SOFTWARE\Epic Games\Unreal Engine\Builds')) {
-      - run: if (Test-Path $key) {
-      - run: (Get-Item $key).GetValueNames() | ForEach-Object {
-      - run: $v = (Get-ItemProperty $key).$_
-      - run: if ($v -and (Test-Path $v)) { [void]$candidates.Add($v) }
-      - run: }
-      - run: Get-ChildItem $key -ErrorAction SilentlyContinue | ForEach-Object {
-      - run: $v = (Get-ItemProperty $_.PSPath -Name 'InstalledDirectory' -ErrorAction SilentlyContinue).InstalledDirectory
-      - run: if ($v -and (Test-Path $v)) { [void]$candidates.Add($v) }
-      - run: }
-      - run: }
-      - run: }
-      - run: # Source trees the developer cloned themselves, including a sibling
-      - run: # checkout of mhvnsnt/UnrealEngine next to this workspace.
-      - run: foreach ($p in @(
-      - run: (Join-Path (Split-Path $env:GITHUB_WORKSPACE -Parent) 'UnrealEngine'),
-      - run: "$env:USERPROFILE\UnrealEngine", "$HOME/UnrealEngine",
-      - run: 'C:\UnrealEngine', 'D:\UnrealEngine')) {
-      - run: if ($p -and (Test-Path $p)) { [void]$candidates.Add($p) }
-      - run: }
-      - run: function Get-EngineVersion([string]$root) {
-      - run: $bv = Join-Path $root 'Engine/Build/Build.version'
-      - run: if (-not (Test-Path $bv)) { return $null }
-      - run: $j = Get-Content $bv -Raw | ConvertFrom-Json
-      - run: return "$($j.MajorVersion).$($j.MinorVersion)"
-      - run: }
-      - run: $found = $null; $foundVer = $null; $mismatch = @()
-      - run: foreach ($c in ($candidates | Select-Object -Unique)) {
-      - run: $uatWin = Join-Path $c 'Engine/Build/BatchFiles/RunUAT.bat'
-      - run: $uatSh  = Join-Path $c 'Engine/Build/BatchFiles/RunUAT.sh'
-      - run: if (-not ((Test-Path $uatWin) -or (Test-Path $uatSh))) { continue }
-      - run: $ver = Get-EngineVersion $c
-      - run: Write-Host "  candidate: $c  (version $ver)"
-      - run: if ($ver -eq $wanted) { $found = $c; $foundVer = $ver; break }
-      - run: $mismatch += "$c ($ver)"
-      - run: }
-      - run: if (-not $found) {
-      - run: Write-Host ""
-      - run: Write-Host "No engine matching $wanted was found."
-      - run: if ($mismatch.Count) {
-      - run: Write-Host "Engines present but NOT matching the pin:"
-      - run: $mismatch | ForEach-Object { Write-Host "  $_" }
-      - run: Write-Host ""
-      - run: Write-Host "Either install UE $wanted, or change EngineAssociation in the .uproject"
-      - run: Write-Host "(that is decision D2 and belongs to the project owner, not to this workflow)."
-      - run: } else {
-      - run: Write-Host "No Unreal Engine installation was found on this runner at all."
-      - run: Write-Host "Set allow_engine_source_build=true to clone and build mhvnsnt/UnrealEngine,"
-      - run: Write-Host "or install UE $wanted from the Epic Games Launcher."
-      - run: }
-      - run: "engine_found=" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-      - run: } else {
-      - run: Write-Host "Using engine: $found (version $foundVer)"
-      - run: "engine_found=$found" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-      - run: }
-      - run: # LFS smoke test: a .uasset that is still a pointer file means the
-      - run: # checkout did not resolve LFS. Fail loudly here rather than deep in
-      - run: # the cook with an unhelpful error.
-      - run: $sample = Get-ChildItem -Path $env:GITHUB_WORKSPACE -Recurse -Filter *.uasset -File -ErrorAction SilentlyContinue |
-      - run: Select-Object -First 1
-      - run: if ($sample) {
-      - run: $head = Get-Content $sample.FullName -TotalCount 1 -ErrorAction SilentlyContinue
-      - run: if ($head -match 'version https://git-lfs') {
-      - run: Write-Error "LFS NOT RESOLVED: $($sample.Name) is still a pointer file. Run 'git lfs pull' on the runner."
-      - run: exit 1
-      - run: }
-      - run: Write-Host "LFS check passed on sample asset: $($sample.Name)"
-      - run: } else {
-      - run: Write-Warning "No .uasset found — has the Lyra transplant happened yet?"
-      - run: }
-      - run: $root = Join-Path (Split-Path $env:GITHUB_WORKSPACE -Parent) 'UnrealEngine'
-      - run: $wanted = "${{ steps.preflight.outputs.engine_wanted }}"
-      - run: if (-not (Test-Path (Join-Path $root '.git'))) {
-      - run: Write-Host "Cloning mhvnsnt/UnrealEngine, branch '$wanted' ..."
-      - run: # The owner's own fork is the source of truth. Never substitute an
-      - run: # unrelated repository that happens to be called Lyra or Unreal.
-      - run: git clone --depth 1 --branch $wanted `
-      - run: "https://x-access-token:$env:GH_TOKEN@github.com/mhvnsnt/UnrealEngine.git" $root
-      - run: if ($LASTEXITCODE -ne 0) {
-      - run: # The fork does not carry the pinned branch (as of this writing it
-      - run: # has exactly one ref, 'release', at 5.8.2). Try upstream directly.
-      - run: #
-      - run: # THIS RUNNER IS THE DEVELOPER'S OWN MACHINE, and access to
-      - run: # EpicGames/UnrealEngine is granted to their Epic-linked GitHub
-      - run: # account — so the credentials that a cloud session cannot have are
-      - run: # already present here. Fetching the pinned branch from upstream is
-      - run: # therefore automation, not a manual chore, and it is the step that
-      - run: # removes the human from this loop entirely.
-      - run: Write-Host "Branch '$wanted' is not in the fork. Fetching it from upstream EpicGames/UnrealEngine ..."
-      - run: Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue
-      - run: New-Item -ItemType Directory -Path $root | Out-Null
-      - run: Push-Location $root
-      - run: git init -q
-      - run: git remote add upstream https://github.com/EpicGames/UnrealEngine.git
-      - run: git fetch --depth 1 upstream $wanted
-      - run: $fetched = $LASTEXITCODE
-      - run: if ($fetched -eq 0) {
-      - run: git checkout -q FETCH_HEAD
-      - run: Write-Host "Fetched $wanted from upstream."
-      - run: # Push it into the owner's fork so the next run needs no upstream
-      - run: # access at all, and so a cloud session can read the version.
-      - run: git remote add fork "https://x-access-token:$env:GH_TOKEN@github.com/mhvnsnt/UnrealEngine.git"
-      - run: git push fork "HEAD:refs/heads/$wanted" 2>&1 | Out-Host
-      - run: if ($LASTEXITCODE -eq 0) { Write-Host "Mirrored $wanted into mhvnsnt/UnrealEngine." }
-      - run: else { Write-Host "Could not mirror to the fork (not fatal; the local tree is usable)." }
-      - run: }
-      - run: Pop-Location
-      - run: if ($fetched -ne 0) {
-      - run: Write-Error @"
-      - run: Could not obtain UE $wanted.
-      - run: The fork mhvnsnt/UnrealEngine carries only 'release' (5.8.2), and this
-      - run: runner could not fetch '$wanted' from EpicGames/UnrealEngine.
-      - run: That upstream requires a GitHub account linked to an Epic Games account.
-      - run: This is the ONE authorization boundary in the whole pipeline. Sign in to
-      - run: the machine's git credential helper with the Epic-linked account and
-      - run: re-run; everything after this point is automatic.
-      - run: D2 pins the engine at $wanted and 5.8 is NOT a substitute.
-      - run: "@
-      - run: exit 1
-      - run: }
-      - run: }
-      - run: } else {
-      - run: Write-Host "Reusing the existing engine tree at $root"
-      - run: }
-      - run: $bv = Join-Path $root 'Engine/Build/Build.version'
-      - run: if (Test-Path $bv) {
-      - run: $j = Get-Content $bv -Raw | ConvertFrom-Json
-      - run: $have = "$($j.MajorVersion).$($j.MinorVersion)"
-      - run: Write-Host "Engine tree version: $have (project pins $wanted)"
-      - run: if ($have -ne $wanted) {
-      - run: Write-Error @"
-      - run: ENGINE VERSION MISMATCH.
-      - run: The engine source available is $have; the project pins $wanted (decision D2).
-      - run: Building the project against $have would silently change the pinned engine,
-      - run: which is an owner decision and not something this workflow may make.
-      - run: Resolve by adding a $wanted branch to mhvnsnt/UnrealEngine, or by amending D2.
-      - run: "@
-      - run: exit 1
-      - run: }
-      - run: }
-      - run: Write-Host "Running Setup and GenerateProjectFiles (this takes hours) ..."
-      - run: & (Join-Path $root 'Setup.bat')
-      - run: if ($LASTEXITCODE -ne 0) { Write-Error "Setup failed."; exit $LASTEXITCODE }
-      - run: & (Join-Path $root 'GenerateProjectFiles.bat')
-      - run: if ($LASTEXITCODE -ne 0) { Write-Error "GenerateProjectFiles failed."; exit $LASTEXITCODE }
-      - run: & msbuild (Join-Path $root 'UE5.sln') /p:Configuration="Development Editor" /p:Platform=Win64 /m
-      - run: if ($LASTEXITCODE -ne 0) { Write-Error "Engine build failed."; exit $LASTEXITCODE }
-      - run: "engine_found=$root" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-      - run: Write-Error @"
-      - run: No Unreal Engine matching the project's pin is available on this runner.
-      - run: The preflight step lists every location that was searched and every engine
-      - run: it did find. Either install the pinned version, point UNREAL_ENGINE_ROOT at
-      - run: it, or re-run with allow_engine_source_build=true.
-      - run: "@
-      - run: exit 1
-      - run: $engine = if ("${{ steps.preflight.outputs.engine_found }}") { "${{ steps.preflight.outputs.engine_found }}" } else { "${{ steps.engine_build.outputs.engine_found }}" }
-      - run: $Project = "${{ steps.preflight.outputs.project_path }}"
-      - run: $ubt = Join-Path $engine 'Engine/Build/BatchFiles/Build.bat'
-      - run: # Enable the plugin for this build only. It ships EnabledByDefault:false
-      - run: # so that it can never affect a build nobody asked to include it in.
-      - run: $up = Get-Content $Project -Raw | ConvertFrom-Json
-      - run: $plugins = @()
-      - run: if ($up.PSObject.Properties.Name -contains 'Plugins') { $plugins = @($up.Plugins) }
-      - run: if (-not ($plugins | Where-Object { $_.Name -eq 'SmokeAndMirrorsSubstrate' })) {
-      - run: $plugins += [pscustomobject]@{ Name = 'SmokeAndMirrorsSubstrate'; Enabled = $true }
-      - run: }
-      - run: $up | Add-Member -NotePropertyName Plugins -NotePropertyValue $plugins -Force
-      - run: Copy-Item $Project "$Project.bak" -Force
-      - run: $up | ConvertTo-Json -Depth 10 | Set-Content $Project -Encoding UTF8
-      - run: Write-Host "Temporarily enabled SmokeAndMirrorsSubstrate in the .uproject"
-      - run: try {
-      - run: & $ubt LyraEditor Win64 Development -Project="$Project" -WaitMutex -FromMsBuild
-      - run: $code = $LASTEXITCODE
-      - run: } finally {
-      - run: Move-Item "$Project.bak" $Project -Force
-      - run: Write-Host "Restored the .uproject"
-      - run: }
-      - run: if ($code -ne 0) { Write-Error "Compilation failed with exit code $code"; exit $code }
-      - run: Write-Host "The substrate module compiles against UE and Lyra."
-      - run: # THE RUNTIME PROOF. Compiling only shows the C++ is well formed. These
-      - run: # run the same invariants tests/substrate.test.mjs checks in
-      - run: # JavaScript, inside the real editor, against the real module — so a
-      - run: # single dispatch answers the whole question rather than half of it.
-      - run: $editor = Join-Path $engine 'Engine/Binaries/Win64/UnrealEditor-Cmd.exe'
-      - run: # Create the minimum real Lyra Experience that names SMSubstrate.
-      - run: # A .uasset is a binary package: the EDITOR writes it, here, rather
-      - run: # than anyone faking one as text.
-      - run: Copy-Item $Project "$Project.bak" -Force
-      - run: $up | ConvertTo-Json -Depth 10 | Set-Content $Project -Encoding UTF8
-      - run: try {
-      - run: & $editor "$Project" -run=SMCreateExperience -unattended -nopause -nullrhi
-      - run: if ($LASTEXITCODE -ne 0) {
-      - run: Write-Warning "The Experience commandlet returned $LASTEXITCODE. Continuing: the runtime proof reports precisely what did and did not activate."
-      - run: }
-      - run: } finally {
-      - run: Move-Item "$Project.bak" $Project -Force
-      - run: }
-      - run: $report = Join-Path $env:GITHUB_WORKSPACE 'AutomationReport'
-      - run: New-Item -ItemType Directory -Force -Path $report | Out-Null
-      - run: Copy-Item $Project "$Project.bak" -Force
-      - run: $up | ConvertTo-Json -Depth 10 | Set-Content $Project -Encoding UTF8
-      - run: try {
-      - run: # -game with a map so a GameInstance actually exists. Several of
-      - run: # these tests assert the substrate was brought up by the Lyra Game
-      - run: # Feature path, and without a game instance that path never runs —
-      - run: # which would look like a skip and read like a pass.
-      - run: & $editor "$Project" ${{ github.event.inputs.test_map }} -game `
-      - run: -ExecCmds="Automation RunTests SmokeAndMirrors" `
-      - run: -ReportOutputPath="$report" `
-      - run: -unattended -nopause -nosplash -nullrhi `
-      - run: -testexit="Automation Test Queue Empty" `
-      - run: -log -abslog="$env:GITHUB_WORKSPACE\AutomationLog.txt"
-      - run: $testCode = $LASTEXITCODE
-      - run: } finally {
-      - run: Move-Item "$Project.bak" $Project -Force
-      - run: }
-      - run: # -nullrhi so no GPU is required: these tests are about the substrate,
-      - run: # not about rendering, and Law 8 says the substrate must not need one.
-      - run: $idx = Join-Path $report 'index.json'
-      - run: if (Test-Path $idx) {
-      - run: $r = Get-Content $idx -Raw | ConvertFrom-Json
-      - run: Write-Host ""
-      - run: Write-Host "Automation: $($r.succeeded) passed, $($r.failed) failed, $($r.succeededWithWarnings) with warnings"
-      - run: foreach ($t in $r.tests) {
-      - run: if ($t.state -ne 'Success') {
-      - run: Write-Host "  FAIL  $($t.fullTestPath)"
-      - run: foreach ($e in $t.entries) { if ($e.event.type -eq 'Error') { Write-Host "        $($e.event.message)" } }
-      - run: }
-      - run: }
-      - run: if ($r.failed -gt 0) { Write-Error "$($r.failed) automation test(s) failed."; exit 1 }
-      - run: if ($r.succeeded -lt 1) { Write-Error "No automation tests ran. A green result here would be meaningless."; exit 1 }
-      - run: # EVERY declared test must have RUN and SUCCEEDED. The expected list
-      - run: # is read out of the source, so the workflow and the tests cannot
-      - run: # drift apart, and a partially-executed queue cannot report green.
-      - run: $srcDir = Join-Path $env:GITHUB_WORKSPACE 'Plugins/SmokeAndMirrorsSubstrate/Source/SmokeAndMirrorsSubstrateTests'
-      - run: $expected = Select-String -Path (Join-Path $srcDir '*/*.cpp') -Pattern '"(SmokeAndMirrors\.[A-Za-z0-9_.]+)"' -AllMatches |
-      - run: ForEach-Object { $_.Matches } | ForEach-Object { $_.Groups[1].Value } |
-      - run: Sort-Object -Unique
-      - run: if (-not $expected) { Write-Error "Could not read the expected test list from the source. Refusing to pass."; exit 1 }
-      - run: Write-Host ""
-      - run: Write-Host "Expected $($expected.Count) declared test(s):"
-      - run: $missing = @()
-      - run: foreach ($name in $expected) {
-      - run: $t = $r.tests | Where-Object { $_.fullTestPath -eq $name -or $_.testDisplayName -eq $name }
-      - run: if (-not $t)                    { Write-Host "  DID NOT RUN  $name"; $missing += $name }
-      - run: elseif ($t.state -ne 'Success') { Write-Host "  FAILED       $name"; $missing += $name }
-      - run: else                            { Write-Host "  ok           $name" }
-      - run: }
-      - run: if ($missing.Count) {
-      - run: Write-Error "$($missing.Count) declared runtime test(s) did not run or did not pass. This is a failure."
-      - run: exit 1
-      - run: }
-      - run: Write-Host ""
-      - run: Write-Host "THE SUBSTRATE IS EXECUTING INSIDE LYRA."
-      - run: } else {
-      - run: Write-Error "No automation report was produced at $idx — treat this as a failure, not a pass."
-      - run: exit 1
-      - run: }
-      - run: $engine = if ("${{ steps.preflight.outputs.engine_found }}") { "${{ steps.preflight.outputs.engine_found }}" } else { "${{ steps.engine_build.outputs.engine_found }}" }
-      - run: $UAT = Join-Path $engine "Engine\Build\BatchFiles\RunUAT.bat"
-      - run: $Project = "${{ steps.preflight.outputs.project_path }}"
-      - run: $Archive = Join-Path $env:GITHUB_WORKSPACE "ArchivedBuilds"
-      - run: $Platform = "${{ github.event.inputs.build_target }}"
-      - run: $args = @(
-      - run: "BuildCookRun",
-      - run: "-project=`"$Project`"",
-      - run: "-targetplatform=$Platform",
-      - run: "-build", "-cook", "-stage", "-package", "-archive",
-      - run: "-archivedirectory=`"$Archive`"",
-      - run: "-clientconfig=Development",
-      - run: "-utf8output"
-      - run: )
-      - run: # Android texture format. Also the lever for package size — see
-      - run: # docs/production/MOBILE-SIZE-STRATEGY.md
-      - run: if ($Platform -eq "Android" -and "${{ github.event.inputs.cook_flavor }}") {
-      - run: $args += "-cookflavor=${{ github.event.inputs.cook_flavor }}"
-      - run: }
-      - run: Write-Host "RunUAT $($args -join ' ')"
-      - run: & $UAT @args
-      - run: if ($LASTEXITCODE -ne 0) {
-      - run: Write-Error "Build failed with exit code $LASTEXITCODE"
-      - run: exit $LASTEXITCODE
-      - run: }
-      - run: # Machine-readable identity for this build. Every environment —
-      - run: # AI Studio, Claude, the runner, the phone — identifies the game by
-      - run: # BUILD_COMMIT. This is what prevents the nightmare where three
-      - run: # places each think they are testing the same revision and are not.
-      - run: $Archive  = Join-Path $env:GITHUB_WORKSPACE "ArchivedBuilds"
-      - run: $Manifest = Join-Path $env:GITHUB_WORKSPACE "build-manifest.env"
-      - run: $proj = "${{ steps.preflight.outputs.project_path }}"
-      - run: $projName = if ($proj) { [System.IO.Path]::GetFileNameWithoutExtension($proj) } else { "unknown" }
-      - run: $engine = "unknown"
-      - run: if ($proj -and (Test-Path $proj)) {
-      - run: try { $engine = (Get-Content $proj -Raw | ConvertFrom-Json).EngineAssociation } catch {}
-      - run: }
-      - run: $pkg = Get-ChildItem -Path $Archive -Recurse -Include *.apk,*.aab -ErrorAction SilentlyContinue |
-      - run: Sort-Object Length -Descending | Select-Object -First 1
-      - run: $lines = @(
-      - run: "BUILD_COMMIT=$env:GITHUB_SHA",
-      - run: "BUILD_REF=${{ github.event.inputs.branch }}",
-      - run: "BUILD_RUN=$env:GITHUB_RUN_ID",
-      - run: "BUILD_TIME=$((Get-Date).ToUniversalTime().ToString('o'))",
-      - run: "PROJECT=$projName",
-      - run: "ENGINE=$engine",
-      - run: "PLATFORM=${{ github.event.inputs.build_target }}",
-      - run: "COOK_FLAVOR=${{ github.event.inputs.cook_flavor }}",
-      - run: "APK=$(if ($pkg) { $pkg.FullName } else { '' })",
-      - run: "APK_SIZE=$(if ($pkg) { $pkg.Length } else { 0 })",
-      - run: "APK_SIZE_MB=$(if ($pkg) { '{0:N1}' -f ($pkg.Length / 1MB) } else { '0' })"
-      - run: )
-      - run: $lines | Out-File -FilePath $Manifest -Encoding utf8
-      - run: Write-Host "=============================================="
-      - run: Write-Host "BUILD MANIFEST"
-      - run: Write-Host "=============================================="
-      - run: $lines | ForEach-Object { Write-Host $_ }
-      - run: Write-Host "=============================================="
-      - run: if ($pkg) {
-      - run: Write-Host ""
-      - run: Write-Host "Package is on THIS machine. No download round-trip needed:"
-      - run: Write-Host "  adb install -r `"$($pkg.FullName)`""
-      - run: Write-Host ""
-      - run: }
-      - run: fail=0
-      - run: check() { if [ -e "$1" ]; then echo "  OK    $1"; else echo "  FAIL  $1"; fail=1; fi; }
-      - run: check Lyra.uproject
-      - run: check Config
-      - run: check Content
-      - run: check Plugins
-      - run: check Source
-      - run: check Plugins/GameFeatures/ShooterCore
-      - run: check Plugins/GameFeatures/ShooterMaps
-      - run: check Plugins/GameFeatures/TopDownArena
-      - run: check Plugins/GameFeatures/ShooterExplorer
-      - run: check Plugins/GameFeatures/ShooterTests
-      - run: exit $fail
-      - run: v=$(python3 -c "import json;print(json.load(open('Lyra.uproject'))['EngineAssociation'])")
-      - run: [ "$v" = "5.3" ] || { echo "  FAIL  D2 pins the engine at 5.3"; exit 1; }
-      - run: grep -c "filter=lfs" .gitattributes
-      - run: n=0; bad=0
-      - run: while IFS= read -r f; do
-      - run: n=$((n+1))
-      - run: head -1 "$f" | grep -q "^version https://git-lfs" || { echo "  FAIL  not a pointer: $f"; bad=$((bad+1)); }
-      - run: done < <(find Content Plugins -name '*.uasset' 2>/dev/null | head -50)
-      - run: [ "$n" -gt 0 ] || { echo "  FAIL  no .uasset found — did the transplant land?"; exit 1; }
-      - run: [ "$bad" -eq 0 ] || exit 1
-      - run: hits=$(git ls-files | grep -E '(^|/)(Binaries|Intermediate|Saved|DerivedDataCache)/|_BuiltData\.uasset$' || true)
-      - run: if [ -n "$hits" ]; then
-      - run: exit 1
-      - run: fi
-      - run: # A workflow with a YAML error does not fail — it silently never
-      - run: # runs, which looks identical to a workflow that has nothing to do.
-      - run: # This was pushed broken once; it will not be pushed broken twice.
-      - run: python3 - <<'PY'
-      - run: import yaml, glob, sys
-      - run: bad = 0
-      - run: for f in sorted(glob.glob('.github/workflows/*.yml') + glob.glob('.github/workflows/*.yaml')):
-      - run: try:
-      - run: d = yaml.safe_load(open(f))
-      - run: assert isinstance(d, dict) and 'jobs' in d, 'no jobs block'
-      - run: print('  OK   ', f)
-      - run: except Exception as e:
-      - run: print('  FAIL ', f, e); bad += 1
-      - run: sys.exit(1 if bad else 0)
-      - run: PY
-      - run: # The first version of this probe scraped for a URL, found none,
-      - run: # printed a paragraph and exited 0 — a 2.5-minute green run that
-      - run: # never touched an engine. The result was INCONCLUSIVE and was
-      - run: # reported as PASS. These assertions stop that shape recurring.
-      - run: p=tools/probe-o3de.sh
-      - run: fail=0
-      - run: need() { if grep -q "$1" "$p"; then echo "  OK    $2"; else echo "  FAIL  $2"; fail=1; fi; }
-      - run: n=$(grep -cE 'finish 0 "PASS"' "$p")
-      - run: if [ "$n" = "1" ]; then echo "  OK    exactly one PASS path"; else echo "  FAIL  $n PASS paths (want 1)"; fail=1; fi
-      - run: # The single PASS must be gated on a recognised runtime marker, not
-      - run: # on a process merely exiting 0.
-      - run: grep -B2 'finish 0 "PASS"' "$p" | grep -q 'ORAN' \
-      - run: && echo "  OK    PASS is gated on a runtime marker" \
-      - run: || { echo "  FAIL  PASS is not gated on a runtime marker"; fail=1; }
-      - run: need 'rhi=null' 'execution uses --rhi=null'
-      - run: need 'require ' 'stages require prior artifacts'
-      - run: need 'HEADLESS_FAILURE' 'GPU rejection is classified separately'
-      - run: need 'RUNNER_LIMITATION' 'runner limits are classified separately'
-      - run: need 'PROBE_FAILURE' 'an unproven stage is classified as probe failure'
-      - run: need 'too small to be an engine' 'a suspiciously small download is rejected'
-      - run: need 'produced no output at all' 'a silent binary is not treated as proof'
-      - run: # No bare `exit 0` outside the single classified PASS.
-      - run: bare=$(grep -nE '^\s*exit 0\s*$' "$p" | wc -l)
-      - run: if [ "$bare" = "0" ]; then echo "  OK    no unclassified exit 0"; else echo "  FAIL  $bare bare 'exit 0'"; fail=1; fi
-      - run: exit $fail
-      - run: bad=0
-      - run: for f in $(git ls-files '*.sh'); do
-      - run: bash -n "$f" && echo "  OK    $f" || { echo "  FAIL  $f"; bad=1; }
-      - run: done
-      - run: exit $bad
-      - run: python3 - <<'PY'
-      - run: import json, glob, sys
-      - run: bad = 0
-      - run: for f in sorted(glob.glob('data/**/*.json', recursive=True)):
-      - run: try:
-      - run: json.load(open(f)); print('  OK   ', f)
-      - run: except Exception as e:
-      - run: print('  FAIL ', f, e); bad += 1
-      - run: sys.exit(1 if bad else 0)
-      - run: PY
-      - run: python3 - <<'PY'
-      - run: import json, sys
-      - run: p = json.load(open('data/palette.json'))
-      - run: tk = p['opening_palette']['tokens']
-      - run: expect = {
-      - run: 'Ambient.DeepBlue':     '#081052',
-      - run: 'Discovery.NeonGreen':  '#72FF18',
-      - run: 'Ambient.RoyalBlue':    '#4000FF',   # ESTABLISHED ANCHOR — never replaced
-      - run: 'Warm.Amber':           '#FF8A00',   # ESTABLISHED ANCHOR
-      - run: }
-      - run: bad = 0
-      - run: for k, v in expect.items():
-      - run: got = tk.get(k, {}).get('hex')
-      - run: ok = got == v
-      - run: print(f"  {'OK  ' if ok else 'FAIL'}  {k} = {got}")
-      - run: if not ok: bad += 1
-      - run: assert p.get('master_palette') is None, 'D3: there is no fixed master palette'
-      - run: print('  OK    master_palette is null (D3)')
-      - run: sys.exit(1 if bad else 0)
-      - run: PY
-      - run: # The derived palette and the generated families are OUTPUTS. If a
-      - run: # regeneration does not reproduce them byte for byte, someone edited
-      - run: # a generated file by hand and the derivation is no longer the truth.
-      - run: node tools/derive-palette.mjs > /tmp/derived.json
-      - run: node tools/generate-color-families.mjs > /tmp/families.json
-      - run: diff -q /tmp/derived.json  data/palette-derived.json  || { echo "  FAIL  data/palette-derived.json does not match tools/derive-palette.mjs"; exit 1; }
-      - run: diff -q /tmp/families.json data/palette-families.json || { echo "  FAIL  data/palette-families.json does not match tools/generate-color-families.mjs"; exit 1; }
-      - run: # EColorType, EMaterialType, EShapeType, ELightType, EDomainType and
-      - run: # every other finite universe list are the ceiling this layer exists
-      - run: # to prevent. A closed enum in data/schema is that ceiling.
-      - run: hits=$(grep -rl '"enum"' data/schema/ || true)
-      - run: if [ -n "$hits" ]; then echo "  FAIL  closed enum in: $hits"; exit 1; fi
+      - run: |
+          v="/tmp/o3de-probe/verdict.txt"
+          if [ -f "$v" ]; then cat "$v"; else
+          echo "result=PROBE_FAILURE"
+          echo "reason=the probe did not reach its own verdict step"
+          fi
+          echo
+          echo "Outcomes are classified deliberately, because 'it did not work'"
+          echo "hides four different facts:"
+          echo "  PASS               an O3DE binary reached a runtime state headlessly"
+          echo "  HEADLESS_FAILURE   engine ran but rejected GPU-less operation"
+          echo "  RUNNER_LIMITATION  the runner is too small (cores/RAM/disk)"
+          echo "  PROBE_FAILURE      a stage could not be proven either way"
+          echo
+          echo "Only PASS justifies adapter work."
+      - run: |
+          fail=0
+          check() { if [ -e "$1" ]; then echo "  OK    $1"; else echo "  FAIL  $1"; fail=1; fi; }
+          echo "== project structure (D8: .uproject at repository root) =="
+          check Lyra.uproject
+          check Config
+          check Content
+          check Plugins
+          check Source
+          check Plugins/GameFeatures/ShooterCore
+          check Plugins/GameFeatures/ShooterMaps
+          check Plugins/GameFeatures/TopDownArena
+          check Plugins/GameFeatures/ShooterExplorer
+          check Plugins/GameFeatures/ShooterTests
+          exit $fail
+      - run: |
+          v=$(python3 -c "import json;print(json.load(open('Lyra.uproject'))['EngineAssociation'])")
+          echo "  EngineAssociation = $v"
+          [ "$v" = "5.3" ] || { echo "  FAIL  D2 pins the engine at 5.3"; exit 1; }
+          echo "  OK    matches D2"
+      - run: |
+          hits=$(git ls-files | grep -E '(^|/)(Binaries|Intermediate|Saved|DerivedDataCache)/|_BuiltData\.uasset$' || true)
+          if [ -n "$hits" ]; then
+          echo "  FAIL  regenerable build output is tracked:"
+          echo "$hits" | head -10
+          exit 1
+          fi
+          echo "  OK    no Binaries/Intermediate/Saved/DerivedDataCache tracked"
+      - run: |
+          # A workflow with a YAML error does not fail — it silently never
+          # runs, which looks identical to a workflow that has nothing to do.
+          # This was pushed broken once; it will not be pushed broken twice.
+          python3 - <<'PY'
+          import yaml, glob, sys
+          bad = 0
+          for f in sorted(glob.glob('.github/workflows/*.yml') + glob.glob('.github/workflows/*.yaml')):
+          try:
+          d = yaml.safe_load(open(f))
+          assert isinstance(d, dict) and 'jobs' in d, 'no jobs block'
+          print('  OK   ', f)
+          except Exception as e:
+          print('  FAIL ', f, e); bad += 1
+          sys.exit(1 if bad else 0)
+          PY
+      - run: |
+          # The first version of this probe scraped for a URL, found none,
+          # printed a paragraph and exited 0 — a 2.5-minute green run that
+          # never touched an engine. The result was INCONCLUSIVE and was
+          # reported as PASS. These assertions stop that shape recurring.
+          p=tools/probe-o3de.sh
+          fail=0
+          need() { if grep -q "$1" "$p"; then echo "  OK    $2"; else echo "  FAIL  $2"; fail=1; fi; }
+          
+          n=$(grep -cE 'finish 0 "PASS"' "$p")
+          if [ "$n" = "1" ]; then echo "  OK    exactly one PASS path"; else echo "  FAIL  $n PASS paths (want 1)"; fail=1; fi
+          
+          # The single PASS must be gated on a recognised runtime marker, not
+          # on a process merely exiting 0.
+          grep -B2 'finish 0 "PASS"' "$p" | grep -q 'ORAN' \
+          && echo "  OK    PASS is gated on a runtime marker" \
+          || { echo "  FAIL  PASS is not gated on a runtime marker"; fail=1; }
+          
+          need 'rhi=null' 'execution uses --rhi=null'
+          need 'require ' 'stages require prior artifacts'
+          need 'HEADLESS_FAILURE' 'GPU rejection is classified separately'
+          need 'RUNNER_LIMITATION' 'runner limits are classified separately'
+          need 'PROBE_FAILURE' 'an unproven stage is classified as probe failure'
+          need 'too small to be an engine' 'a suspiciously small download is rejected'
+          need 'produced no output at all' 'a silent binary is not treated as proof'
+          
+          # No bare `exit 0` outside the single classified PASS.
+          bare=$(grep -nE '^\s*exit 0\s*$' "$p" | wc -l)
+          if [ "$bare" = "0" ]; then echo "  OK    no unclassified exit 0"; else echo "  FAIL  $bare bare 'exit 0'"; fail=1; fi
+          
+          exit $fail
+      - run: |
+          bad=0
+          for f in $(git ls-files '*.sh'); do
+          bash -n "$f" && echo "  OK    $f" || { echo "  FAIL  $f"; bad=1; }
+          done
+          exit $bad
+      - run: |
+          python3 - <<'PY'
+          import json, glob, sys
+          bad = 0
+          for f in sorted(glob.glob('data/**/*.json', recursive=True)):
+          try:
+          json.load(open(f)); print('  OK   ', f)
+          except Exception as e:
+          print('  FAIL ', f, e); bad += 1
+          sys.exit(1 if bad else 0)
+          PY
+      - run: |
+          python3 - <<'PY'
+          import json, sys
+          p = json.load(open('data/palette.json'))
+          tk = p['opening_palette']['tokens']
+          expect = {
+          'Ambient.DeepBlue':     '#081052',
+          'Discovery.NeonGreen':  '#72FF18',
+          'Ambient.RoyalBlue':    '#4000FF',   # ESTABLISHED ANCHOR — never replaced
+          'Warm.Amber':           '#FF8A00',   # ESTABLISHED ANCHOR
+          }
+          bad = 0
+          for k, v in expect.items():
+          got = tk.get(k, {}).get('hex')
+          ok = got == v
+          print(f"  {'OK  ' if ok else 'FAIL'}  {k} = {got}")
+          if not ok: bad += 1
+          assert p.get('master_palette') is None, 'D3: there is no fixed master palette'
+          print('  OK    master_palette is null (D3)')
+          sys.exit(1 if bad else 0)
+          PY
+      - run: |
+          # The derived palette and the generated families are OUTPUTS. If a
+          # regeneration does not reproduce them byte for byte, someone edited
+          # a generated file by hand and the derivation is no longer the truth.
+          node tools/derive-palette.mjs > /tmp/derived.json
+          node tools/generate-color-families.mjs > /tmp/families.json
+          diff -q /tmp/derived.json  data/palette-derived.json  || { echo "  FAIL  data/palette-derived.json does not match tools/derive-palette.mjs"; exit 1; }
+          diff -q /tmp/families.json data/palette-families.json || { echo "  FAIL  data/palette-families.json does not match tools/generate-color-families.mjs"; exit 1; }
+          echo "  OK    both generated palettes reproduce exactly"
+      - run: |
+          # EColorType, EMaterialType, EShapeType, ELightType, EDomainType and
+          # every other finite universe list are the ceiling this layer exists
+          # to prevent. A closed enum in data/schema is that ceiling.
+          hits=$(grep -rl '"enum"' data/schema/ || true)
+          if [ -n "$hits" ]; then echo "  FAIL  closed enum in: $hits"; exit 1; fi
+          echo "  OK    every schema is open by construction"
       - run: node --test tests/substrate.test.mjs
       - run: node tools/ue-header-lint.selftest.mjs
       - run: node tools/ue-header-lint.mjs
       - run: node tools/cpp-parity/run.mjs
-      - run: # This cannot RUN the Unreal tests — that needs the pinned engine —
-      - run: # but it can stop the proof from silently disappearing or shrinking.
-      - run: src=Plugins/SmokeAndMirrorsSubstrate/Source/SmokeAndMirrorsSubstrateTests
-      - run: [ -d "$src" ] || { echo "  FAIL  the runtime proof module is gone"; exit 1; }
-      - run: n=$(grep -rho '"SmokeAndMirrors\.[A-Za-z0-9_.]*"' "$src" | sort -u | wc -l)
-      - run: [ "$n" -ge 6 ] || { echo "  FAIL  expected at least 6 declared runtime tests, found $n"; exit 1; }
-      - run: # Each of the eight points the milestone asked for must be covered by
-      - run: # a named test. A proof that quietly stops checking one of these is
-      - run: # worse than no proof, because it still reports green.
-      - run: for want in \
-      - run: 'Runtime.EngineIsExactlyThePinnedVersion' \
-      - run: 'Runtime.RetainedIsNotActivated' \
-      - run: 'Runtime.ActivatedByTheGameFeaturePath' \
-      - run: 'Runtime.CanonicalDataLoadsAndAnchorsSurvive' \
-      - run: 'Runtime.OpenByConstructionThroughTheWholeChain' \
-      - run: 'Runtime.PersistenceSurvivesReload' \
-      - run: 'Runtime.InvalidStateIsRejected'; do
-      - run: grep -rq "$want" "$src" || { echo "  FAIL  no runtime test covers $want"; exit 1; }
-      - run: done
-      - run: # A test that cannot fail is not a test. These must assert, not skip.
-      - run: grep -rq 'This is a failure, not a skip' "$src" \
-      - run: || { echo "  FAIL  the activation tests must fail rather than skip when no GameInstance exists"; exit 1; }
-      - run: # The builder runs on a machine this CI cannot reach, so its
-      - run: # GUARANTEES are asserted here instead. Every line below is a way the
-      - run: # dispatch could report success without having proven anything.
-      - run: wf=.github/workflows/unreal-builder.yml
-      - run: fail=0
-      - run: need() {
-      - run: if grep -q "$1" "$wf"; then echo "  OK    $2"; else echo "  FAIL  $2"; fail=1; fi
-      - run: }
-      - run: # empty queue != success
-      - run: need 'No automation tests ran' 'an empty test queue fails'
-      - run: # partial queue != success
-      - run: need 'did not run or did not pass' 'a partially-executed queue fails'
-      - run: need 'Could not read the expected test list' 'an unreadable expected list fails rather than passes'
-      - run: # compile-only != success
-      - run: need 'Automation RunTests SmokeAndMirrors' 'the dispatch runs the runtime proof, not just a compile'
-      - run: need 'No automation report was produced' 'a missing report is a failure, not a pass'
-      - run: # the activation path can actually execute
-      - run: need '\-game' 'the editor runs with -game so a GameInstance exists'
-      - run: need 'test_map' 'a map is loaded'
-      - run: need 'run=SMCreateExperience' 'the editor creates the real Experience asset'
-      - run: # D2
-      - run: need 'ENGINE VERSION MISMATCH' 'an engine version mismatch is refused'
-      - run: need 'is NOT a substitute' 'and 5.8 is explicitly not accepted'
-      - run: # hygiene
-      - run: need 'Move-Item .*Project.bak' 'the .uproject is restored afterwards'
-      - run: need 'nullrhi' 'no GPU is required (Law 8)'
-      - run: # D2 itself, in the canonical project.
-      - run: v=$(python3 -c "import json;print(json.load(open('Lyra.uproject'))['EngineAssociation'])")
-      - run: if [ "$v" = "5.3" ]; then echo "  OK    D2 still pins the engine at 5.3"; else echo "  FAIL  EngineAssociation is $v, not 5.3"; fail=1; fi
-      - run: exit $fail
+      - run: |
+          # This cannot RUN the Unreal tests — that needs the pinned engine —
+          # but it can stop the proof from silently disappearing or shrinking.
+          src=Plugins/SmokeAndMirrorsSubstrate/Source/SmokeAndMirrorsSubstrateTests
+          [ -d "$src" ] || { echo "  FAIL  the runtime proof module is gone"; exit 1; }
+          
+          n=$(grep -rho '"SmokeAndMirrors\.[A-Za-z0-9_.]*"' "$src" | sort -u | wc -l)
+          echo "  declared runtime tests: $n"
+          [ "$n" -ge 6 ] || { echo "  FAIL  expected at least 6 declared runtime tests, found $n"; exit 1; }
+          
+          # Each of the eight points the milestone asked for must be covered by
+          # a named test. A proof that quietly stops checking one of these is
+          # worse than no proof, because it still reports green.
+          for want in \
+          'Runtime.EngineIsExactlyThePinnedVersion' \
+          'Runtime.RetainedIsNotActivated' \
+          'Runtime.ActivatedByTheGameFeaturePath' \
+          'Runtime.CanonicalDataLoadsAndAnchorsSurvive' \
+          'Runtime.OpenByConstructionThroughTheWholeChain' \
+          'Runtime.PersistenceSurvivesReload' \
+          'Runtime.InvalidStateIsRejected'; do
+          grep -rq "$want" "$src" || { echo "  FAIL  no runtime test covers $want"; exit 1; }
+          echo "  OK    $want"
+          done
+          
+          # A test that cannot fail is not a test. These must assert, not skip.
+          grep -rq 'This is a failure, not a skip' "$src" \
+          || { echo "  FAIL  the activation tests must fail rather than skip when no GameInstance exists"; exit 1; }
+          echo "  OK    missing activation is a failure, not a skip"
+      - run: |
+          # The builder runs on a machine this CI cannot reach, so its
+          # GUARANTEES are asserted here instead. Every line below is a way the
+          # dispatch could report success without having proven anything.
+          wf=.github/workflows/unreal-builder.yml
+          fail=0
+          need() {
+          if grep -q "$1" "$wf"; then echo "  OK    $2"; else echo "  FAIL  $2"; fail=1; fi
+          }
+          
+          # empty queue != success
+          need 'No automation tests ran' 'an empty test queue fails'
+          # partial queue != success
+          need 'did not run or did not pass' 'a partially-executed queue fails'
+          need 'Could not read the expected test list' 'an unreadable expected list fails rather than passes'
+          # compile-only != success
+          need 'Automation RunTests SmokeAndMirrors' 'the dispatch runs the runtime proof, not just a compile'
+          need 'No automation report was produced' 'a missing report is a failure, not a pass'
+          # the activation path can actually execute
+          need '\-game' 'the editor runs with -game so a GameInstance exists'
+          need 'test_map' 'a map is loaded'
+          need 'run=SMCreateExperience' 'the editor creates the real Experience asset'
+          # D2
+          need 'ENGINE VERSION MISMATCH' 'an engine version mismatch is refused'
+          need 'is NOT a substitute' 'and 5.8 is explicitly not accepted'
+          # hygiene
+          need 'Move-Item .*Project.bak' 'the .uproject is restored afterwards'
+          need 'nullrhi' 'no GPU is required (Law 8)'
+          
+          # D2 itself, in the canonical project.
+          v=$(python3 -c "import json;print(json.load(open('Lyra.uproject'))['EngineAssociation'])")
+          if [ "$v" = "5.3" ]; then echo "  OK    D2 still pins the engine at 5.3"; else echo "  FAIL  EngineAssociation is $v, not 5.3"; fail=1; fi
+          
+          exit $fail
       - run: npm i -D playwright && npx playwright install --with-deps chromium
       - run: npm ci
       - run: npm run build
-      - run: node server.js > /tmp/server.log 2>&1 &
-      - run: for i in $(seq 1 30); do
-      - run: curl -sf http://localhost:3000/app/preview/index.html >/dev/null && break
-      - run: sleep 1
-      - run: done
-      - run: # Alive, not merely spawned. server.js was CommonJS in an ESM package
-      - run: # and exited on startup; this is the check that would have caught it.
-      - run: if ! kill -0 "$(cat /tmp/server.pid)" 2>/dev/null; then
-      - run: fi
-      - run: code=$(curl -s -o /tmp/page.html -w '%{http_code}' http://localhost:3000/app/preview/index.html)
-      - run: [ "$code" = "200" ] || { echo "  FAIL  entry page returned $code"; exit 1; }
-      - run: grep -q 'app/preview/main.js' /tmp/page.html || { echo "  FAIL  entry page does not load the harness"; exit 1; }
-      - run: code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/data/palette.json)
-      - run: [ "$code" = "200" ] || { echo "  FAIL  palette.json returned $code"; exit 1; }
+      - run: |
+          node server.js > /tmp/server.log 2>&1 &
+          echo $! > /tmp/server.pid
+          for i in $(seq 1 30); do
+          curl -sf http://localhost:3000/app/preview/index.html >/dev/null && break
+          sleep 1
+          done
+          # Alive, not merely spawned. server.js was CommonJS in an ESM package
+          # and exited on startup; this is the check that would have caught it.
+          if ! kill -0 "$(cat /tmp/server.pid)" 2>/dev/null; then
+          echo "  FAIL  the preview server exited"; cat /tmp/server.log; exit 1
+          fi
+          echo "  OK    server process alive"
+      - run: |
+          code=$(curl -s -o /tmp/page.html -w '%{http_code}' http://localhost:3000/app/preview/index.html)
+          [ "$code" = "200" ] || { echo "  FAIL  entry page returned $code"; exit 1; }
+          grep -q 'app/preview/main.js' /tmp/page.html || { echo "  FAIL  entry page does not load the harness"; exit 1; }
+          echo "  OK    entry page serves the harness"
+      - run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/data/palette.json)
+          [ "$code" = "200" ] || { echo "  FAIL  palette.json returned $code"; exit 1; }
+          echo "  OK    the harness reads the canonical palette, not a copy"
       - run: node app/preview/test/act0.spec.mjs
 workflows:
   version: 2
