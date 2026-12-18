@@ -36,3 +36,20 @@ Dec 18, 2026: **no Spawn game is mapped to Smoke & Mirrors yet.** Game 2
 When a Spawn game for this repo starts, put its code under `spawn/` here and add its links
 to this list. Muse's Spawn handle and the copy procedure are in
 [`HANDOFF_2026-12-14.md`](HANDOFF_2026-12-14.md).
+
+## Round 2 (same day)
+Done: walk mode widened and tested end to end (`src/look/walkable.js`, `tests/walk.test.mjs`,
+`tools/look/walk.mjs`); chrome cluster placed at plate 07 scale with two-temperature
+reflections; Unreal script checked name by name against `mhvnsnt/UnrealEngine` source
+([`look/UNREAL-CHECK.md`](look/UNREAL-CHECK.md)), one fog bug fixed. Proof:
+[`look/proof/round-2/`](look/proof/round-2/). Dev log: [`look/DEVLOG.md`](look/DEVLOG.md).
+
+Next steps now, in order:
+1. Step 1 above still stands (first real Unreal run). Note the engine fork's `release`
+   branch is 5.8.2 while the project is pinned to 5.3.
+2. Cluster shape: change the `chrome_cluster` derivation in
+   `data/substrate/shape-language.json` toward plate 07's crossed, leaning prisms and floating
+   shards (more lean, two diagonal members, two suspended shards). It must still pass its
+   own gates.
+3. Port cluster placement to the Unreal script (export the derived nodes to JSON first).
+4. Spawn / Savi games: unchanged, none mapped to this repo (checked Dec 18).

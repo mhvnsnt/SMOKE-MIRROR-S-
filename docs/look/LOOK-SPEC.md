@@ -105,3 +105,18 @@ at 1280×720). On a machine with a GPU the same page runs live at frame rate.
   how the browser build feels at full frame rate on a real GPU and on a phone.
 - **Will need maintenance:** light and grade numbers in the Unreal builder are first guesses
   (`tune on first run` in the code); the chrome cluster still reads darker than plate 07.
+
+## Round 2 additions (2026-12-18)
+
+- **Walkable rooms are data:** `src/look/walkable.js`. Change a room there and the player,
+  the CI test (`tests/walk.test.mjs`) and the browser walk test (`tools/look/walk.mjs`)
+  all follow. New rule: a room is not done until the walk test reaches it.
+- **Cluster placement is data:** `look-spec.json -> shapes.cluster_placement`. The
+  collision box must cover the placed cluster; the CI test checks it.
+- **Metals:** base colour is the tint, reflectivity is the strength. Never render a metal's
+  dark base_color as its reflectance.
+- **Reflection probe:** dark room, light only where the plate has light. A coloured probe
+  turns chrome into flat plastic.
+- **Unreal:** see [`UNREAL-CHECK.md`](UNREAL-CHECK.md).
+- **To see the walk:** `npm run dev`, open `/?mode=walk`; or
+  `CHROME_PATH=… node tools/look/walk.mjs --out somewhere` for the recorded run.

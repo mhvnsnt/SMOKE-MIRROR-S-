@@ -35,22 +35,34 @@ function useMats() {
 // on one side, cold strips on the other, a cold skylight overhead. Rendered
 // once (frames=1) — a static probe, like a captured reflection in Unreal.
 export function LookReflections() {
+  // What the chrome sees. A dark room, not a coloured one: a mirror only reads
+  // as chrome when it shows contrast. Up-facing planes catch the violet
+  // skylight, planes turned to the blade catch amber, everything else holds
+  // the cold dark (plate 07: "planes facing the beam blow out; planes facing
+  // away hold the cold").
   return (
     <DreiEnvironment frames={1} resolution={256} background={false}>
-      {/* The room the chrome sees: a cold violet volume, darker below.
-          Mirror faces turned away from the blade hold this cold. */}
-      <color attach="background" args={['#0d0730']} />
-      <mesh scale={40}>
-        <sphereGeometry args={[1, 32, 16]} />
-        <meshBasicMaterial side={2} color={'#1a0f66'} toneMapped={false} />
-      </mesh>
-      <Lightformer form="rect" intensity={1.2} color={T.void} position={[0, -3, 0]} rotation-x={-Math.PI / 2} scale={[30, 30, 1]} />
-      <Lightformer form="rect" intensity={9} color={T.blade} position={[-6, 1.5, 0]} rotation-y={Math.PI / 2} scale={[12, 1.6, 1]} />
-      <Lightformer form="rect" intensity={3} color={T.blade_core} position={[-6, 3.5, 2]} rotation-y={Math.PI / 2} scale={[4, 0.25, 1]} />
-      <Lightformer form="rect" intensity={4} color={T.cold_edge} position={[6, 2, 0]} rotation-y={-Math.PI / 2} scale={[10, 1.2, 1]} />
-      <Lightformer form="rect" intensity={3} color={T.cold_volume} position={[0, 7, 0]} rotation-x={Math.PI / 2} scale={[6, 4, 1]} />
-      <Lightformer form="ring" intensity={2} color={T.cold_volume} position={[0, 2, -7]} scale={3} />
-      <Lightformer form="rect" intensity={1.5} color={T.blade} position={[0, 1, 7]} rotation-y={Math.PI} scale={[8, 0.4, 1]} />
+      <color attach="background" args={['#05041a']} />
+      {/* the room's cold walls: a faint violet band at eye height all round */}
+      <Lightformer form="ring" intensity={0.5} color={T.void} position={[0, 1.5, 0]} rotation-x={Math.PI / 2} scale={[18, 18, 1]} />
+      {/* skylight: big, bright, violet, straight above */}
+      <Lightformer form="rect" intensity={5} color={T.cold_volume} position={[0, 9, 0]} rotation-x={Math.PI / 2} scale={[7, 5, 1]} />
+      <Lightformer form="rect" intensity={0.8} color={T.cold_volume} position={[0, 8.5, 0]} rotation-x={Math.PI / 2} scale={[12, 9, 1]} />
+      {/* the blade: wide and hot from the left, with a white-gold core */}
+      <Lightformer form="rect" intensity={7} color={T.blade} position={[-7, 2.8, 0]} rotation-y={Math.PI / 2} scale={[9, 2.6, 1]} />
+      <Lightformer form="rect" intensity={4} color={T.blade_core} position={[-6.9, 2.8, 0]} rotation-y={Math.PI / 2} scale={[4, 0.6, 1]} />
+      {/* a broad, dim amber wash low on the blade's side, so faces turned
+          part-way to the beam carry a gradient instead of one flat colour */}
+      <Lightformer form="rect" intensity={1.2} color={T.blade} position={[-8, 0.5, 2]} rotation-y={Math.PI / 2.4} scale={[14, 3, 1]} />
+      {/* behind the viewer: a dim violet wall, so faces turned to the camera
+          read as cold chrome, not as black */}
+      <Lightformer form="rect" intensity={0.9} color={T.cold_volume} position={[0, 4, 9]} rotation-y={Math.PI} scale={[16, 9, 1]} />
+      {/* the second, tighter rake from the right */}
+      <Lightformer form="rect" intensity={6} color={T.blade} position={[7, 2.2, 1.5]} rotation-y={-Math.PI / 2} scale={[5, 0.9, 1]} />
+      {/* amber stripe on the floor where the blade lands */}
+      <Lightformer form="rect" intensity={3} color={T.blade} position={[0, -1.5, 0]} rotation-x={-Math.PI / 2} scale={[12, 1.8, 1]} />
+      {/* cold depth behind */}
+      <Lightformer form="rect" intensity={0.5} color={T.cold_edge} position={[0, 2, -9]} scale={[10, 4, 1]} />
     </DreiEnvironment>
   );
 }
@@ -319,7 +331,7 @@ function Threshold({ awake }) {
 export function ChamberAtmosphere({ awake }) {
   return (
     <group>
-      <LightShaft from={[0, 9.9, -8]} to={[0, 0, -8]} radiusTop={2.6} radiusBottom={4.2} color={T.cold_volume} strength={awake ? 0.34 : 0.2} />
+      <LightShaft from={[0, 9.9, -8]} to={[0, 0, -8]} radiusTop={2.6} radiusBottom={4.2} color={T.cold_volume} strength={awake ? 0.22 : 0.14} />
       <LightShaft from={[-13.5, 3.6, -6.0]} to={[4, 2.6, -9]} box radiusTop={0.5} radiusBottom={1.2} width={1.0} depth={0.9} color={T.blade} strength={0.6} edge={1.7} fadeStart={0.4} />
       {/* the blade lands on the cluster: its near planes blow out amber */}
       <pointLight color={T.blade} intensity={awake ? 14 : 6} distance={7} decay={1.6} position={[-3.2, 2.9, -7.0]} />

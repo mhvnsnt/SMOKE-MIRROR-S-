@@ -95,7 +95,16 @@
     "rings": "interlocking chrome rings, suspended, slow; two temperatures on opposing flanks",
     "cluster": "the generated chrome cluster (data/substrate/shape-language.json) under a cold skylight, cut by the amber blade",
     "lattice": "scaffold grid split by temperature: warm on one side, cold on the other",
-    "threshold": "a doorway far larger than the player, burning amber at the end of a cold blue axis"
+    "threshold": "a doorway far larger than the player, burning amber at the end of a cold blue axis",
+    "cluster_placement": {
+      "position": [
+        0,
+        0,
+        -8
+      ],
+      "scale": 0.45,
+      "why": "the grammar's cluster is ~13 m tall at scale 1 and ran through the 10 m ceiling. Plate 07 shows it about half the room's height, under the skylight, with air above it. Placement only; the derived shape is unchanged."
+    }
   },
   "camera": {
     "fov": 62,
@@ -260,23 +269,23 @@
         "ref": "07",
         "d": 4.0,
         "from": [
-          -4.2,
+          -2.4,
           1.5,
-          5.5
+          2.5
         ],
         "to": [
-          -3.2,
-          1.6,
-          4.2
+          -1.7,
+          1.55,
+          1.3
         ],
         "look_from": [
           0,
-          2.6,
+          3.6,
           -8
         ],
         "look_to": [
           0,
-          2.5,
+          3.5,
           -8
         ]
       }

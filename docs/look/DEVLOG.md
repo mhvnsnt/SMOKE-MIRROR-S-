@@ -61,3 +61,53 @@ What was learned:
 - Glow cards on walls read as blobs past a low strength; keep wall washes tall, thin, faint.
 
 Proof frames for this round: [`proof/`](proof/).
+
+## 2026-12-18 — round 2
+
+No new words from Marq this round. The round was asked for by the project's coordinator
+(its words, not Marq's): "bring the chrome cluster up to plate 07 and widen the walk-mode
+rooms so you can actually step into them, then test walking, not only the attract loop.
+Then keep pushing on Unreal and Lyra as far as you can from here, for example by checking
+the script's syntax or any headless UE route your repos have. Merge every round, add
+proof to the proof folder, and give a percent for each area."
+
+What was built:
+
+1. **Walk mode.** `src/look/walkable.js` holds the floor plan as data: chamber, doorway,
+   fixture corridor, four side rooms off it (z -24 and -33, both sides), rings hall, lattice,
+   threshold, door and the burn. `?mode=walk` starts straight in the game. The old inline
+   `walkable()` in `Act0.jsx` is gone; the player now reads this file.
+2. **Walk tests.** `tests/walk.test.mjs` (CI, no browser) proves every room is reachable
+   from the spawn, the walls hold, the burn door can be reached, and the cluster's collision
+   box covers the cluster as placed. `tools/look/walk.mjs` drives the real game in a headless
+   browser with the keyboard: switch, round the cluster, into both side rooms, across the
+   rings hall to both slits, through the lattice, up the threshold, into the burn, then
+   pushes into three walls. Result this round: every leg reached, every wall held.
+3. **Chrome cluster.** Three findings, three fixes:
+   - The shape grammar's cluster is about 13 m tall at scale 1 and ran through the 10 m
+     ceiling, so the camera only ever saw slabs. It is now placed from
+     `look-spec.json -> shapes.cluster_placement` at 0.45 (about 4.4 m), under the skylight
+     with air above it, like plate 07. The derived shape itself is unchanged.
+   - `sample.chrome` is `#2A2D36` with reflectivity 0.9. As a metal, base colour is
+     reflectance, so it rendered as a 3% mirror (black glass). `Generated.jsx` now takes the
+     hue from base_color and the strength from reflectivity for metals.
+   - The reflection probe was a coloured room, so faces read as flat royal blue. It is now a
+     dark room with a violet skylight overhead, a hot amber blade on the left with a broad
+     dim amber wash under it, a tighter rake on the right, and a dim violet wall behind the
+     viewer. Faces turned to the blade go amber, faces turned away hold the cold.
+   - The cold shaft under the skylight was strong enough to hide the cluster; it is softer.
+4. **Unreal.** `tools/ue/build_look_level.py` was checked name by name against the engine
+   source in `mhvnsnt/UnrealEngine` (see [`UNREAL-CHECK.md`](UNREAL-CHECK.md)). One bug found
+   and fixed: the fog's volumetric switch is `enable_volumetric_fog`, not `volumetric_fog`.
+   Finding: that fork's `release` branch is UE **5.8.2**, while this project is pinned to
+   **5.3** (D2). The script only uses calls that exist in both as far as the source shows,
+   but it has still never run inside an editor.
+
+What is not done:
+
+- The cluster's shape is still stacked slabs, where plate 07 has crossed, leaning prisms
+  and floating shards. That lives in the shape grammar (`data/substrate/shape-language.json`),
+  not in the look layer.
+- The Unreal script does not place the cluster yet (the grammar runs in JS only).
+
+Proof frames for this round: [`proof/round-2/`](proof/round-2/).

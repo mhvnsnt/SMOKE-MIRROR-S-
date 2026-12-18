@@ -6,10 +6,12 @@ import { params } from './look/time.js';
 // ?mode=cinematic        the attract loop, straight away, nothing on screen
 // ?mode=cinematic&shot=N one shot of it (used by the capture tool)
 const START_CINEMATIC = params.get('mode') === 'cinematic';
+// ?mode=walk opens straight into play: used by the walk test (tools/look/walk.mjs)
+const START_WALK = params.get('mode') === 'walk';
 const START_SHOT = params.has('shot') ? Number(params.get('shot')) : null;
 
 export default function App() {
-  const [appState, setAppState] = useState(START_CINEMATIC ? 'CINEMATIC' : 'BOOT');
+  const [appState, setAppState] = useState(START_CINEMATIC ? 'CINEMATIC' : START_WALK ? 'GAME' : 'BOOT');
   const [previousState, setPreviousState] = useState('MENU');
   const [hasSave, setHasSave] = useState(false);
 
@@ -59,7 +61,7 @@ export default function App() {
     
     // Simulate boot
     
-    if (START_CINEMATIC) return;
+    if (START_CINEMATIC || START_WALK) return;
     const bootTimer = setTimeout(() => {
       setAppState('TITLE');
     }, 1500);

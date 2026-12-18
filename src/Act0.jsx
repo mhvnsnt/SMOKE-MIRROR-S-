@@ -8,6 +8,7 @@ import { LookPost } from './look/LookPost.jsx';
 import { LookReflections } from './look/Sets.jsx';
 import { CinematicCamera } from './look/Cinematic.jsx';
 import { isCapture, simTime } from './look/time.js';
+import { walkable } from './look/walkable.js';
 import { look } from './look/tokens.js';
 
 import paletteData from '../data/palette.json';
@@ -107,6 +108,17 @@ function Player({ isActivated, setInteractPrompt, onInteract, isPaused }) {
   const switchPos = new THREE.Vector3(0, 1.5, -5.1);
 
   
+  // The walk test (tools/look/walk.mjs) steers through this, only in capture mode.
+  useEffect(() => {
+    if (!isCapture) return;
+    window.__SM_WALK = {
+      pos: () => [camera.position.x, camera.position.y, camera.position.z],
+      setYaw: (y) => { yaw.current = y; pitch.current = 0; },
+      keys: inputState.keys,
+    };
+    return () => { delete window.__SM_WALK; };
+  }, [camera]);
+
   useFrame((state, delta) => {
     if (isPaused) return;
     
@@ -170,18 +182,8 @@ function Player({ isActivated, setInteractPrompt, onInteract, isPaused }) {
     
     // Walkable space. The corridor beyond the doorway is REAL, not a backdrop —
     // the player can walk all the way to the amber doorway at z=-80.
-    const walkable = (x, z) => {
-      // Central pillar (6x6 at z=-8). Checked first: it sits inside the chamber.
-      if (x > -3.4 && x < 3.4 && z < -4.2 && z > -11.4) return false;
-      // Main chamber
-      if (x >= -14.5 && x <= 14.5 && z >= -14.5 && z <= 14.5) return true;
-      // Doorway through the front wall (the gap between the two wall segments)
-      if (x > -4.2 && x < 4.2 && z <= -14.5 && z >= -17.5) return true;
-      // The corridor. Narrower than the chamber so the player clears the
-      // side structures rather than clipping into them.
-      if (x > -5.2 && x < 5.2 && z < -17.5 && z > -94) return true;
-      return false;
-    };
+    // Walkable space lives in src/look/walkable.js: every room in the
+    // promo-look sets can be entered, and tests/walk.test.mjs proves it.
 
     // Axis-separated so the player SLIDES along a wall instead of sticking to
     // it. A single all-or-nothing test is what makes a room feel like it is
@@ -213,12 +215,15 @@ function Player({ isActivated, setInteractPrompt, onInteract, isPaused }) {
 // Exposes the renderer to the capture tool (tools/look/capture.mjs): with
 // frameloop="never", window.__SM_RENDER(t) renders exactly the moment t.
 function CaptureBridge() {
-  const { advance } = useThree();
+  const { advance, scene } = useThree();
   useEffect(() => {
-    window.__SM_RENDER = (t) => { window.__SM_TIME = t; advance(performance.now()); return true; };
+    // t is in seconds; r3f's clock follows it, so delta between calls is exact
+    window.__SM_RENDER = (t) => { window.__SM_TIME = t; advance(t); return true; };
+    // capture-only: lets the look tools inspect what is on screen
+    window.__SM_SCENE = scene;
     window.__SM_READY = true;
-    return () => { delete window.__SM_RENDER; window.__SM_READY = false; };
-  }, [advance]);
+    return () => { delete window.__SM_RENDER; delete window.__SM_SCENE; window.__SM_READY = false; };
+  }, [advance, scene]);
   return null;
 }
 

@@ -4,4 +4,6 @@ test -f .mspawn/MSPAWN.md
 # and the Unreal level builder still reads the spec
 node tools/look/gate_look.mjs --self-test
 node tools/look/gate_look.mjs docs/look/proof
+node tools/look/gate_look.mjs docs/look/proof/round-2
 python3 tools/ue/build_look_level.py --plan
+node --test tests/walk.test.mjs
