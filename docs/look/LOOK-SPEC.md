@@ -120,3 +120,27 @@ at 1280×720). On a machine with a GPU the same page runs live at frame rate.
 - **Unreal:** see [`UNREAL-CHECK.md`](UNREAL-CHECK.md).
 - **To see the walk:** `npm run dev`, open `/?mode=walk`; or
   `CHROME_PATH=… node tools/look/walk.mjs --out somewhere` for the recorded run.
+
+## Round 3 additions (2026-12-18)
+
+- **Cluster shape (plate 07):** the `chrome_cluster` derivation now builds crossed, leaning
+  prisms and floating shards. Two additive grammar params do it: `asymmetry.sides` puts the
+  leaning prisms on two opposite sides instead of around a ring, and `asymmetry.cross` leans
+  them inward so they cross. Without those params the grammar behaves exactly as before.
+  The derivation must still pass its own gates (negative space, plane opposition, collision,
+  budget) and the test that the cluster stands taller than it is wide.
+- **Walls are never black:** concrete walls carry a faint void-blue emissive through a
+  low-frequency noise map (`concrete()` in `src/look/Sets.jsx`). Walking face-first into a
+  wall must still show the void, never a black frame.
+- **Hot panels ease off up close:** a light panel the player can walk up to (the burn, the
+  side-room backs) is a `HotPanel`. It keeps its full strength from across a room and drops
+  to a low value at arm's length, measured to its nearest point, not its centre.
+- **Walk frame gate:** `look-spec.json -> gate.walk_frame`. No walk frame may have a mean
+  luma under 0.03 (all black) or more than 35% of pixels with any channel at 250 or above
+  (all clipped). `tools/look/walk.mjs` checks every frame as it records, and
+  `tools/look/gate_walk.mjs` checks a recorded walk. Thresholds may only be tightened.
+- **The lattice passage** is marked by an amber jamb on the left and a cold jamb on the
+  right, each with its own spill light, so the way out of the rings hall reads at a glance.
+- **Unreal gets the same cluster:** `tools/look/export_cluster.mjs` → 
+  `data/generated/chrome-cluster-ue.json` → `tools/ue/build_look_level.py`. See
+  [`UNREAL-CHECK.md`](UNREAL-CHECK.md).

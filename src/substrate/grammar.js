@@ -38,8 +38,14 @@ registerMove('asymmetry', (p, rng, ctx) => {
   const out = [], n = bi(rng, p.count, 4);
   for (let i = 0; i < n; i++) {
     const h = b(rng, p.height, 8), r = b(rng, p.radius, 1.6);
-    const th = (i / n) * Math.PI * 2 + rng.jitter(0.5);
-    const lean = b(rng, p.lean_angle_deg, 18) * (Math.PI / 180);
+    // Optional, additive: `sides` puts the verticals on the two flanks of the
+    // view axis (x) so their lean reads in frame; `cross` leans them toward and
+    // past the core instead of away, so flanking members cross in an X (plate
+    // 07). Without either param the move behaves exactly as before, and it
+    // draws the same random numbers in the same order.
+    const spin = rng.jitter(0.5);
+    const th = p.sides ? (i % 2 ? Math.PI : 0) + spin * 0.6 : (i / n) * Math.PI * 2 + spin;
+    const lean = b(rng, p.lean_angle_deg, 18) * (Math.PI / 180) * (p.cross ? -1 : 1);
     out.push(...compile({
       form: p.form ?? 'slab',
       params: { w: b(rng, p.width, 0.55), h, t: b(rng, p.depth, 2.0) },

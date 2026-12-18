@@ -1,7 +1,7 @@
 {
   "id": "look-spec",
   "version": 1,
-  "status": "LOCKED BASELINE 2026-12-18 \u2014 the floor the game may not fall below. Raise it, never lower it.",
+  "status": "LOCKED BASELINE 2026-12-18 — the floor the game may not fall below. Raise it, never lower it.",
   "source": {
     "promo": "mhvnsnt/TRIPPEDD-Production-studios- production/TRIPPEDD_EP01/breaks/out/smoke-and-mirrors-promo.mp4 (cut 2026-12-18)",
     "reference_frames": "docs/reference/images/01..07 (the same seven plates the promo was cut from)",
@@ -269,23 +269,23 @@
         "ref": "07",
         "d": 4.0,
         "from": [
-          -2.4,
-          1.5,
-          2.5
+          -1.8,
+          1.3,
+          -0.4
         ],
         "to": [
-          -1.7,
-          1.55,
-          1.3
+          -1.2,
+          1.35,
+          -1.4
         ],
         "look_from": [
           0,
-          3.6,
+          2.7,
           -8
         ],
         "look_to": [
           0,
-          3.5,
+          2.6,
           -8
         ]
       }
@@ -305,6 +305,12 @@
       "frame_not_flat_stddev_min": 0.05
     },
     "dom": "no visible text and no control widgets in the cinematic or title frames",
-    "calibration": "Calibrated 2026-12-18 so every cropped promo plate (docs/reference/images/cropped, run --self-test) passes. A threshold may only be raised, and only while the plates still pass."
+    "calibration": "Calibrated 2026-12-18 so every cropped promo plate (docs/reference/images/cropped, run --self-test) passes. A threshold may only be raised, and only while the plates still pass.",
+    "walk_frame": {
+      "note": "Every frame of the recorded walk (tools/look/walk.mjs) is checked. Walking is not a cinematic, so the per-frame look thresholds do not apply; these two floors do. Round 2's walk failed both (black frames facing a wall, frames filled by the door glow), which the self-test keeps proving. Thresholds may only be tightened.",
+      "all_black_mean_luma_min": 0.03,
+      "all_clipped_fraction_max": 0.35,
+      "clipped_channel_value": 250
+    }
   }
 }
