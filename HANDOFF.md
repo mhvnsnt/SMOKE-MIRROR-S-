@@ -90,3 +90,12 @@ Non-negotiables (README): collision never derives from visibility; the renderer 
 
 Tools/accounts registry: docs/higgsfield-anime-pipeline/TOOLS_AND_ACCOUNTS.md in show repos (Flow Pro primary incl. Marquise Whitaker Gmail Pro pool, Higgsfield free 10cr held). Anti-slop: locked model sheets, storyboard start/end frames, Frames-to-Video + Ingredients, one action per short shot, draft-select-retake, Grease Pencil cleanup, edit/sound/captions; never one-prompt text-to-video as finished shot.
 <!-- /STANDING-RULES-2026-12-16 -->
+
+## 2026-12-18 — promo look round
+
+The game now has a written look (`data/look-spec.json`, `docs/look/LOOK-SPEC.md`), a look gate
+that the frames cannot fall below (`tools/look/gate_look.mjs`, in CI and the still-works list),
+the promo's rooms and light in the browser build (`src/look/`), a seven-shot attract loop with
+no text on screen (`?mode=cinematic`), and an Unreal level builder that reads the same spec
+(`tools/ue/build_look_level.py`, not yet run in Unreal). Full handoff for this round, next steps
+and the Spawn game list: [`docs/HANDOFF_2026-12-18-promo-look.md`](docs/HANDOFF_2026-12-18-promo-look.md).

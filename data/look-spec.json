@@ -1,0 +1,301 @@
+{
+  "id": "look-spec",
+  "version": 1,
+  "status": "LOCKED BASELINE 2026-12-18 \u2014 the floor the game may not fall below. Raise it, never lower it.",
+  "source": {
+    "promo": "mhvnsnt/TRIPPEDD-Production-studios- production/TRIPPEDD_EP01/breaks/out/smoke-and-mirrors-promo.mp4 (cut 2026-12-18)",
+    "reference_frames": "docs/reference/images/01..07 (the same seven plates the promo was cut from)",
+    "extracted_rules": "docs/reference/VISUAL-REFERENCE.md",
+    "written_up": "docs/look/LOOK-SPEC.md"
+  },
+  "governing_rule": "The blue is the shadow, not the subject. The amber is the blade.",
+  "presentation": {
+    "rule": "Atmosphere first: shown like ads, cutscenes and real-time renders. No control text, no HUD, no prompts on screen in the cinematic or in the title. In play, touch controls appear only after a touch, and nothing on screen names a key or button.",
+    "first_person_only": true,
+    "voiceless": true
+  },
+  "tokens": {
+    "note": "Anchors resolve from data/palette.json and are never replaced (Law 14). The Optical.Target.* entries are ADDITIONS sampled from the plates, not replacements.",
+    "void": {
+      "token": "Ambient.DeepBlue",
+      "hex": "#081052"
+    },
+    "cold_volume": {
+      "token": "Ambient.RoyalBlue",
+      "hex": "#4000FF"
+    },
+    "blade": {
+      "token": "Warm.Amber",
+      "hex": "#FF8A00"
+    },
+    "signal": {
+      "token": "Discovery.NeonGreen",
+      "hex": "#72FF18"
+    },
+    "cold_edge": {
+      "token": "Optical.Target.ColdCyan",
+      "hex": "#1E8CFF",
+      "added": "2026-12-18",
+      "sampled_from": "01-blue-corridor-amber-flanks, 02-chrome-rings-dual-temperature"
+    },
+    "blade_core": {
+      "token": "Optical.Target.BladeCore",
+      "hex": "#FFC46B",
+      "added": "2026-12-18",
+      "sampled_from": "07-PRIMARY-TARGET (the white-hot centre of the amber shaft)"
+    }
+  },
+  "lighting": {
+    "ambient_is_blue": true,
+    "warm_sources": "few, hard, directional: shafts, fixtures, side openings. Warmth is adjacent or the path, never the room you stand in.",
+    "cold_sources": "broad, soft, from above (skylights) and from the far end of every axis. The destination is cold.",
+    "fixture_wake": "after the switch, corridor fixtures wake in sequence away from the player, 80 ms apart"
+  },
+  "materials": {
+    "floor": "wet polished concrete: a mirror at grazing angles, blurred at normal; it is the second luminaire",
+    "walls": "near-black concrete, rough, takes colour only from light",
+    "chrome": "metalness 1, roughness <= 0.08; reads amber on the faces that see the blade, blue on the faces that don't",
+    "glass_shard": "dark chrome-glass, clearcoat, reflects both temperatures"
+  },
+  "atmosphere": {
+    "fog": {
+      "kind": "exp2",
+      "density_awake": 0.018,
+      "density_dark": 0.045,
+      "colour_token": "Ambient.DeepBlue"
+    },
+    "shafts": "light is visible in the air: every key light has a volume (cone or blade) with drifting smoke noise",
+    "haze_layers": "low-opacity drifting smoke sheets across each axis, tinted by the nearest light",
+    "dust": "motes that only show inside light"
+  },
+  "grade": {
+    "exposure": 1.35,
+    "tonemap": "ACES fitted",
+    "shadow_tint_token": "Ambient.RoyalBlue",
+    "shadow_tint_strength": 0.42,
+    "highlight_tint_token": "Warm.Amber",
+    "highlight_tint_strength": 0.08,
+    "saturation": 1.15,
+    "contrast": 1.12,
+    "black_floor_token": "Ambient.DeepBlue",
+    "black_floor_strength": 0.35,
+    "bloom": {
+      "threshold": 0.7,
+      "intensity": 1.15,
+      "radius": 0.72
+    },
+    "vignette": {
+      "offset": 0.28,
+      "darkness": 0.72
+    },
+    "grain": 0.045
+  },
+  "shapes": {
+    "corridors": "strong one-point perspective; the vanishing point holds the reveal",
+    "rings": "interlocking chrome rings, suspended, slow; two temperatures on opposing flanks",
+    "cluster": "the generated chrome cluster (data/substrate/shape-language.json) under a cold skylight, cut by the amber blade",
+    "lattice": "scaffold grid split by temperature: warm on one side, cold on the other",
+    "threshold": "a doorway far larger than the player, burning amber at the end of a cold blue axis"
+  },
+  "camera": {
+    "fov": 62,
+    "height_m": 1.6,
+    "moves": "slow dolly and drift only; hard cuts between shots like the promo; never handheld shake"
+  },
+  "cinematic": {
+    "rule": "The attract loop. Same shots in every runtime: the browser build reads them here; the Unreal level builder reads them here.",
+    "shots": [
+      {
+        "id": "amber_runs_into_cold_depth",
+        "ref": "03",
+        "d": 4.0,
+        "from": [
+          0,
+          1.1,
+          -19.5
+        ],
+        "to": [
+          0,
+          1.25,
+          -23.5
+        ],
+        "look_from": [
+          0,
+          2.4,
+          -60
+        ],
+        "look_to": [
+          0,
+          2.3,
+          -60
+        ]
+      },
+      {
+        "id": "blue_corridor_amber_flanks",
+        "ref": "01",
+        "d": 4.0,
+        "from": [
+          0,
+          1.7,
+          -27.0
+        ],
+        "to": [
+          0,
+          1.7,
+          -30.5
+        ],
+        "look_from": [
+          0,
+          1.9,
+          -45
+        ],
+        "look_to": [
+          0,
+          1.9,
+          -45
+        ]
+      },
+      {
+        "id": "cold_volume_warm_shaft",
+        "ref": "04",
+        "d": 4.0,
+        "from": [
+          -7.5,
+          0.8,
+          1.5
+        ],
+        "to": [
+          -6.6,
+          1.0,
+          0.4
+        ],
+        "look_from": [
+          0,
+          7.6,
+          -8
+        ],
+        "look_to": [
+          0,
+          7.0,
+          -8
+        ]
+      },
+      {
+        "id": "lattice_split_temperature",
+        "ref": "05",
+        "d": 4.0,
+        "from": [
+          0,
+          1.4,
+          -57.5
+        ],
+        "to": [
+          0,
+          1.5,
+          -61.0
+        ],
+        "look_from": [
+          0,
+          5.5,
+          -76
+        ],
+        "look_to": [
+          0,
+          4.2,
+          -76
+        ]
+      },
+      {
+        "id": "chrome_rings_dual_temperature",
+        "ref": "02",
+        "d": 4.0,
+        "from": [
+          2.6,
+          3.4,
+          -43.2
+        ],
+        "to": [
+          1.4,
+          3.7,
+          -44.4
+        ],
+        "look_from": [
+          0,
+          4.6,
+          -50
+        ],
+        "look_to": [
+          0,
+          4.6,
+          -50
+        ]
+      },
+      {
+        "id": "threshold_scale",
+        "ref": "06",
+        "d": 4.0,
+        "from": [
+          0,
+          1.6,
+          -74.5
+        ],
+        "to": [
+          0,
+          1.6,
+          -78.5
+        ],
+        "look_from": [
+          0,
+          6.5,
+          -93
+        ],
+        "look_to": [
+          0,
+          6.0,
+          -93
+        ]
+      },
+      {
+        "id": "primary_target_chrome_cluster",
+        "ref": "07",
+        "d": 4.0,
+        "from": [
+          -4.2,
+          1.5,
+          5.5
+        ],
+        "to": [
+          -3.2,
+          1.6,
+          4.2
+        ],
+        "look_from": [
+          0,
+          2.6,
+          -8
+        ],
+        "look_to": [
+          0,
+          2.5,
+          -8
+        ]
+      }
+    ]
+  },
+  "gate": {
+    "file": "tools/look/gate_look.mjs",
+    "rule": "Every shot rendered from the game must pass. Thresholds may only be raised.",
+    "per_frame": {
+      "mean_luma_min": 0.035,
+      "mean_luma_max": 0.38,
+      "not_grey_min_mean_chroma": 0.06,
+      "blue_dominant_shadows_min": 0.38,
+      "warm_highlight_fraction_min": 0.004,
+      "highlight_fraction_min": 0.008,
+      "contrast_p95_minus_p5_min": 0.14,
+      "frame_not_flat_stddev_min": 0.05
+    },
+    "dom": "no visible text and no control widgets in the cinematic or title frames",
+    "calibration": "Calibrated 2026-12-18 so every cropped promo plate (docs/reference/images/cropped, run --self-test) passes. A threshold may only be raised, and only while the plates still pass."
+  }
+}

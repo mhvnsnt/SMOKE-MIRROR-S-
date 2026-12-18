@@ -1,2 +1,7 @@
 # One command per line. Each must pass before a change lands.
 test -f .mspawn/MSPAWN.md
+# the look (2026-12-18): the promo plates pass the gate, the committed proof frames pass it,
+# and the Unreal level builder still reads the spec
+node tools/look/gate_look.mjs --self-test
+node tools/look/gate_look.mjs docs/look/proof
+python3 tools/ue/build_look_level.py --plan

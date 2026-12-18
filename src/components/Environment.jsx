@@ -3,6 +3,8 @@ import { Box, Cylinder, MeshReflectorMaterial } from '@react-three/drei';
 import * as THREE from 'three';
 import paletteData from '../../data/palette.json';
 import { GeneratedCluster } from './Generated.jsx';
+import { AimedSpot } from '../look/AimedSpot.jsx';
+import { CorridorSets, ChamberAtmosphere } from '../look/Sets.jsx';
 
 const AMBIENT_DEEP_BLUE = paletteData.opening_palette.tokens["Ambient.DeepBlue"].hex;   // #081052
 const ROYAL_BLUE       = paletteData.opening_palette.tokens["Ambient.RoyalBlue"].hex;   // #4000FF — Act I identity
@@ -12,32 +14,13 @@ const WARM_AMBER       = paletteData.opening_palette.tokens["Warm.Amber"].hex;  
 // palette governs LIGHT — ambient, fixtures, the switch, the threshold — which
 // is what tints these surfaces at runtime.
 
-// A spotlight that actually points where you tell it. `target-position` does
-// nothing in r3f — the default target sits at the world origin and is never
-// added to the scene, so every "aimed" light silently aims at 0,0,0. This
-// mounts a real target object and binds it.
-function AimedSpot({ position, aim, ...props }) {
-  const light = useRef();
-  const target = useRef();
-  useEffect(() => {
-    if (light.current && target.current) {
-      light.current.target = target.current;
-      target.current.updateMatrixWorld();
-    }
-  });
-  return (
-    <>
-      <spotLight ref={light} position={position} {...props} />
-      <object3D ref={target} position={aim} />
-    </>
-  );
-}
+// AimedSpot moved to src/look/AimedSpot.jsx (shared with the look sets).
 
 // Brutalist Environment matching 30x30 collision bounds and 6x6 central obstruction
-export function Environment({ isActivated, flickerState }) {
+export function Environment({ isActivated, flickerState, wakeAt }) {
   const materials = useMemo(() => ({
-    concrete: new THREE.MeshStandardMaterial({ color: '#1a1a1a', roughness: 0.9, metalness: 0.1 }),
-    darkConcrete: new THREE.MeshStandardMaterial({ color: '#111', roughness: 0.95, metalness: 0.2 }),
+    concrete: new THREE.MeshStandardMaterial({ color: '#1a1a1a', roughness: 0.9, metalness: 0.1, envMapIntensity: 0.25 }),
+    darkConcrete: new THREE.MeshStandardMaterial({ color: '#111', roughness: 0.95, metalness: 0.2, envMapIntensity: 0.2 }),
     metal: new THREE.MeshStandardMaterial({ color: '#222', roughness: 0.4, metalness: 0.8 }),
   }), []);
 
@@ -72,25 +55,15 @@ export function Environment({ isActivated, flickerState }) {
       <Box args={[10, 10, 2]} position={[10, 5, -16]} material={materials.concrete} />
       <Box args={[10, 4, 2]} position={[0, 8, -16]} material={materials.concrete} />
       
-      {/* The corridor is WALKABLE, not a backdrop. The player passes through the
-          doorway and can reach the amber threshold at z=-80. */}
+      {/* The corridor is WALKABLE, not a backdrop. Since 2026-12-18 it is the
+          promo's plates built as one axis (src/look/Sets.jsx): fixture corridor,
+          rings hall, lattice, threshold. The old side blocks and pipes were the
+          placeholder this replaces; the floor slab under it is unchanged. */}
       <group position={[0, 0, -20]}>
-        {/* Extended: the corridor floor used to start at z=-20 while the chamber
-            floor ended at z=-15, leaving a 5-unit hole once the doorway became
-            walkable. */}
         <Box args={[40, 2, 90]} position={[0, -1.05, -35]} material={materials.darkConcrete} />
-        {[-1, 1].map((side) => (
-          <group key={side}>
-            <Box args={[4, 30, 10]} position={[side * 8, 15, -10]} material={materials.concrete} />
-            <Box args={[6, 30, 10]} position={[side * 12, 15, -30]} material={materials.concrete} />
-            <Box args={[8, 30, 20]} position={[side * 16, 15, -60]} material={materials.darkConcrete} />
-          </group>
-        ))}
-        {/* Machinery / Pipes stretching down the corridor */}
-        <Cylinder args={[0.5, 0.5, 80]} position={[-6, 18, -40]} rotation={[Math.PI / 2, 0, 0]} material={materials.metal} />
-        <Cylinder args={[0.3, 0.3, 80]} position={[-7, 17.5, -40]} rotation={[Math.PI / 2, 0, 0]} material={materials.metal} />
-        <Cylinder args={[0.8, 0.8, 40]} position={[6, 0, -30]} material={materials.metal} />
       </group>
+      <CorridorSets awake={isActivated} wakeAt={wakeAt} />
+      <ChamberAtmosphere awake={isActivated} />
 
       {/* THE CHROME CLUSTER — generated, not placed.
           This used to be eleven hand-tuned boxes reproducing the primary
@@ -105,7 +78,7 @@ export function Environment({ isActivated, flickerState }) {
 
       {/* Skylight above the cluster — the cold shaft in the reference */}
       <Box args={[7, 0.12, 5]} position={[0, 9.94, -8]}>
-        <meshStandardMaterial color={ROYAL_BLUE} emissive={ROYAL_BLUE} emissiveIntensity={0.9} toneMapped={false} />
+        <meshStandardMaterial color={ROYAL_BLUE} emissive={ROYAL_BLUE} emissiveIntensity={2.0} toneMapped={false} />
       </Box>
       <AimedSpot
         color={ROYAL_BLUE} intensity={95} distance={34} angle={0.62}
@@ -132,31 +105,10 @@ export function Environment({ isActivated, flickerState }) {
           <pointLight color={ROYAL_BLUE} intensity={flickerState === 2 ? 0.1 : 2.5} distance={18} position={[-5, 8, -4]} />
           <pointLight color={ROYAL_BLUE} intensity={flickerState === 2.5 ? 0.2 : 2.5} distance={18} position={[5, 8, -4]} />
           <pointLight color={ROYAL_BLUE} intensity={flickerState === 3 ? 0.3 : 3} distance={24} position={[0, 9, 5]} />
-          {/* Fixtures down the corridor, so the revealed space leads somewhere */}
-          <pointLight color={ROYAL_BLUE} intensity={2.0} distance={22} position={[0, 8, -26]} />
-          <pointLight color={ROYAL_BLUE} intensity={1.8} distance={22} position={[0, 8, -46]} />
-          <pointLight color={ROYAL_BLUE} intensity={1.6} distance={24} position={[0, 8, -66]} />
         </>
       )}
 
-      {isActivated && (
-        <group position={[0, 4, -80]}> 
-           {/* The orange rectangle is now a distant massive doorway/furnace far down the corridor */}
-           <Box args={[16, 2, 0.1]} position={[0, 0, 0]}>
-             <meshStandardMaterial color={WARM_AMBER} emissive={WARM_AMBER} emissiveIntensity={3} toneMapped={false} />
-           </Box>
-           <Box args={[1, 12, 0.1]} position={[-7.5, -7, 0]}>
-             <meshStandardMaterial color={WARM_AMBER} emissive={WARM_AMBER} emissiveIntensity={3} toneMapped={false} />
-           </Box>
-           <Box args={[1, 12, 0.1]} position={[7.5, -7, 0]}>
-             <meshStandardMaterial color={WARM_AMBER} emissive={WARM_AMBER} emissiveIntensity={3} toneMapped={false} />
-           </Box>
-           
-           {/* Light casting from the doorway all the way down the corridor into the room */}
-           <pointLight color={WARM_AMBER} intensity={25} distance={100} decay={1.2} position={[0, 0, 5]} />
-           <spotLight color={WARM_AMBER} intensity={40} distance={120} angle={0.4} penumbra={0.8} position={[0, 0, 2]}  />
-        </group>
-      )}
+      {/* The amber doorway that stood at z=-80 is now the Threshold set at z=-95 (src/look/Sets.jsx). */}
     </group>
   );
 }

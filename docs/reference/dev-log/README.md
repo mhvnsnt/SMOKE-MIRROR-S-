@@ -51,3 +51,10 @@ cold blue. That opposition across one object is the whole effect.
 Per **D12**, the browser is not the rendering authority — Unreal with Lumen is.
 These captures exist to give the UE implementation an exact composition to hit,
 not to be polished further as an end in themselves.
+
+## 2026-12-18 — the promo look round
+
+The game was brought toward the Smoke & Mirrors promo. Frames, the clip and what was
+learned are in [`docs/look/proof/`](../../look/proof/) and [`docs/look/DEVLOG.md`](../../look/DEVLOG.md);
+how each piece is made and the look gate are in [`docs/look/LOOK-SPEC.md`](../../look/LOOK-SPEC.md).
+`10-react-amber-rake-current.png` above is the "before" for that round.
