@@ -4,6 +4,11 @@ import { PointerLockControls, Box } from '@react-three/drei';
 import * as THREE from 'three';
 import { loadSettings } from './store/settings';
 import { Environment } from './components/Environment';
+import { LookPost } from './look/LookPost.jsx';
+import { LookReflections } from './look/Sets.jsx';
+import { CinematicCamera } from './look/Cinematic.jsx';
+import { isCapture, simTime } from './look/time.js';
+import { look } from './look/tokens.js';
 
 import paletteData from '../data/palette.json';
 import act0Beats from '../data/act0-beats.json';
@@ -205,11 +210,39 @@ function Player({ isActivated, setInteractPrompt, onInteract, isPaused }) {
   return null;
 }
 
-export default function Act0({ onPause, isPaused }) {
+// Exposes the renderer to the capture tool (tools/look/capture.mjs): with
+// frameloop="never", window.__SM_RENDER(t) renders exactly the moment t.
+function CaptureBridge() {
+  const { advance } = useThree();
+  useEffect(() => {
+    window.__SM_RENDER = (t) => { window.__SM_TIME = t; advance(performance.now()); return true; };
+    window.__SM_READY = true;
+    return () => { delete window.__SM_RENDER; window.__SM_READY = false; };
+  }, [advance]);
+  return null;
+}
+
+// Remembers the moment the switch woke the structure, in the look clock, so
+// the corridor fixtures can wake in sequence from it.
+function WakeClock({ isActivated, onWake }) {
+  const was = useRef(isActivated);
+  useFrame((state) => {
+    if (isActivated && !was.current) onWake(simTime(state));
+    was.current = isActivated;
+  });
+  return null;
+}
+
+export default function Act0({ onPause, isPaused, cinematic = false, cinematicShot = null }) {
   const settings = loadSettings();
     const [isActivated, setIsActivated] = useState(() => localStorage.getItem('sm_act0_activated') === 'true');
   const [interactPrompt, setInteractPrompt] = useState(false);
   const [flickerState, setFlickerState] = useState(0); 
+  const [wakeAt, setWakeAt] = useState(-100);
+  // Touch controls exist only where touch exists, and carry no letters.
+  const [touchUI, setTouchUI] = useState(() => typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  // The cinematic shows the world awake without writing the player's save.
+  const awake = cinematic || isActivated;
 
   
   // Poll gamepad for pause
@@ -359,100 +392,87 @@ export default function Act0({ onPause, isPaused }) {
     >
       
       
-      {true && (
-        <div className="absolute inset-0 z-40 pointer-events-none touch-none">
-                    
-          {/* Look Zone (Right Half) */}
+      {/* No control text, ever (look-spec.json -> presentation). The look zone is
+          invisible; the joystick and the interact ring appear only on touch
+          devices, and name no key or button. The cinematic shows nothing. */}
+      {!cinematic && (
+        <div className="absolute inset-0 z-40 pointer-events-none touch-none"
+             onPointerDownCapture={(e) => { if (e.pointerType === 'touch') setTouchUI(true); }}>
           <div 
             className="absolute top-0 right-0 w-1/2 h-full pointer-events-auto touch-none"
-            onPointerDown={handleLookStart}
+            onPointerDown={(e) => { if (e.pointerType === 'touch') setTouchUI(true); handleLookStart(e); }}
             onPointerMove={handleLookMove}
             onPointerUp={(e) => e.target.releasePointerCapture(e.pointerId)}
             onPointerCancel={(e) => e.target.releasePointerCapture(e.pointerId)}
           />
-          
-          {/* Joystick (Bottom Left) */}
-          <div 
-            ref={joystickRef}
-            className="absolute bottom-12 left-12 w-32 h-32 rounded-full border-2 border-white/20 bg-white/5 pointer-events-auto touch-none opacity-50 md:opacity-100"
-            onPointerDown={handleJoystickStart}
-            onPointerMove={(e) => { if (e.buttons > 0 || e.pointerType === 'touch') handleJoystickMove(e); }}
-            onPointerUp={handleJoystickEnd}
-            onPointerCancel={handleJoystickEnd}
-          >
+          {touchUI && (
             <div 
-              className="absolute w-12 h-12 rounded-full bg-white/40 backdrop-blur-sm -ml-6 -mt-6 pointer-events-none transition-transform duration-75"
-              style={{ left: `calc(50% + ${joystickThumb.x}px)`, top: `calc(50% + ${joystickThumb.y}px)` }}
-            />
-          </div>
-          
-          {/* Interact Button (Right Side) */}
-          {interactPrompt && flickerState === 0 && (
-            <div className="absolute bottom-16 right-16 flex flex-col items-center pointer-events-auto touch-none">
-              <button 
-                className="w-16 h-16 rounded-full border-2 border-[#72FF18]/50 bg-[#72FF18]/20 text-white font-bold tracking-widest mb-2 active:bg-[#72FF18]/40 touch-none flex items-center justify-center"
-                onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); inputState.interact = true; }}
-              >
-                E
-              </button>
-              <span className="text-white/80 text-xs tracking-widest uppercase pointer-events-none shadow-black drop-shadow-md">Interact (A)</span>
+              ref={joystickRef}
+              className="absolute bottom-12 left-12 w-32 h-32 rounded-full border border-white/10 bg-white/[0.03] pointer-events-auto touch-none"
+              onPointerDown={handleJoystickStart}
+              onPointerMove={(e) => { if (e.buttons > 0 || e.pointerType === 'touch') handleJoystickMove(e); }}
+              onPointerUp={handleJoystickEnd}
+              onPointerCancel={handleJoystickEnd}
+            >
+              <div 
+                className="absolute w-12 h-12 rounded-full bg-white/20 -ml-6 -mt-6 pointer-events-none transition-transform duration-75"
+                style={{ left: `calc(50% + ${joystickThumb.x}px)`, top: `calc(50% + ${joystickThumb.y}px)` }}
+              />
             </div>
           )}
-
-          <div className="absolute bottom-4 left-0 right-0 text-center pointer-events-none">
-            <p className="text-white/30 tracking-widest text-[10px] uppercase" style={{ opacity: Math.max(0, 1 - performance.now() / 15000) }}>
-              WASD / Joystick / Gamepad to move. Drag / Mouse / Right Stick to look.
-            </p>
-          </div>
+          {touchUI && interactPrompt && flickerState === 0 && (
+            <button 
+              aria-label="interact"
+              className="absolute bottom-16 right-16 w-16 h-16 rounded-full border-2 border-[#72FF18]/50 bg-[#72FF18]/15 pointer-events-auto touch-none active:bg-[#72FF18]/40"
+              onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); inputState.interact = true; }}
+            />
+          )}
         </div>
       )}
       
-      {/* ACESFilmic (r3f's default) crushes #081052 — RGB(8,16,82) — to
-          effectively black, which is why the canonical blue was applied and
-          then thrown away by the renderer. Linear tone mapping preserves the
-          low end, which is the entire range this game lives in. */}
+      {/* Tone mapping moved into the grade pass (src/look/LookPost.jsx): the
+          renderer writes linear HDR, bloom reads it, and the grade applies
+          exposure -> ACES -> split tone -> a black floor that resolves to
+          #081052, so the canonical blue survives the curve (the reason Linear
+          was chosen here before). */}
       <Canvas
-        camera={{ position: [0, 1.5, 2], fov: 70 }}
-        dpr={[1, 2]}
-        gl={{ antialias: true, toneMapping: THREE.LinearToneMapping, toneMappingExposure: 1.9 }}
+        camera={{ position: [0, 1.5, 2], fov: cinematic ? look.camera.fov : 70 }}
+        dpr={isCapture ? 1 : [1, 2]}
+        frameloop={isCapture ? 'never' : 'always'}
+        gl={{ antialias: false, toneMapping: THREE.NoToneMapping, preserveDrawingBuffer: isCapture }}
       >
-        {/* The void itself is the canonical blue, not #000. Pure black is
-            absence; #081052 is atmosphere — the distinction the whole opening
-            rests on. */}
         <color attach="background" args={[AMBIENT_DEEP_BLUE]} />
-        {/* Fog resolves to the ambient blue, never to pure black. Darkness is
-            atmosphere, not absence — fogging to #000 puts a void 8 units from
-            the player's face and is why the room read as unnavigable. */}
-        <fog attach="fog" args={[AMBIENT_DEEP_BLUE, 6, isActivated ? 90 : 34]} />
-        
-        {/* Raised from 0.01 — enough to separate floor, wall and ceiling so the
-            player can orient. Deliberately NOT a global brightness fix: the
-            room stays near-dark and unlit geometry stays unreadable. */}
-        <ambientLight intensity={isActivated ? 0.22 : 0.12} color={AMBIENT_DEEP_BLUE} />
-        {/* Faint vertical gradient: gives the floor/ceiling distinction that
-            makes a dark space navigable instead of disorienting. */}
-        <hemisphereLight args={[AMBIENT_DEEP_BLUE, VOID_FLOOR, isActivated ? 0.22 : 0.11]} />
+        {/* Exponential fog to the canonical blue, never to black. */}
+        <fogExp2 attach="fog" args={[AMBIENT_DEEP_BLUE, awake ? look.atmosphere.fog.density_awake : look.atmosphere.fog.density_dark]} />
+        <ambientLight intensity={awake ? 0.22 : 0.12} color={AMBIENT_DEEP_BLUE} />
+        <hemisphereLight args={[AMBIENT_DEEP_BLUE, VOID_FLOOR, awake ? 0.22 : 0.11]} />
         
         <group position={[0, 1.5, -5]}>
           <Box args={[0.2, 0.3, 0.1]}>
             <meshStandardMaterial 
-              color={isActivated ? SWITCH_SPENT : DISCOVERY_NEON_GREEN} 
-              emissive={isActivated ? VOID_FLOOR : DISCOVERY_NEON_GREEN} 
-              emissiveIntensity={isActivated ? 0 : 0.8} 
+              color={awake ? SWITCH_SPENT : DISCOVERY_NEON_GREEN} 
+              emissive={awake ? VOID_FLOOR : DISCOVERY_NEON_GREEN} 
+              emissiveIntensity={awake ? 0 : 0.8} 
               toneMapped={false} 
             />
           </Box>
-          {/* distance was 1.5 — the glow died before it left the fixture, so the
-              player spawned 7 units away from an invisible beacon. Act 0 calls
-              for "a tiny unnatural colour inside the blue", seen from a
-              distance and walked toward. It still reveals almost nothing. */}
-          {!isActivated && <pointLight color={DISCOVERY_NEON_GREEN} intensity={2.2} distance={14} decay={1.6} />}
+          {!awake && <pointLight color={DISCOVERY_NEON_GREEN} intensity={2.2} distance={14} decay={1.6} />}
         </group>
         
-        <Environment isActivated={isActivated} flickerState={flickerState} />
+        <LookReflections />
+        <Environment isActivated={awake} flickerState={cinematic ? 3 : flickerState} wakeAt={cinematic ? -100 : wakeAt} />
+        <WakeClock isActivated={isActivated} onWake={setWakeAt} />
 
-        <Player isActivated={isActivated} setInteractPrompt={setInteractPrompt} onInteract={handleInteract} isPaused={isPaused} />
-        <PointerLockControls selector="#root" />
+        {cinematic ? (
+          <CinematicCamera only={cinematicShot} />
+        ) : (
+          <>
+            <Player isActivated={isActivated} setInteractPrompt={setInteractPrompt} onInteract={handleInteract} isPaused={isPaused} />
+            <PointerLockControls selector="#root" />
+          </>
+        )}
+        {isCapture && <CaptureBridge />}
+        <LookPost />
       </Canvas>
     </div>
   );

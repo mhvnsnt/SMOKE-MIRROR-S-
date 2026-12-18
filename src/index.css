@@ -6,3 +6,7 @@ body, html {
   overscroll-behavior-y: none;
   touch-action: none;
 }
+
+/* Title card: fades in over the attract loop, holds, breathes. No prompt text. */
+@keyframes sm-title-fade { 0% { opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0.55; } }
+.sm-title-fade { animation: sm-title-fade 9s ease-in-out infinite alternate; }

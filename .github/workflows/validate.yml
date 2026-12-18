@@ -209,6 +209,15 @@ jobs:
       - name: Substrate tests
         run: node --test tests/substrate.test.mjs
 
+      - name: The look gate holds (docs/look/LOOK-SPEC.md)
+        run: |
+          # The promo plates must pass the gate (proves it is calibrated, not
+          # a no-op), and the committed proof frames rendered from the game
+          # must pass it too. Thresholds may only be raised.
+          node tools/look/gate_look.mjs --self-test
+          node tools/look/gate_look.mjs docs/look/proof
+          python3 tools/ue/build_look_level.py --plan
+
       # The UE module cannot be compiled here — see UE-IMPLEMENTATION-MAP.md —
       # but these two checks cover the part of it that does not need an engine,
       # and they run on every push rather than waiting for a build machine.

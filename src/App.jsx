@@ -1,14 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import Act0 from './Act0';
 import { MainMenu, SettingsMenu, PauseMenu } from './components/Menus';
+import { params } from './look/time.js';
+
+// ?mode=cinematic        the attract loop, straight away, nothing on screen
+// ?mode=cinematic&shot=N one shot of it (used by the capture tool)
+const START_CINEMATIC = params.get('mode') === 'cinematic';
+const START_SHOT = params.has('shot') ? Number(params.get('shot')) : null;
 
 export default function App() {
-  const [appState, setAppState] = useState('BOOT');
+  const [appState, setAppState] = useState(START_CINEMATIC ? 'CINEMATIC' : 'BOOT');
   const [previousState, setPreviousState] = useState('MENU');
   const [hasSave, setHasSave] = useState(false);
 
   useEffect(() => {
-    if (appState !== 'TITLE') return;
+    if (appState !== 'TITLE' && !(appState === 'CINEMATIC' && !START_CINEMATIC)) return;
     
     const handleKeyDown = (e) => setAppState('MENU');
     window.addEventListener('keydown', handleKeyDown);
@@ -23,7 +29,7 @@ export default function App() {
           break;
         }
       }
-      if (appState === 'TITLE') {
+      if (appState === 'TITLE' || appState === 'CINEMATIC') {
         frame = requestAnimationFrame(loop);
       }
     };
@@ -53,6 +59,7 @@ export default function App() {
     
     // Simulate boot
     
+    if (START_CINEMATIC) return;
     const bootTimer = setTimeout(() => {
       setAppState('TITLE');
     }, 1500);
@@ -81,20 +88,21 @@ export default function App() {
         </div>
       )}
 
+      {/* The title sits over the engine's own attract loop: the promo, live.
+          No "press any button" text — any key, button or tap still starts. */}
+      {(appState === 'TITLE' || appState === 'CINEMATIC') && (
+        <Act0 cinematic cinematicShot={START_SHOT} isPaused={false} onPause={() => { if (!START_CINEMATIC) setAppState('MENU'); }} />
+      )}
       {appState === 'TITLE' && (
-        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-[#0a0a0c]"
+        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center"
              onClick={() => setAppState('MENU')}
         >
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent z-0" />
-          <div className="relative z-10 flex flex-col items-center">
-            <h1 className="text-6xl md:text-8xl font-black italic tracking-tighter text-white mb-24 uppercase" style={{ textShadow: '4px 4px 0px rgba(0,0,0,0.5)' }}>
-              SMOKE <span className="text-gray-500">&</span> MIRRORS
-            </h1>
-            <p className="text-white/50 tracking-[0.3em] text-sm uppercase animate-pulse">Press Any Button To Start</p>
-          </div>
+          <h1 className="relative text-5xl md:text-7xl font-black tracking-[0.18em] text-white/85 uppercase sm-title-fade"
+              style={{ textShadow: '0 0 30px rgba(64,0,255,0.45)' }}>
+            SMOKE <span className="text-[#FF8A00]/80">&</span> MIRRORS
+          </h1>
         </div>
       )}
-
 
       {(appState === 'MENU' || appState === 'PAUSE' || appState === 'SETTINGS') && (
         <div className="absolute inset-0 z-10 bg-black" /> // Background for menus
