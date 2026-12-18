@@ -3,6 +3,7 @@ import { Box, Cylinder, MeshReflectorMaterial } from '@react-three/drei';
 import * as THREE from 'three';
 import paletteData from '../../data/palette.json';
 import { GeneratedCluster } from './Generated.jsx';
+import look from '../../data/look-spec.json';
 import { AimedSpot } from '../look/AimedSpot.jsx';
 import { CorridorSets, ChamberAtmosphere } from '../look/Sets.jsx';
 
@@ -74,7 +75,9 @@ export function Environment({ isActivated, flickerState, wakeAt }) {
           collision gates. Change the seed and you get a different cluster that
           is still on-model; that is the test that the rule was absorbed rather
           than the screenshot preserved. */}
-      <GeneratedCluster position={[0, 0, -8]} />
+      {/* Placement (position and scale) comes from data/look-spec.json; the
+          derived shape itself is untouched. */}
+      <GeneratedCluster position={look.shapes.cluster_placement.position} scale={look.shapes.cluster_placement.scale} />
 
       {/* Skylight above the cluster — the cold shaft in the reference */}
       <Box args={[7, 0.12, 5]} position={[0, 9.94, -8]}>

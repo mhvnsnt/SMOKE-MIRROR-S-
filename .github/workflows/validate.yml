@@ -216,6 +216,7 @@ jobs:
           # must pass it too. Thresholds may only be raised.
           node tools/look/gate_look.mjs --self-test
           node tools/look/gate_look.mjs docs/look/proof
+          node tools/look/gate_look.mjs docs/look/proof/round-2
           python3 tools/ue/build_look_level.py --plan
 
       # The UE module cannot be compiled here — see UE-IMPLEMENTATION-MAP.md —
@@ -317,6 +318,9 @@ jobs:
 
       - name: The React preview builds
         run: npm run build
+
+      - name: Every room of the look build can be walked into (tests/walk.test.mjs)
+        run: node --test tests/walk.test.mjs
 
       # Each step below proves a distinct link in the chain. A green job that
       # only proves "Node accepted the command" is worse than a red one.

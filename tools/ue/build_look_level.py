@@ -220,7 +220,7 @@ def build():
     fc = fog.component
     fc.set_editor_property("fog_density", SPEC["atmosphere"]["fog"]["density_awake"])
     fc.set_editor_property("fog_inscattering_luminance", lin(token("void")))
-    fc.set_editor_property("volumetric_fog", True)
+    fc.set_editor_property("enable_volumetric_fog", True)
     fc.set_editor_property("volumetric_fog_scattering_distribution", 0.6)
     fc.set_editor_property("volumetric_fog_albedo", unreal.Color(200, 205, 255, 255))
     fog.set_actor_label("SM_Fog"); fog.tags = ["SM_Look"]
