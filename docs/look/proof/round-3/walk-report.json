@@ -1,0 +1,274 @@
+{
+ "url": "http://127.0.0.1:5173",
+ "fps": 8,
+ "legs": [
+  {
+   "label": "walk up to the switch",
+   "target": [
+    0,
+    -3.9
+   ],
+   "reached": true,
+   "at": [
+    0,
+    -4
+   ],
+   "seconds_game": 1.5,
+   "ms": 18835
+  },
+  {
+   "label": "step round the chrome cluster",
+   "target": [
+    -4.6,
+    -4
+   ],
+   "reached": true,
+   "at": [
+    -4.5,
+    -4
+   ],
+   "seconds_game": 1.13,
+   "ms": 5308
+  },
+  {
+   "label": "past the cluster",
+   "target": [
+    -4.6,
+    -12.6
+   ],
+   "reached": true,
+   "at": [
+    -4.6,
+    -12.5
+   ],
+   "seconds_game": 2.13,
+   "ms": 15299
+  },
+  {
+   "label": "through the doorway",
+   "target": [
+    0,
+    -16
+   ],
+   "reached": true,
+   "at": [
+    -0.22,
+    -15.83
+   ],
+   "seconds_game": 1.38,
+   "ms": 9441
+  },
+  {
+   "label": "into the fixture corridor",
+   "target": [
+    0,
+    -24
+   ],
+   "reached": true,
+   "at": [
+    0,
+    -23.83
+   ],
+   "seconds_game": 2,
+   "ms": 15051
+  },
+  {
+   "label": "into the right side room",
+   "target": [
+    8.2,
+    -24
+   ],
+   "reached": true,
+   "at": [
+    7.99,
+    -24
+   ],
+   "seconds_game": 2,
+   "ms": 11212
+  },
+  {
+   "label": "back to the corridor",
+   "target": [
+    0,
+    -24
+   ],
+   "reached": true,
+   "at": [
+    -0.01,
+    -24
+   ],
+   "seconds_game": 2,
+   "ms": 12334
+  },
+  {
+   "label": "down the corridor",
+   "target": [
+    0,
+    -33
+   ],
+   "reached": true,
+   "at": [
+    0,
+    -33
+   ],
+   "seconds_game": 2.25,
+   "ms": 17854
+  },
+  {
+   "label": "into the left side room",
+   "target": [
+    -8.2,
+    -33
+   ],
+   "reached": true,
+   "at": [
+    -8,
+    -33
+   ],
+   "seconds_game": 2,
+   "ms": 11015
+  },
+  {
+   "label": "back to the corridor",
+   "target": [
+    0,
+    -33
+   ],
+   "reached": true,
+   "at": [
+    0,
+    -33
+   ],
+   "seconds_game": 2,
+   "ms": 12691
+  },
+  {
+   "label": "into the rings hall",
+   "target": [
+    0,
+    -46
+   ],
+   "reached": true,
+   "at": [
+    0,
+    -46
+   ],
+   "seconds_game": 3.25,
+   "ms": 21777
+  },
+  {
+   "label": "across to the cyan slit",
+   "target": [
+    7.6,
+    -50
+   ],
+   "reached": true,
+   "at": [
+    7.52,
+    -49.96
+   ],
+   "seconds_game": 2.13,
+   "ms": 11202
+  },
+  {
+   "label": "across to the amber slit",
+   "target": [
+    -7.6,
+    -54
+   ],
+   "reached": true,
+   "at": [
+    -7.45,
+    -53.96
+   ],
+   "seconds_game": 3.88,
+   "ms": 24585
+  },
+  {
+   "label": "out of the rings hall",
+   "target": [
+    0,
+    -60
+   ],
+   "reached": true,
+   "at": [
+    -0.07,
+    -59.94
+   ],
+   "seconds_game": 2.38,
+   "ms": 16194
+  },
+  {
+   "label": "through the lattice",
+   "target": [
+    0,
+    -68
+   ],
+   "reached": true,
+   "at": [
+    0,
+    -67.94
+   ],
+   "seconds_game": 2,
+   "ms": 12158
+  },
+  {
+   "label": "up the threshold",
+   "target": [
+    0,
+    -86
+   ],
+   "reached": true,
+   "at": [
+    0,
+    -85.94
+   ],
+   "seconds_game": 4.5,
+   "ms": 25130
+  },
+  {
+   "label": "through the door into the burn",
+   "target": [
+    0,
+    -95.9
+   ],
+   "reached": true,
+   "at": [
+    0,
+    -95.94
+   ],
+   "seconds_game": 2.5,
+   "ms": 12789
+  }
+ ],
+ "walls": [
+  {
+   "label": "corridor right wall",
+   "held": true,
+   "at": [
+    5,
+    -19.94
+   ]
+  },
+  {
+   "label": "rings hall left wall",
+   "held": true,
+   "at": [
+    -8.5,
+    -50.03
+   ]
+  },
+  {
+   "label": "threshold right wall",
+   "held": true,
+   "at": [
+    5.01,
+    -84.04
+   ]
+  }
+ ],
+ "bad_frames": [],
+ "errors": [],
+ "ok": true,
+ "dom_text": ""
+}

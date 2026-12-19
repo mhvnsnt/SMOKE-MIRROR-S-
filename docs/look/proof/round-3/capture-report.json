@@ -1,0 +1,98 @@
+{
+ "url": "http://127.0.0.1:5173",
+ "w": 960,
+ "h": 540,
+ "shots": [
+  {
+   "i": 0,
+   "id": "amber_runs_into_cold_depth",
+   "ref": "03",
+   "dom_text": "",
+   "stills": [],
+   "clip": {
+    "frames": 30,
+    "fps": 12,
+    "dir": "frames/amber_runs_into_cold_depth",
+    "ms_per_frame": 3327
+   }
+  },
+  {
+   "i": 1,
+   "id": "blue_corridor_amber_flanks",
+   "ref": "01",
+   "dom_text": "",
+   "stills": [],
+   "clip": {
+    "frames": 30,
+    "fps": 12,
+    "dir": "frames/blue_corridor_amber_flanks",
+    "ms_per_frame": 3367
+   }
+  },
+  {
+   "i": 2,
+   "id": "cold_volume_warm_shaft",
+   "ref": "04",
+   "dom_text": "",
+   "stills": [],
+   "clip": {
+    "frames": 30,
+    "fps": 12,
+    "dir": "frames/cold_volume_warm_shaft",
+    "ms_per_frame": 1827
+   }
+  },
+  {
+   "i": 3,
+   "id": "lattice_split_temperature",
+   "ref": "05",
+   "dom_text": "",
+   "stills": [],
+   "clip": {
+    "frames": 30,
+    "fps": 12,
+    "dir": "frames/lattice_split_temperature",
+    "ms_per_frame": 2356
+   }
+  },
+  {
+   "i": 4,
+   "id": "chrome_rings_dual_temperature",
+   "ref": "02",
+   "dom_text": "",
+   "stills": [],
+   "clip": {
+    "frames": 30,
+    "fps": 12,
+    "dir": "frames/chrome_rings_dual_temperature",
+    "ms_per_frame": 2804
+   }
+  },
+  {
+   "i": 5,
+   "id": "threshold_scale",
+   "ref": "06",
+   "dom_text": "",
+   "stills": [],
+   "clip": {
+    "frames": 30,
+    "fps": 12,
+    "dir": "frames/threshold_scale",
+    "ms_per_frame": 2045
+   }
+  },
+  {
+   "i": 6,
+   "id": "primary_target_chrome_cluster",
+   "ref": "07",
+   "dom_text": "",
+   "stills": [],
+   "clip": {
+    "frames": 30,
+    "fps": 12,
+    "dir": "frames/primary_target_chrome_cluster",
+    "ms_per_frame": 2762
+   }
+  }
+ ]
+}

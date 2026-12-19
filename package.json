@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test tests/substrate.test.mjs tests/walk.test.mjs",
+    "test": "node --test tests/substrate.test.mjs tests/walk.test.mjs tests/cluster-export.test.mjs",
     "test:harness": "node app/preview/test/act0.spec.mjs",
     "derive:palette": "node tools/derive-palette.mjs > data/palette-derived.json",
     "derive:families": "node tools/generate-color-families.mjs > data/palette-families.json",
@@ -17,7 +17,9 @@
     "look:gate": "node tools/look/gate_look.mjs --self-test && node tools/look/gate_look.mjs docs/look/proof",
     "look:capture": "node tools/look/capture.mjs",
     "look:ue-plan": "python3 tools/ue/build_look_level.py --plan",
-    "look:walk": "node tools/look/walk.mjs --out proof-walk"
+    "look:walk": "node tools/look/walk.mjs --out proof-walk",
+    "look:export-cluster": "node tools/look/export_cluster.mjs",
+    "look:gate-walk": "node tools/look/gate_walk.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^9.96.1",

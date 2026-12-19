@@ -111,3 +111,45 @@ What is not done:
 - The Unreal script does not place the cluster yet (the grammar runs in JS only).
 
 Proof frames for this round: [`proof/round-2/`](proof/round-2/).
+
+## 2026-12-18 — round 3
+
+No new words from Marq this round. The round was asked for by the project's coordinator
+(its words, not Marq's): "Round 2 looks good. Go straight into round 3 with no stop: reshape
+the chrome cluster to plate 07 (crossed prisms, floating shards), light the lattice passage,
+give the Unreal script the cluster. Also from the walk sheet: frames 4 and 12 are a flat
+blown-out yellow (walking into the door glow fills the whole screen), and frame 9 is pure
+black. Cap the door-glow exposure up close and add both to the walk gate (no frame all
+black, no frame all clipped). Same rules as before: verbatim dev log, push everything, merge
+to main, proof into /mnt/project-files/smoke-and-mirrors-proof/round-3-2026-12-18/, % per
+area."
+
+What changed:
+
+1. **Chrome cluster to plate 07.** The shape grammar gained two additive params on its
+   `asymmetry` move: `sides` (leaning prisms on two opposite sides, not round a ring) and
+   `cross` (they lean inward, so they cross). The `chrome_cluster` derivation now has 6
+   leaning prisms at 28 to 40 degrees, 3 blades pitched up to 36 degrees, 5 floating shards
+   above, around 1 core. It is accepted on its first attempt with every gate passing, and
+   it still stands taller than it is wide (1.31), which the substrate tests require.
+2. **Black frames.** Cause: walking face-first into an unlit wall gave a mean luma of 0.021.
+   Concrete walls now carry a faint void-blue emissive through a noise map, so a wall up
+   close shows the void, never black.
+3. **Blown frames.** Two causes: the side-room back panels at arm's length, and the burn
+   behind the door. Both are now `HotPanel`s that ease down as the walker closes in,
+   measured to the panel's nearest point. The first round-3 walk still clipped 7 frames at
+   the foot of the burn, because a 16 m panel was measured to its centre, about 6 m away;
+   measuring to the nearest point fixed it.
+4. **Walk gate.** `look-spec.json -> gate.walk_frame`: no frame under 0.03 mean luma, no
+   frame with more than 35% of pixels clipped. `walk.mjs` checks every frame as it records;
+   `tools/look/gate_walk.mjs` checks a recorded walk, and its self-test proves it refuses
+   black frames, clipped frames, and round 2's walk (43 bad frames). In CI and still-works.
+5. **Lattice passage.** Amber jamb left, cold jamb right, each with its own spill light,
+   at the way out of the rings hall. Mirrored in the Unreal plan.
+6. **Unreal gets the cluster.** `tools/look/export_cluster.mjs` writes the grammar's 15
+   accepted nodes, placed and in Unreal's frame, to `data/generated/chrome-cluster-ue.json`.
+   `build_look_level.py` spawns one chrome cube per node, rotated with
+   `MakeRotationFromAxes` (checked in the engine source). A test and a CI `--check` keep the
+   export equal to the grammar. Never run in an editor yet.
+
+Proof frames for this round: [`proof/round-3/`](proof/round-3/).
