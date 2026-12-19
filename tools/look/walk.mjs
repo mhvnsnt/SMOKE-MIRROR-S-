@@ -14,6 +14,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
+import { readPNG } from './gate_look.mjs';
+import { judgeWalkFrame } from './gate_walk.mjs';
 
 const argv = process.argv.slice(2);
 const arg = (k, d) => { const i = argv.indexOf('--' + k); return i < 0 ? d : (argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : true); };
@@ -61,12 +63,16 @@ await page.goto(`${URL}/?mode=walk&capture=1`);
 await page.waitForFunction(() => window.__SM_READY && window.__SM_WALK, null, { timeout: 120000 });
 
 let t = 0, frame = 0;
-const report = { url: URL, fps: FPS, legs: [], walls: [], errors, ok: true };
+const report = { url: URL, fps: FPS, legs: [], walls: [], bad_frames: [], errors, ok: true };
 async function step(shoot = true) {
   t += DT;
   await page.evaluate((t) => window.__SM_RENDER(t), t);
   if (shoot) {
-    await page.locator('canvas').screenshot({ path: path.join(OUT, 'frames', `${String(frame).padStart(4, '0')}.png`) });
+    const f = path.join(OUT, 'frames', `${String(frame).padStart(4, '0')}.png`);
+    await page.locator('canvas').screenshot({ path: f });
+    // walk gate, live: no frame all black, no frame all clipped
+    const j = judgeWalkFrame(readPNG(f));
+    if (j.fails.length) { report.bad_frames.push({ frame, t: +t.toFixed(2), fails: j.fails }); report.ok = false; }
     frame++;
   }
 }
@@ -123,5 +129,6 @@ if (errors.length) { report.ok = false; console.log('page errors:', errors.slice
 fs.writeFileSync(path.join(OUT, 'walk-report.json'), JSON.stringify(report, null, 1));
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(OUT, 'frames', '%04d.png'),
   '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', path.join(OUT, 'walk.mp4')]);
-console.log(report.ok ? `WALK TEST: pass (${frame} frames)` : 'WALK TEST: FAIL');
+for (const b of report.bad_frames.slice(0, 10)) console.log(`FAIL frame ${b.frame} (t ${b.t}s): ${b.fails.join('; ')}`);
+console.log(report.ok ? `WALK TEST: pass (${frame} frames)` : `WALK TEST: FAIL (${report.bad_frames.length} bad frames)`);
 process.exit(report.ok ? 0 : 1);

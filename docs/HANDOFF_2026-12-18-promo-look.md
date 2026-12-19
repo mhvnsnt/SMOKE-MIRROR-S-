@@ -53,3 +53,17 @@ Next steps now, in order:
    own gates.
 3. Port cluster placement to the Unreal script (export the derived nodes to JSON first).
 4. Spawn / Savi games: unchanged, none mapped to this repo (checked Dec 18).
+
+## Round 3 (same day)
+Done: chrome cluster reshaped toward plate 07 in the grammar (crossed leaning prisms,
+floating shards); lattice passage lit; walls never go black up close; light panels ease off
+at arm's length; a walk frame gate (`tools/look/gate_walk.mjs`, no all-black or all-clipped
+frame) in CI and still-works; the Unreal script now builds the same cluster from
+`data/generated/chrome-cluster-ue.json`. Proof: [`look/proof/round-3/`](look/proof/round-3/).
+
+Next steps now, in order:
+1. First real Unreal run (unchanged). Engine fork `release` is 5.8.2, project pinned to 5.3.
+2. Cluster: plate 07's prisms are long and thin with bright edges; the browser's read as
+   chunkier. Thinner prisms and an edge-light pass on the chrome material are next.
+3. Lyra: bring the walk into a Lyra experience (pawn, input, camera) once Unreal runs.
+4. Spawn / Savi games: unchanged, none mapped to this repo (checked Dec 18).

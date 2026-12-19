@@ -19,9 +19,39 @@ import { AimedSpot } from './AimedSpot.jsx';
 // visibility). The walkable volume lives in Act0.jsx and is unchanged except
 // for its documented extents; nothing here intrudes below 2.4 m inside it.
 
+// Walls are never pure black. Up against one (walk test, round 2: frames of
+// a wall at arm's length read as a flat black screen) you see dark blue,
+// mottled concrete, the way the plates' walls hold the cold. A faint void-blue
+// glow through a low-frequency noise map, made once and shared.
+let concreteMap = null;
+function getConcreteMap() {
+  if (concreteMap) return concreteMap;
+  const N = 128, data = new Uint8Array(N * N * 4);
+  const hash = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const smooth = (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const a = hash(xi % 16, yi % 16), b = hash((xi + 1) % 16, yi % 16), c = hash(xi % 16, (yi + 1) % 16), d = hash((xi + 1) % 16, (yi + 1) % 16);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const n = 0.55 * smooth(x / 8, y / 8) + 0.3 * smooth(x / 4, y / 4) + 0.15 * smooth(x / 2, y / 2);
+    const v = Math.round(255 * Math.min(1, 0.25 + n * 0.9));
+    data.set([v, v, v, 255], (y * N + x) * 4);
+  }
+  concreteMap = new THREE.DataTexture(data, N, N);
+  concreteMap.wrapS = concreteMap.wrapT = THREE.RepeatWrapping;
+  concreteMap.needsUpdate = true;
+  return concreteMap;
+}
+export function concrete(color, roughness, glow, envMapIntensity) {
+  return new THREE.MeshStandardMaterial({ color, roughness, metalness: 0.05, envMapIntensity,
+    emissive: T.void, emissiveIntensity: glow, emissiveMap: getConcreteMap() });
+}
+
 export const M = {
-  wall: () => new THREE.MeshStandardMaterial({ color: '#16171c', roughness: 0.92, metalness: 0.05, envMapIntensity: 0.25 }),
-  wallDark: () => new THREE.MeshStandardMaterial({ color: '#0d0e12', roughness: 0.95, metalness: 0.05, envMapIntensity: 0.2 }),
+  wall: () => concrete('#16171c', 0.92, 1.4, 0.25),
+  wallDark: () => concrete('#0d0e12', 0.95, 1.1, 0.2),
   steel: () => new THREE.MeshStandardMaterial({ color: '#2a2d36', roughness: 0.35, metalness: 0.9, envMapIntensity: 0.9 }),
   chrome: () => new THREE.MeshStandardMaterial({ color: '#c9ccd6', roughness: 0.06, metalness: 1.0, envMapIntensity: 1.6 }),
 };
@@ -56,7 +86,7 @@ export function LookReflections() {
       <Lightformer form="rect" intensity={1.2} color={T.blade} position={[-8, 0.5, 2]} rotation-y={Math.PI / 2.4} scale={[14, 3, 1]} />
       {/* behind the viewer: a dim violet wall, so faces turned to the camera
           read as cold chrome, not as black */}
-      <Lightformer form="rect" intensity={0.9} color={T.cold_volume} position={[0, 4, 9]} rotation-y={Math.PI} scale={[16, 9, 1]} />
+      <Lightformer form="rect" intensity={0.4} color={T.cold_volume} position={[0, 4, 9]} rotation-y={Math.PI} scale={[16, 9, 1]} />
       {/* the second, tighter rake from the right */}
       <Lightformer form="rect" intensity={6} color={T.blade} position={[7, 2.2, 1.5]} rotation-y={-Math.PI / 2} scale={[5, 0.9, 1]} />
       {/* amber stripe on the floor where the blade lands */}
@@ -145,10 +175,12 @@ function FixtureCorridor({ awake, wakeAt }) {
           {/* the unseen side rooms: amber back walls, a real light inside */}
           {openings.map((z) => (
             <group key={'r' + z}>
-              <mesh position={[side * 9.6, 2.5, z]}>
-                <boxGeometry args={[0.2, 5, 4.5]} />
-                <meshStandardMaterial color="#000" emissive={T.blade} emissiveIntensity={awake ? 2.6 : 0.35} toneMapped={false} />
-              </mesh>
+              <HotPanel position={[side * 9.6, 2.5, z]} size={[0.2, 5, 4.5]} color={T.blade} far={awake ? 2.6 : 0.35} near={awake ? 0.6 : 0.2} nearDist={1.5} farDist={7} />
+              {/* dark slats in front of the panel: up close you see light
+                  through structure, as in the lattice plate, not a flat wall */}
+              {[-1.3, -0.45, 0.45, 1.3].map((dz) => (
+                <mesh key={dz} position={[side * 9.4, 2.5, z + dz]} material={mats.wallDark}><boxGeometry args={[0.12, 5, 0.14]} /></mesh>
+              ))}
               <mesh position={[side * 8.1, 2.5, z - 2.35]} material={mats.wallDark}><boxGeometry args={[3, 5, 0.2]} /></mesh>
               <mesh position={[side * 8.1, 2.5, z + 2.35]} material={mats.wallDark}><boxGeometry args={[3, 5, 0.2]} /></mesh>
               <mesh position={[side * 8.1, 5.1, z]} material={mats.wallDark}><boxGeometry args={[3, 0.2, 4.9]} /></mesh>
@@ -208,6 +240,15 @@ function RingsHall({ awake }) {
       {/* slit sources in the side walls: amber left, cold right */}
       <mesh position={[-8.95, 4.6, -50]}><boxGeometry args={[0.1, 0.35, 9]} /><meshStandardMaterial color="#000" emissive={T.blade} emissiveIntensity={awake ? 4 : 0.2} toneMapped={false} /></mesh>
       <mesh position={[8.95, 4.6, -50]}><boxGeometry args={[0.1, 0.35, 9]} /><meshStandardMaterial color="#000" emissive={T.cold_edge} emissiveIntensity={awake ? 3.5 : 0.2} toneMapped={false} /></mesh>
+      {/* the exit into the lattice: lit jambs, warm left and cold right, so
+          the far end of the hall never reads as a black wall (walk test,
+          round 2: the turn from the amber slit to the exit went to black) */}
+      <mesh position={[-6.55, 4, -59.45]}><boxGeometry args={[0.12, 8, 0.12]} /><meshStandardMaterial color="#000" emissive={T.blade} emissiveIntensity={awake ? 3 : 0.25} toneMapped={false} /></mesh>
+      <mesh position={[6.55, 4, -59.45]}><boxGeometry args={[0.12, 8, 0.12]} /><meshStandardMaterial color="#000" emissive={T.cold_edge} emissiveIntensity={awake ? 3 : 0.25} toneMapped={false} /></mesh>
+      <pointLight color={T.cold_edge} intensity={awake ? 9 : 2} distance={9} decay={1.5} position={[5.2, 3, -58.2]} />
+      <pointLight color={T.blade} intensity={awake ? 8 : 2} distance={9} decay={1.5} position={[-5.2, 3, -58.2]} />
+      <GlowCard position={[6.2, 4, -59.45]} rotation={[0, 0, 0]} size={[1.4, 7]} color={T.cold_edge} strength={0.14} />
+      <GlowCard position={[-6.2, 4, -59.45]} rotation={[0, 0, 0]} size={[1.4, 7]} color={T.blade} strength={0.14} />
       <group ref={rings} position={[0, 4.6, -50]}>
         {[[2.1, 0.13], [1.7, 0.11], [1.3, 0.1]].map(([r, tube], i) => (
           <mesh key={i} material={mats.chrome}><torusGeometry args={[r, tube, 32, 160]} /></mesh>
@@ -283,6 +324,38 @@ function Lattice({ awake }) {
 // ---------------------------------------------------------------- D
 // The threshold: a door far larger than the player, burning amber at the end
 // of a cold blue axis. Walkable up to z = -94; the door plane is beyond it.
+// A light panel that eases off as the viewer walks up to it. From across a
+// room it reads as a hot source; at arm's length it must not fill the frame
+// with one clipped colour (walk test, round 2). `far` is its strength seen
+// from `farDist` or more, `near` its strength at `nearDist` or less.
+// Distance is to the panel's nearest point, not its centre: a 16 m tall panel
+// is at arm's length when you stand at its foot (walk test, round 3).
+function HotPanel({ position, size, color, far, near, nearDist = 2, farDist = 10, glow = 1 }) {
+  const mat = useRef();
+  const box = useMemo(() => new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(...position), new THREE.Vector3(...size)), [position, size]);
+  useFrame(({ camera }) => {
+    const k = THREE.MathUtils.smoothstep(box.distanceToPoint(camera.position), nearDist, farDist);
+    if (mat.current) mat.current.emissiveIntensity = glow * (near + (far - near) * k);
+  });
+  return (
+    <mesh position={position}><boxGeometry args={size} />
+      <meshStandardMaterial ref={mat} color="#000" emissive={color} emissiveIntensity={glow * far} toneMapped={false} /></mesh>
+  );
+}
+
+// The burn behind the door. From down the axis it is the brightest thing in
+// the game; walked up to, it must not fill the frame with clipped white (walk
+// test, round 2). Its strength eases off as the viewer closes in, so up close
+// you see the hot core against a dimmer orange, not a flat blown frame.
+function Burn({ glow }) {
+  return (
+    <>
+      <HotPanel position={[0, 7.5, -97]} size={[6, 16, 0.2]} color={T.blade} far={4.5} near={0.3} nearDist={2} farDist={14} glow={glow} />
+      <HotPanel position={[0, 7.5, -96.8]} size={[2.2, 13, 0.2]} color={T.blade_core} far={4} near={0.45} nearDist={2} farDist={14} glow={glow} />
+    </>
+  );
+}
+
 function Threshold({ awake }) {
   const mats = useMats();
   const glow = awake ? 1 : 0.12;
@@ -307,8 +380,7 @@ function Threshold({ awake }) {
       <mesh position={[4.6, 10, -94.5]} material={mats.wall}><boxGeometry args={[5, 20, 1]} /></mesh>
       <mesh position={[0, 17.5, -94.5]} material={mats.wall}><boxGeometry args={[4.2, 5, 1]} /></mesh>
       {/* the burn beyond the door */}
-      <mesh position={[0, 7.5, -97]}><boxGeometry args={[6, 16, 0.2]} /><meshStandardMaterial color="#000" emissive={T.blade} emissiveIntensity={4.5 * glow} toneMapped={false} /></mesh>
-      <mesh position={[0, 7.5, -96.8]}><boxGeometry args={[2.2, 13, 0.2]} /><meshStandardMaterial color="#000" emissive={T.blade_core} emissiveIntensity={4 * glow} toneMapped={false} /></mesh>
+      <Burn glow={glow} />
       {awake && (
         <>
           <AimedSpot color={T.blade} intensity={260} distance={40} angle={0.5} penumbra={0.8} decay={1.2} position={[0, 7, -95.5]} aim={[0, 0, -78]} />

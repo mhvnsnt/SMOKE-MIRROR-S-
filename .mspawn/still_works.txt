@@ -7,3 +7,10 @@ node tools/look/gate_look.mjs docs/look/proof
 node tools/look/gate_look.mjs docs/look/proof/round-2
 python3 tools/ue/build_look_level.py --plan
 node --test tests/walk.test.mjs
+# round 3 (2026-12-18): the round-3 stills pass the look gate, no walk frame is all black
+# or all clipped, and Unreal's cluster is the browser's cluster
+node tools/look/gate_look.mjs docs/look/proof/round-3
+node tools/look/gate_walk.mjs --self-test
+node tools/look/gate_walk.mjs docs/look/proof/round-3
+node tools/look/export_cluster.mjs --check
+node --test tests/cluster-export.test.mjs

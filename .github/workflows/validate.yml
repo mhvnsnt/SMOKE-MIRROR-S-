@@ -217,6 +217,7 @@ jobs:
           node tools/look/gate_look.mjs --self-test
           node tools/look/gate_look.mjs docs/look/proof
           node tools/look/gate_look.mjs docs/look/proof/round-2
+          node tools/look/gate_look.mjs docs/look/proof/round-3
           python3 tools/ue/build_look_level.py --plan
 
       # The UE module cannot be compiled here — see UE-IMPLEMENTATION-MAP.md —
@@ -321,6 +322,19 @@ jobs:
 
       - name: Every room of the look build can be walked into (tests/walk.test.mjs)
         run: node --test tests/walk.test.mjs
+
+      - name: The Unreal cluster export is the browser's cluster (no drift)
+        run: |
+          node tools/look/export_cluster.mjs --check
+          node --test tests/cluster-export.test.mjs
+
+      - name: No walk frame is all black or all clipped (tools/look/gate_walk.mjs)
+        run: |
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          # The self-test proves the gate refuses black and clipped frames and
+          # still refuses round 2's walk; the round-3 walk must pass it.
+          node tools/look/gate_walk.mjs --self-test
+          node tools/look/gate_walk.mjs docs/look/proof/round-3
 
       # Each step below proves a distinct link in the chain. A green job that
       # only proves "Node accepted the command" is worse than a red one.
